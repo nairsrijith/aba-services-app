@@ -1,136 +1,189 @@
 {% extends "base.html" %}
+{% block body_class %} employee-record-form-page{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=14) }}">
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
 <style>
-  /* Card styling for profile sections */
-  .profile-card {
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-    height: 100%;
+  .profile-page .profile-picture-content {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
   }
-  
-  .profile-card .card-header {
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #e0e0e0;
-    padding: 0.875rem 1rem;
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: #212529;
+
+  .profile-page .profile-picture-preview {
+    width: 128px;
+    height: 128px;
+    border: 1px solid var(--app-shell-border);
+    border-radius: 12px;
+    background: var(--app-shell-page);
+    object-fit: cover;
   }
-  
-  html.dark-mode .profile-card {
-    border-color: #495057;
+
+  .profile-page .profile-placeholder {
+    display: inline-block;
   }
-  
-  html.dark-mode .profile-card .card-header {
-    background-color: #343a40;
-    border-color: #495057;
-    color: #e9ecef;
+
+  .profile-page .profile-picture-field {
+    display: grid;
+    gap: 8px;
+  }
+
+  .profile-page .profile-password-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+
+  .profile-page .profile-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 20px 20px;
+  }
+
+  .profile-page .profile-2fa-content {
+    padding: 20px;
+  }
+
+  .profile-page .profile-2fa-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+  }
+
+  .profile-page .profile-2fa-form .profile-form-actions {
+    padding: 0;
+  }
+
+  .profile-page .profile-qr-code {
+    max-width: min(100%, 300px);
+  }
+
+  .profile-page .profile-secret {
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 600px) {
+    .profile-page .profile-picture-content {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-page .profile-2fa-form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-page .profile-2fa-form .profile-form-actions {
+      justify-content: flex-start;
+    }
   }
 </style>
 
-<div class="container-fluid col-12">
-  <h2>My Profile</h2>
-  <form method="POST" enctype="multipart/form-data">
-    {{ form.hidden_tag() }}
-    
-    <!-- Row 1: Profile Picture and Change Password -->
-    <div class="row g-4 mb-4">
-      <!-- Profile Picture Card -->
-      <div class="col-lg-6 col-md-12">
-        <div class="card profile-card">
-          <div class="card-header">Profile Picture</div>
-          <div class="card-body">
-            <div class="row g-3 align-items-center">
-              <div class="col-auto text-center">
-                {% if current_user.profile_pic %}
-                  {% set pic = current_user.profile_pic.split('/')[-1] %}
-                  <img id="profile-preview" src="{{ url_for('profile_pic', filename=pic) }}" alt="Profile" class="img-thumbnail" style="width:128px;height:128px;object-fit:cover;border-radius:12px;" onerror="this.style.display='none'" />
-                {% else %}
-                  <img id="profile-preview" src="" alt="Profile" class="img-thumbnail" style="width:128px;height:128px;object-fit:cover;border-radius:12px;display:none;" />
-                  <div id="profile-placeholder" class="border rounded" style="width:128px;height:128px;display:inline-block;background:#f6f6f6;line-height:128px;"> </div>
-                {% endif %}
-              </div>
-              <div class="col">
-                <label class="form-label" for="profile_pic">{{ form.profile_pic.label.text }}</label>
-                {{ form.profile_pic(class="form-control", id='profile_pic') }}
-                <small class="form-text text-muted">Upload a profile picture (jpg, png, gif).</small>
-                <div class="mt-2">
-                  <button type="submit" name="action" value="update_picture" class="btn btn-primary">Update Picture</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Change Password Card -->
-      <div class="col-lg-6 col-md-12">
-        <div class="card profile-card">
-          <div class="card-header">Change Password</div>
-          <div class="card-body">
-            <div class="row g-3">
-              <div class="col-12">
-                <label class="form-label" for="current_password">{{ form.current_password.label.text }}</label>
-                {{ form.current_password(class="form-control") }}
-              </div>
-              <div class="col-12">
-                <label class="form-label" for="new_password">{{ form.new_password.label.text }}</label>
-                {{ form.new_password(class="form-control") }}
-              </div>
-              <div class="col-12">
-                <label class="form-label" for="confirm_password">{{ form.confirm_password.label.text }}</label>
-                {{ form.confirm_password(class="form-control") }}
-              </div>
-            </div>
-            <div class="mt-3">
-              <button type="submit" name="action" value="update_password" class="btn btn-primary">Update Password</button>
-            </div>
-          </div>
-        </div>
-      </div>
+<div class="employee-form-page profile-page">
+  <header class="employee-form-header">
+    <div class="employee-form-heading">
+      <h1 class="employee-form-title">My Profile</h1>
     </div>
+  </header>
 
-    <div class="row g-4 mb-4">
-      <div class="col-12">
-        <div class="card profile-card">
-          <div class="card-header">Two-Factor Authentication</div>
-          <div class="card-body">
-            {% if two_factor_enabled %}
-              <p class="mb-3">Two-factor authentication is currently enabled.</p>
-              <form method="POST" class="d-inline-block">
-                <input type="hidden" name="action" value="disable_2fa">
-                <button type="submit" class="btn btn-outline-danger">Disable 2FA</button>
-              </form>
+  <div class="employee-record-form">
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Profile Picture</h2>
+        <p class="employee-form-card-description">Upload a picture for your account</p>
+      </header>
+      <form method="POST" enctype="multipart/form-data">
+        {{ form.hidden_tag() }}
+        <div class="profile-picture-content">
+          <div class="text-center">
+            {% if current_user.profile_pic %}
+              {% set pic = current_user.profile_pic.split('/')[-1] %}
+              <img id="profile-preview" src="{{ url_for('profile_pic', filename=pic) }}" alt="Profile" class="profile-picture-preview" onerror="this.style.display='none'" />
             {% else %}
-              <p class="mb-3">Set up an authenticator app and enter the 6-digit code below.</p>
-              {% if two_factor_qr_image %}
-                <div class="mb-3">
-                  <img src="{{ two_factor_qr_image }}" alt="2FA QR code" class="img-thumbnail" style="max-width:300px;">
-                  <p class="small text-muted mt-2">Scan this QR code with Google Authenticator or Authy.</p>
-                </div>
-                <p class="small text-muted">Secret: {{ two_factor_secret }}</p>
-              {% endif %}
-              <form method="POST" class="row g-3 align-items-end">
-                <div class="col-md-6">
-                  <label class="form-label" for="two_factor_code">Authenticator code</label>
-                  <input type="text" class="form-control" id="two_factor_code" name="two_factor_code" maxlength="6" autocomplete="one-time-code">
-                </div>
-                <div class="col-md-6">
-                  <input type="hidden" name="action" value="enable_2fa">
-                  <button type="submit" class="btn btn-primary">Enable 2FA</button>
-                </div>
-              </form>
+              <img id="profile-preview" src="" alt="Profile" class="profile-picture-preview" style="display:none;" />
+              <div id="profile-placeholder" class="profile-picture-preview profile-placeholder" aria-hidden="true"></div>
             {% endif %}
           </div>
+          <div class="profile-picture-field">
+            {{ form.profile_pic.label(class_='employee-form-label') }}
+            {{ form.profile_pic(class_='employee-form-control', id='profile_pic') }}
+            <small class="form-text text-muted">Upload a profile picture (jpg, png, gif).</small>
+          </div>
         </div>
+        <div class="profile-form-actions">
+          <button type="submit" name="action" value="update_picture" class="employee-form-button employee-form-button-primary">Update Picture</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Change Password</h2>
+        <p class="employee-form-card-description">Choose a new password for your account</p>
+      </header>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="employee-form-grid profile-password-grid">
+          <div class="employee-form-field">
+            {{ form.current_password.label(class_='employee-form-label') }}
+            {{ form.current_password(class_='employee-form-control') }}
+          </div>
+          <div class="employee-form-field">
+            {{ form.new_password.label(class_='employee-form-label') }}
+            {{ form.new_password(class_='employee-form-control') }}
+          </div>
+          <div class="employee-form-field">
+            {{ form.confirm_password.label(class_='employee-form-label') }}
+            {{ form.confirm_password(class_='employee-form-control') }}
+          </div>
+        </div>
+        <div class="profile-form-actions">
+          <button type="submit" name="action" value="update_password" class="employee-form-button employee-form-button-primary">Update Password</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Two-Factor Authentication</h2>
+        <p class="employee-form-card-description">Add an extra layer of security to your account</p>
+      </header>
+      <div class="profile-2fa-content">
+        {% if two_factor_enabled %}
+          <p class="mb-3">Two-factor authentication is currently enabled.</p>
+          <form method="POST" class="profile-form-actions">
+            {{ form.hidden_tag() }}
+            <input type="hidden" name="action" value="disable_2fa">
+            <button type="submit" class="employee-form-button employee-form-button-outline">Disable 2FA</button>
+          </form>
+        {% else %}
+          <p class="mb-3">Set up an authenticator app and enter the 6-digit code below.</p>
+          {% if two_factor_qr_image %}
+            <div class="mb-3">
+              <img src="{{ two_factor_qr_image }}" alt="2FA QR code" class="img-thumbnail profile-qr-code">
+              <p class="small text-muted mt-2">Scan this QR code with Google Authenticator or Authy.</p>
+            </div>
+            <p class="small text-muted profile-secret">Secret: {{ two_factor_secret }}</p>
+          {% endif %}
+          <form method="POST" class="profile-2fa-form">
+            {{ form.hidden_tag() }}
+            <div class="employee-form-field">
+              <label class="employee-form-label" for="two_factor_code">Authenticator code</label>
+              <input type="text" class="employee-form-control" id="two_factor_code" name="two_factor_code" maxlength="6" autocomplete="one-time-code">
+            </div>
+            <div class="profile-form-actions">
+              <input type="hidden" name="action" value="enable_2fa">
+              <button type="submit" class="employee-form-button employee-form-button-primary">Enable 2FA</button>
+            </div>
+          </form>
+        {% endif %}
       </div>
-    </div>
-  </form>
+    </section>
+  </div>
 </div>
 {% endblock %}
 
-{# Client-side preview script #}
 {% block scripts %}
   <script>
     (function(){
@@ -139,10 +192,9 @@
       const preview = document.getElementById('profile-preview');
       const placeholder = document.getElementById('profile-placeholder');
       let objectUrl = null;
-      input.addEventListener('change', function(e){
+      input.addEventListener('change', function(){
         const f = input.files && input.files[0];
         if (!f) return;
-        // Only images
         if (!f.type.startsWith('image/')) return;
         if (objectUrl) {
           URL.revokeObjectURL(objectUrl);
