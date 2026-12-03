@@ -1,108 +1,116 @@
 {% extends "base.html" %}
+{% block body_class %} directory-list-shell{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=16) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
+<script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-<style>
-  .actions-dropdown {
-    position: relative;
-  }
-
-  .actions-dropdown .dropdown-menu {
-
-    max-width: 200px;
-    z-index: 9999 !important;
-    position: fixed !important;
-  }
-
-  .table-wrapper {
-    overflow: visible !important;
-  }
-
-  table {
-    overflow: visible;
-  }
-
-  .actions-dropdown .dropdown-menu .dropdown-item {
-    padding: 0.5rem 1rem;
-    font-size: 0.875rem;
-  }
-
-  .actions-dropdown form {
-    display: contents;
-  }
-</style>
-<div class="container-fluid">
-    <div class="col-12">
-        <h2>Employees</h2>
-        <a href="{{ url_for('employees.add_employee') }}" class="btn btn-primary mb-3" title="Add New Employee">Add</a>
-        
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <form method="get" class="d-flex align-items-center">
+<div class="directory-page employee-directory-page">
+    <header class="directory-page-header">
+        <h1 class="directory-page-title">Employees</h1>
+        <div class="directory-page-actions">
+            {% if current_user.position == 'Administrator' %}
+            <a href="{{ url_for('reports.employees_report') }}" class="directory-page-action directory-page-action-icon" title="Employee Report" aria-label="Employee Report">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18M8 16v-5m4 5V7m4 9v-8m4 8V5"/></svg>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('employees.add_employee') }}" class="directory-add-btn" title="Add Employee" aria-label="Add Employee">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+            </a>
+        </div>
+    </header>
+    <section class="directory-card">
+        <details class="mobile-list-controls" open>
+            <summary class="mobile-list-controls-toggle">List options</summary>
+            <div class="mobile-list-controls-content">
+        <div class="directory-header">
+            <form method="get" class="directory-per-page-form">
                 <label for="per_page" class="me-2">Rows per page:</label>
-                <select name="per_page" id="per_page" class="form-select w-auto me-2" onchange="this.form.submit()">
+                <select name="per_page" id="per_page" class="directory-select" onchange="this.form.submit()">
                     <option value="5" {% if per_page == 5 %}selected{% endif %}>5</option>
                     <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
                     <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
                 </select>
                 <input type="hidden" name="page" value="{{ pagination.page }}">
-                <input type="hidden" name="show_inactive" value="{{ request.args.get('show_inactive', '0') }}">
-            </form>
-            <form method="get" class="d-flex align-items-center flex-grow-1 ms-3">
-                <div class="input-group me-2 flex-grow-1">
-                    <input type="text" class="form-control" name="q" placeholder="Search employees (name, city)" value="{{ request.args.get('q','') }}">
-                    <button class="btn btn-secondary" type="submit">Search</button>
-                </div>
-
-                <div class="form-check form-switch custom-toggle flex-shrink-0 ms-2">
-                    <input type="checkbox" class="form-check-input" id="show_inactive" name="show_inactive" value="1"
+                <input type="hidden" name="q" value="{{ request.args.get('q', '') }}">
+                <div class="directory-inactive-toggle">
+                    <input type="checkbox" class="directory-inactive-checkbox" id="show_inactive" name="show_inactive" value="1"
                         {% if request.args.get('show_inactive') == '1' %}checked{% endif %}
-                        onchange="this.form.submit()">
-                    <label class="form-check-label">
-                        <span class="toggle-track" aria-hidden="true">
-                            <span class="toggle-knob" aria-hidden="true" tabindex="0"></span>
-                        </span>
-                        Show Inactive
+                        onchange="this.form.querySelector('[name=page]').value = '1'; this.form.submit()">
+                    <label class="directory-inactive-label" for="show_inactive" title="Toggle inactive employees">
+                        <svg class="directory-eye-hidden" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="m3 3 18 18"/></svg>
+                        <svg class="directory-eye-visible" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                        <span>Inactive</span>
                     </label>
                 </div>
-
+            </form>
+            <form method="get" class="directory-search-form">
+                <label class="directory-search-field">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                    <input type="search" class="directory-search-input" name="q" placeholder="Search employees (name, city)" value="{{ request.args.get('q','') }}" aria-label="Search employees">
+                </label>
+                <button class="directory-search-button" type="submit" aria-label="Search employees" title="Search employees">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                </button>
                 <input type="hidden" name="page" value="1">
                 <input type="hidden" name="per_page" value="{{ per_page }}">
+                <input type="hidden" name="show_inactive" value="{{ request.args.get('show_inactive', '0') }}">
                 <input type="hidden" name="q" value="{{ request.args.get('q','') }}">
             </form>
         </div>
-        <table class="table table-hover">
+            </div>
+        </details>
+        <div class="directory-table-wrapper">
+        <table class="directory-table employee-directory-table">
             <thead>
                 <tr>
-                    <th>Status</th>
-                    <th>Employee's Name</th>
+                    <th>Employee</th>
                     <th>Designation</th>
                     <th>City</th>
                     <th>State</th>
-                    <th>Actions</th>
+                    <th class="directory-actions-cell">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% if not employees %}
                     <tr>
-                        <td colspan="6" class="text-center">No employees found.</td>
+                        <td colspan="5" class="text-center">No employees found.</td>
                     </tr>
                 {% else %}
-                    {# Filter out super users and then separate active and inactive #}
-                    {% set filtered_employees = employees | rejectattr('user_type', 'eq', 'super') | list %}
-                    {% set active_employees = filtered_employees | selectattr('is_active') | list %}
-                    {% set inactive_employees = filtered_employees | rejectattr('is_active') | list %}
+                    {% set active_employees = employees | selectattr('is_active') | list %}
+                    {% set inactive_employees = employees | rejectattr('is_active') | list %}
 
                     {# Active employees block #}
                     {% for employee in active_employees %}
                         <tr>
-                            <td><span class="badge bg-success">Active</span></td>
-                            <td>{{ employee.firstname }} {{ employee.lastname }}</td>
-                            <td>{{ employee.position }}</td>
-                            <td>{{ employee.city }}</td>
-                            <td>{{ employee.state }}</td>
                             <td>
+                                <div class="directory-person-cell">
+                                    <span class="directory-person-avatar">
+                                        {{ (employee.firstname[:1] ~ (employee.lastname[:1] if employee.lastname else ''))|upper }}
+                                        <span class="directory-status-dot directory-status-dot-active" role="img" aria-label="Active"></span>
+                                    </span>
+                                    <span class="directory-person-details">
+                                        <span class="directory-person-name-line">
+                                            <span class="directory-person-name">{{ employee.firstname }} {{ employee.lastname or '' }}</span>
+                                        </span>
+                                        <span class="directory-person-designation-mobile">{{ employee.position }}</span>
+                                        <span class="directory-person-meta directory-person-email-desktop">{{ employee.email }}</span>
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="directory-designation-desktop" data-label="Designation"><span class="directory-primary-text">{{ employee.position }}</span></td>
+                            <td class="directory-location-desktop" data-label="City">{{ employee.city or 'N/A' }}</td>
+                            <td class="directory-location-desktop" data-label="State">{{ employee.state or 'N/A' }}</td>
+                            <td class="employee-mobile-only" data-label="Email"><span class="directory-mobile-value">{{ employee.email }}</span></td>
+                            <td class="employee-mobile-only" data-label="Phone"><span class="directory-mobile-value">{{ employee.cell|format_phone }}</span></td>
+                            <td class="directory-location-mobile" data-label="City/State">{{ [employee.city, employee.state] | select | join(', ') or 'N/A' }}</td>
+                            <td class="directory-actions-cell actions-column">
                                 <div class="actions-dropdown">
                                     <div class="dropdown">
-                                        <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                            Actions
+                                        <button class="directory-table-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for {{ employee.firstname }} {{ employee.lastname or '' }}" title="Actions">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
                                         </button>
                                         <ul class="dropdown-menu">
                                             <li><a class="dropdown-item" href="{{ url_for('employees.update_employee', employee_id=employee.id) }}" title="Edit Employee">Edit</a></li>
@@ -129,17 +137,33 @@
                     {# Inactive employees separator and block #}
                     {% if inactive_employees %}
                         {% for employee in inactive_employees %}
-                            <tr class="text-muted">
-                                <td><span class="badge bg-secondary">Inactive</span></td>
-                                <td>{{ employee.firstname }} {{ employee.lastname }}</td>
-                                <td>{{ employee.position }}</td>
-                                <td>{{ employee.city }}</td>
-                                <td>{{ employee.state }}</td>
+                            <tr class="is-inactive">
                                 <td>
+                                    <div class="directory-person-cell">
+                                        <span class="directory-person-avatar">
+                                            {{ (employee.firstname[:1] ~ (employee.lastname[:1] if employee.lastname else ''))|upper }}
+                                            <span class="directory-status-dot directory-status-dot-inactive" role="img" aria-label="Inactive"></span>
+                                        </span>
+                                        <span class="directory-person-details">
+                                            <span class="directory-person-name-line">
+                                                <span class="directory-person-name">{{ employee.firstname }} {{ employee.lastname or '' }}</span>
+                                            </span>
+                                            <span class="directory-person-designation-mobile">{{ employee.position }}</span>
+                                            <span class="directory-person-meta directory-person-email-desktop">{{ employee.email }}</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="directory-designation-desktop" data-label="Designation"><span class="directory-primary-text">{{ employee.position }}</span></td>
+                                <td class="directory-location-desktop" data-label="City">{{ employee.city or 'N/A' }}</td>
+                                <td class="directory-location-desktop" data-label="State">{{ employee.state or 'N/A' }}</td>
+                                <td class="employee-mobile-only" data-label="Email"><span class="directory-mobile-value">{{ employee.email }}</span></td>
+                                <td class="employee-mobile-only" data-label="Phone"><span class="directory-mobile-value">{{ employee.cell|format_phone }}</span></td>
+                                <td class="directory-location-mobile" data-label="City/State">{{ [employee.city, employee.state] | select | join(', ') or 'N/A' }}</td>
+                                <td class="directory-actions-cell actions-column">
                                     <div class="actions-dropdown">
                                         <div class="dropdown">
-                                            <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                Actions
+                                            <button class="directory-table-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for {{ employee.firstname }} {{ employee.lastname or '' }}" title="Actions">
+                                                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
                                             </button>
                                             <ul class="dropdown-menu">
                                                 <li><a class="dropdown-item" href="{{ url_for('employees.update_employee', employee_id=employee.id) }}" title="Edit Employee">Edit</a></li>
@@ -169,7 +193,9 @@
             </tbody>
         </table>
         </div>
-        <nav>
+        <footer class="directory-footer">
+        <span class="directory-count">Showing {{ employees|length }} of {{ pagination.total }} employees</span>
+        <nav class="directory-pagination" aria-label="Employee pages">
             <ul class="pagination justify-content-end">
                 {# Previous #}
                 {% set prev_args = request.args.to_dict() %}
@@ -209,10 +235,11 @@
                 {% endif %}
             </ul>
         </nav>
-    </div>
+        </footer>
+    </section>
 </div>
 
-<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+<div class="modal fade directory-confirm-modal" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <form id="deleteForm" method="POST">
@@ -234,7 +261,7 @@
 </div>
 
 <!-- Deactivate Modal -->
-<div class="modal fade" id="deactivateModal" tabindex="-1" aria-labelledby="deactivateModalLabel" aria-hidden="true">
+<div class="modal fade directory-confirm-modal" id="deactivateModal" tabindex="-1" aria-labelledby="deactivateModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <form id="deactivateForm" method="POST">
@@ -259,7 +286,7 @@
 </div>
 
 <!-- Reactivate Modal -->
-<div class="modal fade" id="reactivateModal" tabindex="-1" aria-labelledby="reactivateModalLabel" aria-hidden="true">
+<div class="modal fade directory-confirm-modal" id="reactivateModal" tabindex="-1" aria-labelledby="reactivateModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <form id="reactivateForm" method="POST">
@@ -318,22 +345,6 @@ document.addEventListener('DOMContentLoaded', function() {
         reactivateModal.querySelector('.employee-name').textContent = employeeName;
     });
 
-    // Make only the knob clickable for the custom toggle (employees page)
-    document.querySelectorAll('.custom-toggle').forEach(function(container){
-        var knob = container.querySelector('.toggle-knob');
-        var checkbox = container.querySelector('.form-check-input');
-        if(!knob || !checkbox) return;
-        knob.addEventListener('click', function(e){
-            e.stopPropagation();
-            checkbox.click();
-        });
-        knob.addEventListener('keydown', function(e){
-            if(e.key === ' ' || e.key === 'Enter'){
-                e.preventDefault();
-                checkbox.click();
-            }
-        });
-    });
 });
 </script>
 {% endblock %}

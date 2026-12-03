@@ -25,9 +25,23 @@ def list_users():
     if current_user.is_authenticated and current_user.user_type in ['admin', 'super']:
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 10, type=int)
-        users_pagination = Employee.query.filter(
+        q = request.args.get('q', '').strip()
+        query = Employee.query.filter(
             ~((Employee.user_type == 'super') | (Employee.email == current_user.email) | (Employee.failed_attempt <= -5 ))
-        ).paginate(page=page, per_page=per_page, error_out=False)
+        )
+        if q:
+            search_pattern = f"%{q}%"
+            full_name = Employee.firstname + ' ' + db.func.coalesce(Employee.lastname, '')
+            query = query.filter(
+                db.or_(
+                    full_name.ilike(search_pattern),
+                    Employee.firstname.ilike(search_pattern),
+                    Employee.lastname.ilike(search_pattern),
+                    Employee.user_type.ilike(search_pattern),
+                    Employee.position.ilike(search_pattern)
+                )
+            )
+        users_pagination = query.paginate(page=page, per_page=per_page, error_out=False)
         settings = get_org_settings()
         return render_template(
             'list_user.html',

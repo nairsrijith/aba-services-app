@@ -1,24 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Material Symbols for theme toggle -->
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" rel="stylesheet" />
   <style>
-    .material-symbols-outlined {
-      font-family: 'Material Symbols Outlined';
-      font-weight: normal;
-      font-style: normal;
-      font-size: 24px;
-      line-height: 1;
-      letter-spacing: normal;
-      text-transform: none;
-      display: inline-block;
-      white-space: nowrap;
-      direction: ltr;
-      font-feature-settings: 'liga';
-      -webkit-font-feature-settings: 'liga';
-      -webkit-font-smoothing: antialiased;
-    }
     /* Utility class for right alignment used across templates */
     .right { text-align: right; }
     /* Centered organization name shown on all pages */
@@ -30,15 +13,6 @@
     }
     @media (max-width: 575.98px) {
       .app-org-name { font-size: 1rem; margin: 4px 0; }
-    }
-    /* profile pic in sidebar next to username */
-    .sidebar-profile-pic {
-      width: 24px;
-      height: 24px;
-      object-fit: cover;
-      border-radius: 4px;
-      margin-right: 8px;
-      vertical-align: middle;
     }
   </style>
   <script>
@@ -52,16 +26,15 @@
         var root = document.documentElement;
         root.classList.toggle('dark-mode', theme === 'dark');
         root.classList.toggle('light-mode', theme === 'light');
+        root.setAttribute('data-theme', theme);
       } catch (e) {
         /* ignore */
       }
     })();
     function updateThemeIcon() {
       var theme = localStorage.getItem('theme') || 'light';
-      var icon = document.getElementById('theme-toggle-icon');
-      if (icon) {
-        icon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
-      }
+      var button = document.getElementById('themeToggle');
+      if (button) button.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     }
     function toggleTheme() {
       var current = localStorage.getItem('theme') || 'light';
@@ -70,30 +43,23 @@
       var root = document.documentElement;
       root.classList.toggle('dark-mode', next === 'dark');
       root.classList.toggle('light-mode', next === 'light');
+      root.setAttribute('data-theme', next);
       document.body.classList.toggle('dark-mode', next === 'dark');
       document.body.classList.toggle('light-mode', next === 'light');
       updateThemeIcon();
     }
     document.addEventListener('DOMContentLoaded', updateThemeIcon);
   </script>
-  <script>
-    if (localStorage.getItem('sidebar-closed') === 'true') {
-      document.addEventListener('readystatechange', function() {
-        if (document.readyState === 'interactive') {
-          var sidebar = document.getElementById('sidebar');
-          if (sidebar) sidebar.classList.add('close');
-        }
-      });
-    }
-  </script>
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ABA Web App</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=7) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-shell.css', v=9) }}">
+  {% block styles %}{% endblock %}
   <script type="text/javascript" src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  <script type="text/javascript" src="{{ url_for('static', filename='js/dashboard-shell.js', v=1) }}" defer></script>
   <link rel="shortcut icon" href="{{ current_org_logo() }}">
   
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
@@ -181,176 +147,10 @@
   </script>
 
 </head>
-<body>
-
-  <nav id="sidebar">
-    <ul>
-      <li class="logo-container">
-        <div class="logo-wrapper">
-            <img src="{{ current_org_logo() }}" alt="Logo" class="logo-image" />
-          </div>
-      </li>
-      <li class="{% if request.endpoint == 'home' %}active{% endif %}">
-        <a href="{{ url_for('home') }}">
-          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-          <span>Home</span>
-        </a>
-      </li>
-      {% if current_user.is_authenticated %}
-        {% if current_user.user_type in ['admin', 'super'] %}
-          <li class="{% if request.endpoint and request.endpoint.startswith('employees.') %}active{% endif %}">
-            <a href="{{ url_for('employees.list_employees') }}">
-              <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-              <span>Employee</span>
-            </a>
-          </li>
-          <li class="{% if request.endpoint and request.endpoint.startswith('clients.') %}active{% endif %}">
-            <a href="{{ url_for('clients.list_clients') }}">
-              <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="200 -880 600 800" width="24px" fill="currentColor"><path d="M480-880q50 0 85 35t35 85q0 50-35 85t-85 35q-50 0-85-35t-35-85q0-50 35-85t85-35Zm0 280q47 0 93 11t83 31q38 19 61 45t23 57v232q0 17-8 33.5T710-160q-14 14-32.5 26T636-112v-90q0-38-52.5-62T480-288q-50 0-96.5 20.5T326-214q38 15 78 21t82 7h34v104q-7 2-14.5 2H490q-36 0-82.5-8T319-113q-42-17-70.5-44.5T220-224v-232q0-31 23-57t60-45q38-20 84-31t93-11Zm0 240q33 0 56.5-23.5T560-440q0-33-23.5-56.5T480-520q-33 0-56.5 23.5T400-440q0 33 23.5 56.5T480-360Z"/></svg>
-              <span>Client</span>
-            </a>
-          </li>
-        {% endif %}
-        <li>
-          <button onclick="toggleSubMenu(this)" class="dropdown-btn">
-            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="200 -880 600 800" width="24px" fill="currentColor"><path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v200h-80v-40H200v400h280v80H200Zm0-560h560v-80H200v80Zm0 0v-80 80ZM560-80v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q8 9 12.5 20t4.5 22q0 11-4 22.5T903-300L683-80H560Zm300-263-37-37 37 37ZM620-140h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z"/></svg>
-            <span>Record</span>
-            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
-          </button>
-          <ul class="sub-menu">
-            <div>
-                <li class="{% if request.endpoint and request.endpoint == 'interventions.list_interventions' %}active{% endif %}">
-                  <a href="{{ url_for('interventions.list_interventions') }}">Session</a>
-                </li>
-                <li class="{% if request.endpoint and request.endpoint.startswith('mileage.list_mileages') %}active{% endif %}">
-                  <a href="{{ url_for('mileage.list_mileages') }}">Mileage</a>
-                </li>
-            </div>
-          </ul>
-        </li>
-        {% if not current_user.user_type in ['admin', 'super'] %}
-          <li class="{% if request.endpoint and (request.endpoint.startswith('payroll.list_paystubs') or request.endpoint.startswith('payroll.view_paystub')) %}active{% endif %}">
-            <a href="{{ url_for('payroll.list_paystubs') }}">
-              <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="200 -880 600 800" width="24px" fill="currentColor"><path d="M440-200h80v-40h40q17 0 28.5-11.5T600-280v-120q0-17-11.5-28.5T560-440H440v-40h160v-80h-80v-40h-80v40h-40q-17 0-28.5 11.5T360-520v120q0 17 11.5 28.5T400-360h120v40H360v80h80v40ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-560v-160H240v640h480v-480H520ZM240-800v160-160 640-640Z"/></svg>
-              <span>My Pay Stubs</span>
-            </a>
-          </li>
-        {% endif %}
-        {% if current_user.user_type in ['admin', 'super'] %}
-          <li>
-            <button onclick="toggleSubMenu(this)" class="dropdown-btn">
-              <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="200 -880 600 800" width="24px" fill="currentColor"><path d="M440-200h80v-40h40q17 0 28.5-11.5T600-280v-120q0-17-11.5-28.5T560-440H440v-40h160v-80h-80v-40h-80v40h-40q-17 0-28.5 11.5T360-520v120q0 17 11.5 28.5T400-360h120v40H360v80h80v40ZM240-80q-33 0-56.5-23.5T160-160v-640q0-33 23.5-56.5T240-880h320l240 240v480q0 33-23.5 56.5T720-80H240Zm280-560v-160H240v640h480v-480H520ZM240-800v160-160 640-640Z"/></svg>
-              <span>Finance</span>
-              <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
-            </button>
-            <ul class="sub-menu">
-              <div>
-                  <li class="{% if request.endpoint and request.endpoint.startswith('invoices.') %}active{% endif %}">
-                    <a href="{{ url_for('invoices.list_invoices') }}">Invoice</a>
-                  </li>
-                  <li class="{% if request.endpoint and (request.endpoint.startswith('payroll.list_paystubs') or request.endpoint.startswith('payroll.view_paystub')) %}active{% endif %}">
-                    <a href="{{ url_for('payroll.list_paystubs') }}">Pay Stubs</a>
-                  </li>
-              </div>
-            </ul>
-          </li>
-        {% endif %}
-      {% endif %}
-
-
-      {% if current_user.is_authenticated and current_user.position == 'Administrator' %}
-      <li>
-        <button onclick="toggleSubMenu(this)" class="dropdown-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.1 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
-          <span>Reports</span>
-          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
-        </button>
-        <ul class="sub-menu">
-          <div>
-            <li class="{% if request.endpoint and request.endpoint == 'reports.employees_report' %}active{% endif %}"><a href="{{ url_for('reports.employees_report') }}">Employees</a></li>
-            <li class="{% if request.endpoint and request.endpoint == 'reports.clients_report' %}active{% endif %}"><a href="{{ url_for('reports.clients_report') }}">Clients</a></li>
-            <li class="{% if request.endpoint and request.endpoint == 'reports.sessions_report' %}active{% endif %}"><a href="{{ url_for('reports.sessions_report') }}">Sessions</a></li>
-            <li class="{% if request.endpoint and request.endpoint == 'reports.invoices_report' %}active{% endif %}"><a href="{{ url_for('reports.invoices_report') }}">Invoices</a></li>
-            <li class="{% if request.endpoint and request.endpoint == 'reports.paystubs_report' %}active{% endif %}"><a href="{{ url_for('reports.paystubs_report') }}">Pay Stubs</a></li>
-          </div>
-        </ul>
-      </li>
-      {% endif %}
-
-      {% if current_user.is_authenticated and current_user.user_type in ['admin', 'super'] %}
-      <li>
-        <button onclick="toggleSubMenu(this)" class="dropdown-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.82,11.69,4.82,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.43-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
-          <span>Settings</span>
-          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
-        </button>
-        <ul class="sub-menu">
-          <div>
-            <li class="{% if request.endpoint and request.endpoint.startswith('users.list_users') %}active{% endif %}"><a href="{{ url_for('users.list_users') }}">Users</a></li>
-            <li class="{% if request.endpoint and request.endpoint.startswith('manage.designations') %}active{% endif %}"><a href="{{ url_for('manage.designations') }}">Designations</a></li>
-            <li class="{% if request.endpoint and request.endpoint.startswith('manage.activities') %}active{% endif %}"><a href="{{ url_for('manage.activities') }}">Activities</a></li>
-            <li class="{% if request.endpoint and (request.endpoint.startswith('payroll.list_payrates') or request.endpoint.startswith('payroll.add_payrate') or request.endpoint.startswith('payroll.edit_payrate')) %}active{% endif %}"><a href="{{ url_for('payroll.list_payrates') }}">Pay Rates</a></li>
-            <li class="{% if request.endpoint and (request.endpoint.startswith('mileage.list_mileage_rates') or request.endpoint.startswith('mileage.add_mileage_rate') or request.endpoint.startswith('mileage.edit_mileage_rate')) %}active{% endif %}"><a href="{{ url_for('mileage.list_mileage_rates') }}">Mileage Rates</a></li>
-            <li class="{% if request.endpoint and request.endpoint == 'manage.api_docs' %}active{% endif %}"><a href="{{ url_for('manage.api_docs') }}">API Docs</a></li>
-            <li class="{% if request.endpoint and request.endpoint.startswith('manage.settings') %}active{% endif %}"><a href="{{ url_for('manage.settings') }}">Organization</a></li>
-          </div>
-        </ul>
-      </li>
-      {% endif %}
-
-      {% if current_user.is_authenticated %}
-      <li>
-        <button onclick=toggleSubMenu(this) class="dropdown-btn">
-          {% if current_user.profile_pic %}
-            {% set pic = current_user.profile_pic.split('/')[-1] %}
-            <img src="{{ url_for('profile_pic', filename=pic) }}" alt="Me" class="sidebar-profile-pic" onerror="this.style.display='none'" />
-          {% endif %}
-          <span>{{ current_user.firstname }}</span>
-          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>
-        </button>
-        <ul class="sub-menu">
-          <div>
-            <li class="{% if request.endpoint and request.endpoint.startswith('users.update_profile') %}active{% endif %}"><a href="{{ url_for('users.update_profile') }}">Profile</a></li>
-            <li><a href="{{ url_for('logout') }}">Logout</a></li>
-          </div>
-        </ul>
-      </li>
-      {% else %}
-      <li class="{% if request.endpoint and request.endpoint.startswith('auth') %}active{% endif %}">
-        <a href="{{ url_for('auth') }}">
-          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M480-120v-80h280v-560H480v-80h280q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H480Zm-80-160-55-58 102-102H120v-80h327L345-622l55-58 200 200-200 200Z"/></svg>
-          <span>Sign In</span>
-        </a>
-      </li>
-      {% endif %}
-    </ul>
-  </nav>
-  
-  <!-- Floating sidebar toggle -->
-  <button onclick=toggleSidebar() id="toggle-btn">
-    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M440-240 200-480l240-240 56 56-183 184 183 184-56 56Zm264 0L464-480l240-240 56 56-183 184 183 184-56 56Z"/></svg>
-  </button>
-
-  <!-- Floating controls placed in the right pane (top-right) -->
-  <div class="theme-toggle-float" aria-hidden="false">
-    <div class="theme-toggle-controls">
-      <button onclick="toggleTheme()" id="theme-toggle-btn" class="theme-toggle-btn" title="Toggle dark/light mode">
-        <span id="theme-toggle-icon" class="material-symbols-outlined theme-toggle-icon">dark_mode</span>
-      </button>
-      {% if current_user.is_authenticated %}
-      <a href="{{ url_for('logout') }}" class="theme-toggle-btn" title="Logout">
-        <span class="material-symbols-outlined theme-toggle-icon">logout</span>
-      </a>
-      {% else %}
-      <a href="{{ url_for('auth') }}" class="theme-toggle-btn" title="Login">
-        <span class="material-symbols-outlined theme-toggle-icon">login</span>
-      </a>
-      {% endif %}
-      <div class="theme-toggle-trigger">
-        <span class="material-symbols-outlined">bolt</span>
-      </div>
-    </div>
-  </div>
+<body class="app-shell{% block body_class %}{% endblock %}">
+  {% include "_app_sidebar.html" %}
+  <div class="app-page-wrapper">
+    {% include "_app_navbar.html" %}
 
   <div class="toast-container">
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -368,7 +168,7 @@
     {% endwith %}
   </div>
 
-  <main>
+  <main class="app-main">
   {% if current_user.is_authenticated and testing_mode %}
     <div class="alert alert-warning text-center mb-1" role="alert" style="border-radius:0;">
       <strong>Testing Mode:</strong>
@@ -377,19 +177,30 @@
     </div>
   {% endif %}
 
-  <div class="container-fluid">
-    <div class="row justify-content-center">
-      <div class="col-12">
-        <header class="app-org-name" role="banner">
-          {{ current_org_name() }}
-        </header>
+  {% block page_banner %}
+    <div class="container-fluid">
+      <div class="row justify-content-center">
+        <div class="col-12">
+          <header class="app-org-name" role="banner">
+            {{ current_org_name() }}
+          </header>
+        </div>
       </div>
     </div>
-  </div>
-  <hr />
+    <hr />
+  {% endblock %}
   {% block content %}
   {% endblock %}
   </main>
+  <footer class="app-footer">
+    <span>Copyright © 2026 {{ current_org_name() }}</span>
+  </footer>
+  </div>
+
+  <div class="app-portrait-warning" role="alert" aria-live="polite">
+    <h2>Portrait view required</h2>
+    <p>Rotate your device to portrait to continue using the app.</p>
+  </div>
 
   {# Allow pages to inject page-specific scripts (e.g., invoice preview JS) #}
   {% block scripts %}{% endblock %}
@@ -414,6 +225,7 @@
         const toggle = drop.querySelector('[data-bs-toggle="dropdown"]');
         const menu = drop.querySelector('.dropdown-menu');
         if (!toggle || !menu) return;
+        menu.classList.add('app-actions-menu');
 
         let isPortal = false;
 

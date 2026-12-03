@@ -1,20 +1,48 @@
 {% extends "base.html" %}
+{% block body_class %} employee-record-form-page{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=12) }}">
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-<div class="container-fluid">
-    <div class="col-12">
-        <h2>Select Client and Duration for Invoice</h2>
-        <form method="POST">
-            {{ form.hidden_tag() }}
-            <div class="row mb-3">
-                <div>{{ form.client_id.label(class="col-form-label") }}{{ form.client_id(class="form-select") }}</div>
-                <div>{{ form.date_from.label(class="col-form-label") }}{{ form.date_from(class="form-control", type="date", **{"data-allow-future": ""}) }}</div>
-                <div>{{ form.date_to.label(class="col-form-label") }}{{ form.date_to(class="form-control", type="date", **{"data-allow-future": ""}) }}</div>
+<div class="employee-form-page">
+    <header class="employee-form-header">
+        <div class="employee-form-heading">
+            <a class="employee-form-back-link" href="{{ url_for('invoices.list_invoices') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                Invoices
+            </a>
+            <h1 class="employee-form-title">Select Client and Duration for Invoice</h1>
+        </div>
+        <div class="employee-form-header-actions">
+            <a href="{{ url_for('invoices.list_invoices') }}" class="employee-form-button employee-form-button-outline">Cancel</a>
+            {{ form.submit(class="employee-form-button employee-form-button-primary", form="invoiceClientSelectionForm") }}
+        </div>
+    </header>
+
+    <form method="POST" id="invoiceClientSelectionForm" class="employee-record-form">
+        {{ form.hidden_tag() }}
+
+        <section class="employee-form-card">
+            <header class="employee-form-card-header">
+                <h2 class="employee-form-card-title">Invoice Details</h2>
+                <p class="employee-form-card-description">Choose a client and the date range to include</p>
+            </header>
+            <div class="employee-form-grid invoice-client-selection-grid">
+                <div class="employee-form-field">
+                    {{ form.client_id.label(class="employee-form-label") }}
+                    {{ form.client_id(class="employee-form-control") }}
+                </div>
+                <div class="employee-form-field">
+                    {{ form.date_from.label(class="employee-form-label") }}
+                    {{ form.date_from(class="employee-form-control", type="date", **{"data-allow-future": ""}) }}
+                </div>
+                <div class="employee-form-field">
+                    {{ form.date_to.label(class="employee-form-label") }}
+                    {{ form.date_to(class="employee-form-control", type="date", **{"data-allow-future": ""}) }}
+                </div>
             </div>
-            <div class="col-auto">
-                {{ form.submit(class="btn btn-primary") }}
-                <a href="{{ url_for('invoices.list_invoices') }}" class="btn btn-secondary ms-2">Cancel</a>
-            </div>
-        </form>
-    </div>
+        </section>
+    </form>
 </div>
 {% endblock %}

@@ -1,172 +1,196 @@
 {% extends "base.html" %}
+{% block body_class %} client-record-form-page{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=11) }}">
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-    <div class="container-fluid">
-        <div class="col-12">
-            <h2>Add Client Record</h2>
-            <form method="POST">
-                {{ form.hidden_tag() }}
-                
-                <!-- First Row: Client Information, Parent Information, Address Information -->
-                <div class="row">
-                    <!-- Client Information Section -->
-                    <div class="col-lg-4 col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-header bg-light">
-                                <h5 class="mb-0">Client Information</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    {{ form.firstname.label(class="col-form-label") }}
-                                    {{ form.firstname(class="form-control", placeholder="First Name") }}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.lastname.label(class="col-form-label") }}
-                                    {{ form.lastname(class="form-control", placeholder="Last Name") }}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.dob.label(class="col-form-label") }}
-                                    {{ form.dob(class="form-control", type="date") }}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.gender.label(class="col-form-label") }}
-                                    {{ form.gender(class="form-select") }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+  <div class="employee-form-page">
+    <header class="employee-form-header">
+      <div class="employee-form-heading">
+        <a class="employee-form-back-link" href="{{ url_for('clients.list_clients') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Clients
+        </a>
+        <h1 class="employee-form-title">Add Client</h1>
+      </div>
+      <div class="employee-form-header-actions">
+        <a class="employee-form-button employee-form-button-outline" href="{{ url_for('clients.list_clients') }}">Cancel</a>
+        {{ form.submit(class="employee-form-button employee-form-button-primary", value="Save Client", form="clientForm") }}
+      </div>
+    </header>
 
-                    <!-- Parent 1 Information Section (Used for Billing)-->
-                    <div class="col-lg-4 col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-header bg-light">
-                                <h5 class="mb-0">Parent 1 Information <span class="badge bg-primary">Billing</span></h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    {{ form.parent_firstname.label(class="col-form-label") }}
-                                    {{ form.parent_firstname(class="form-control", placeholder="First Name") }}
-                                    {% for error in form.parent_firstname.errors %}
-                                        <div class="text-danger small">{{ error }}</div>
-                                    {% endfor %}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.parent_lastname.label(class="col-form-label") }}
-                                    {{ form.parent_lastname(class="form-control", placeholder="Last Name") }}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.parent_email.label(class="col-form-label") }}
-                                    {{ form.parent_email(class="form-control", placeholder="parent@email.com") }}
-                                    {% for error in form.parent_email.errors %}
-                                        <div class="text-danger small">{{ error }}</div>
-                                    {% endfor %}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.parent_cell.label(class="col-form-label") }}
-                                    {{ form.parent_cell(class="form-control", type="tel", value=form.parent_cell.data|format_phone) }}
-                                    {% for error in form.parent_cell.errors %}
-                                        <div class="text-danger small">{{ error }}</div>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+    <form id="clientForm" class="employee-record-form" method="POST">
+      {{ form.hidden_tag() }}
 
-                    <!-- Parent 2 Information Section (Optional) -->
-                    <div class="col-lg-4 col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-header bg-light">
-                                <h5 class="mb-0">Parent 2 Information <span class="badge bg-secondary">Optional</span></h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    {{ form.parent2_firstname.label(class="col-form-label") }}
-                                    {{ form.parent2_firstname(class="form-control", placeholder="First Name") }}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.parent2_lastname.label(class="col-form-label") }}
-                                    {{ form.parent2_lastname(class="form-control", placeholder="Last Name") }}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.parent2_email.label(class="col-form-label") }}
-                                    {{ form.parent2_email(class="form-control", placeholder="parent@email.com") }}
-                                    {% for error in form.parent2_email.errors %}
-                                        <div class="text-danger small">{{ error }}</div>
-                                    {% endfor %}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.parent2_cell.label(class="col-form-label") }}
-                                    {{ form.parent2_cell(class="form-control", type="tel", value=form.parent2_cell.data|format_phone) }}
-                                    {% for error in form.parent2_cell.errors %}
-                                        <div class="text-danger small">{{ error }}</div>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Second Row: Address Information and Supervisor & Costs -->
-                <div class="row">
-                    <div class="col-lg-8 col-md-8 mb-4">
-                        <div class="card h-100">
-                            <div class="card-header bg-light">
-                                <h5 class="mb-0">Address Information</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    {{ form.address1.label(class="col-form-label") }}
-                                    {{ form.address1(class="form-control", placeholder="123 Main St") }}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.address2.label(class="col-form-label") }}
-                                    {{ form.address2(class="form-control", placeholder="Apt/Suite") }}
-                                </div>
-                                <div class="row">
-                                    <div class="col-8 mb-3">
-                                        {{ form.city.label(class="col-form-label") }}
-                                        {{ form.city(class="form-control", placeholder="City") }}
-                                    </div>
-                                    <div class="col-4 mb-3">
-                                        {{ form.zipcode.label(class="col-form-label") }}
-                                        {{ form.zipcode(class="form-control", placeholder="Zip Code") }}
-                                    </div>
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.state.label(class="col-form-label") }}
-                                    {{ form.state(class="form-select") }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-lg-4 col-md-4 mb-4">
-                        <div class="card h-100">
-                            <div class="card-header bg-light">
-                                <h5 class="mb-0">Supervisor & Costs</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    {{ form.supervisor_id.label(class="col-form-label") }}
-                                    {{ form.supervisor_id(class="form-select") }}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.cost_supervision.label(class="col-form-label") }}
-                                    {{ form.cost_supervision(class="form-control", placeholder="0.0", value=0, type="number", step="0.01") }}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.cost_therapy.label(class="col-form-label") }}
-                                    {{ form.cost_therapy(class="form-control", placeholder="0.0", value=0, type="number", step="0.01") }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="col-auto mb-4">
-                    {{ form.submit(class="btn btn-primary") }}
-                    <a href="{{ url_for('clients.list_clients') }}" class="btn btn-secondary ms-2">Cancel</a>
-                </div>
-            </form>
+      <section class="employee-form-card">
+        <header class="employee-form-card-header">
+          <h2 class="employee-form-card-title">Personal Information</h2>
+          <p class="employee-form-card-description">Basic identity and client details</p>
+        </header>
+        <div class="employee-form-grid">
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.firstname.label(class="employee-form-label") }}
+              {% if form.firstname.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.firstname(class="employee-form-control", placeholder="First Name", autocomplete="given-name") }}
+            {% for error in form.firstname.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.lastname.label(class="employee-form-label") }}
+            {{ form.lastname(class="employee-form-control", placeholder="Last Name", autocomplete="family-name") }}
+            {% for error in form.lastname.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.dob.label(class="employee-form-label") }}
+              {% if form.dob.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.dob(class="employee-form-control", type="date", autocomplete="bday") }}
+            {% for error in form.dob.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.gender.label(class="employee-form-label") }}
+              {% if form.gender.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.gender(class="employee-form-control") }}
+            {% for error in form.gender.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
         </div>
-    </div>
+      </section>
+
+      <section class="employee-form-card">
+        <header class="employee-form-card-header">
+          <h2 class="employee-form-card-title">Contact Information</h2>
+          <p class="employee-form-card-description">Parent and guardian contact details</p>
+        </header>
+        <div class="employee-form-grid">
+          <h3 class="client-form-subsection-title">Parent/Guardian 1 <span class="client-form-subsection-badge">Billing</span></h3>
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.parent_firstname.label(class="employee-form-label") }}
+              {% if form.parent_firstname.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.parent_firstname(class="employee-form-control", placeholder="First Name", autocomplete="section-parent given-name") }}
+            {% for error in form.parent_firstname.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.parent_lastname.label(class="employee-form-label") }}
+            {{ form.parent_lastname(class="employee-form-control", placeholder="Last Name", autocomplete="section-parent family-name") }}
+            {% for error in form.parent_lastname.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.parent_email.label(class="employee-form-label") }}
+              {% if form.parent_email.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.parent_email(class="employee-form-control", type="email", placeholder="parent@email.com", autocomplete="section-parent email") }}
+            {% for error in form.parent_email.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.parent_cell.label(class="employee-form-label") }}
+              {% if form.parent_cell.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.parent_cell(class="employee-form-control", type="tel", value=form.parent_cell.data|format_phone, placeholder="(416) 555-0100", autocomplete="section-parent tel") }}
+            {% for error in form.parent_cell.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+
+          <h3 class="client-form-subsection-title">Parent/Guardian 2 <span class="client-form-subsection-badge client-form-subsection-badge-muted">Optional</span></h3>
+          <div class="employee-form-field">
+            {{ form.parent2_firstname.label(class="employee-form-label") }}
+            {{ form.parent2_firstname(class="employee-form-control", placeholder="First Name", autocomplete="section-parent2 given-name") }}
+            {% for error in form.parent2_firstname.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.parent2_lastname.label(class="employee-form-label") }}
+            {{ form.parent2_lastname(class="employee-form-control", placeholder="Last Name", autocomplete="section-parent2 family-name") }}
+            {% for error in form.parent2_lastname.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.parent2_email.label(class="employee-form-label") }}
+            {{ form.parent2_email(class="employee-form-control", type="email", placeholder="parent@email.com", autocomplete="section-parent2 email") }}
+            {% for error in form.parent2_email.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.parent2_cell.label(class="employee-form-label") }}
+            {{ form.parent2_cell(class="employee-form-control", type="tel", value=form.parent2_cell.data|format_phone, placeholder="(416) 555-0100", autocomplete="section-parent2 tel") }}
+            {% for error in form.parent2_cell.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="employee-form-card">
+        <header class="employee-form-card-header">
+          <h2 class="employee-form-card-title">Address</h2>
+          <p class="employee-form-card-description">Primary residential address</p>
+        </header>
+        <div class="employee-form-grid">
+          <div class="employee-form-field employee-form-field-wide">
+            {{ form.address1.label(class="employee-form-label") }}
+            {{ form.address1(class="employee-form-control", placeholder="Street number and name", autocomplete="address-line1") }}
+            {% for error in form.address1.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field employee-form-field-wide">
+            {{ form.address2.label(class="employee-form-label") }}
+            {{ form.address2(class="employee-form-control", placeholder="Apartment / Unit", autocomplete="address-line2") }}
+            {% for error in form.address2.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.city.label(class="employee-form-label") }}
+              {% if form.city.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.city(class="employee-form-control", placeholder="City", autocomplete="address-level2") }}
+            {% for error in form.city.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.state.label(class="employee-form-label") }}
+              {% if form.state.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.state(class="employee-form-control", autocomplete="address-level1") }}
+            {% for error in form.state.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.zipcode.label(class="employee-form-label") }}
+              {% if form.zipcode.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.zipcode(class="employee-form-control", placeholder="Postal Code", autocomplete="postal-code") }}
+            {% for error in form.zipcode.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="employee-form-card">
+        <header class="employee-form-card-header">
+          <h2 class="employee-form-card-title">Engagement &amp; Care</h2>
+          <p class="employee-form-card-description">Assigned supervisor and service costs</p>
+        </header>
+        <div class="employee-form-grid">
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.supervisor_id.label(class="employee-form-label") }}
+              {% if form.supervisor_id.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.supervisor_id(class="employee-form-control") }}
+            {% for error in form.supervisor_id.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.cost_supervision.label(class="employee-form-label") }}
+            {{ form.cost_supervision(class="employee-form-control", type="number", step="0.01", placeholder="0.00") }}
+            {% for error in form.cost_supervision.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.cost_therapy.label(class="employee-form-label") }}
+            {{ form.cost_therapy(class="employee-form-control", type="number", step="0.01", placeholder="0.00") }}
+            {% for error in form.cost_therapy.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+        </div>
+      </section>
+    </form>
+  </div>
 {% endblock %}

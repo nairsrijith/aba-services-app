@@ -124,7 +124,6 @@ def list_mileages():
     per_page = request.args.get('per_page', 10, type=int)
     employee_id = request.args.get('employee', type=int)
     client_id = request.args.get('client', type=int)
-    invoiced = request.args.get('invoiced', type=str)  # 'yes', 'no', or empty
     
     query = Mileage.query
 
@@ -146,11 +145,6 @@ def list_mileages():
     if client_id:
         query = query.filter_by(client_id=client_id)
     
-    if invoiced == 'yes':
-        query = query.filter_by(invoiced=True)
-    elif invoiced == 'no':
-        query = query.filter_by(invoiced=False)
-    
     pagination = query.order_by(Mileage.date.desc()).paginate(
         page=page, per_page=per_page, error_out=False
     )
@@ -168,8 +162,7 @@ def list_mileages():
         pagination=pagination,
         per_page=per_page,
         selected_employee=employee_id,
-        selected_client=client_id,
-        selected_invoiced=invoiced
+        selected_client=client_id
     )
 
 

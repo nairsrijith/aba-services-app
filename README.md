@@ -117,8 +117,11 @@ You can also run the app locally using the Python environment in the repository.
 
 ```bash
 python -m pip install -r requirements.txt
+python init_db.py
 python app.py
 ```
+
+Run `init_db.py` once before the first local startup, after confirming `.env` points to the intended database. It creates missing tables and ensures the initial settings and admin records exist. For an existing database with pending schema changes, apply migrations with `flask --app app:create_app db upgrade` before starting the app.
 
 ## Environment Variables
 

@@ -1,49 +1,95 @@
 {% extends "base.html" %}
-
+{% block body_class %} directory-list-shell{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=33) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
+<script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-<div class="container-fluid col-12">
-    <h2>Pay Rates</h2>
-    <a href="{{ url_for('payroll.add_payrate') }}" class="btn btn-primary mb-3" title="Add New Pay Rate">Add</a>
-    <table class="table table-hover">
-        <thead>
-            <tr>
-                <th>Employee</th>
-                <th>Client</th>
-                <th class="text-end">Rate</th>
-                <th class="text-end">Effective Date</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for payrate in payrates %}
-            <tr>
-                <td>{{ payrate.employee.firstname }} {{ payrate.employee.lastname }}</td>
-                <td>
-                    {% if payrate.client_id is none %}
-                        Base Rate (All Clients)
+<div class="directory-page payrate-directory-page">
+    <header class="directory-page-header">
+        <h1 class="directory-page-title">Pay Rates</h1>
+        <a href="{{ url_for('payroll.add_payrate') }}" class="directory-add-btn" title="Add Pay Rate" aria-label="Add Pay Rate">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+        </a>
+    </header>
+
+    <section class="directory-card">
+        <details class="mobile-list-controls" open>
+            <summary class="mobile-list-controls-toggle">List options</summary>
+            <div class="mobile-list-controls-content">
+                <div class="directory-header">
+                    <form method="get" class="directory-search-form">
+                        <label class="directory-search-field">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                            <input type="search" class="directory-search-input" name="q" placeholder="Search by employee name" value="{{ request.args.get('q', '') }}" aria-label="Search pay rates by employee name">
+                        </label>
+                        <button class="directory-search-button" type="submit" aria-label="Search pay rates" title="Search pay rates">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </details>
+        <div class="directory-table-wrapper">
+            <table class="directory-table payrate-directory-table">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Client</th>
+                        <th class="text-end">Rate (CAD)</th>
+                        <th class="text-end">Effective Date</th>
+                        <th class="directory-actions-cell">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payrate in payrates %}
+                        <tr>
+                            <td><span class="directory-primary-text">{{ payrate.employee.firstname }} {{ payrate.employee.lastname }}</span></td>
+                            <td data-label="Client">
+                                {% if payrate.client_id is none %}
+                                    Base Rate (All Clients)
+                                {% else %}
+                                    {{ payrate.client.firstname }} {{ payrate.client.lastname }}
+                                {% endif %}
+                            </td>
+                            <td class="text-end" data-label="Rate (CAD)">{{ "%.2f"|format(payrate.rate|float) }}</td>
+                            <td class="text-end" data-label="Effective Date">{{ payrate.effective_date or 'Always' }}</td>
+                            <td class="directory-actions-cell">
+                                <div class="actions-dropdown">
+                                    <div class="dropdown">
+                                        <button class="directory-table-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for pay rate for {{ payrate.employee.firstname }} {{ payrate.employee.lastname }}" title="Actions">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end app-actions-menu">
+                                            <li><a class="dropdown-item" href="{{ url_for('payroll.edit_payrate', id=payrate.id) }}">Edit</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li>
+                                                <button class="dropdown-item text-danger" type="button"
+                                                        data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                                        data-payrate-id="{{ payrate.id }}"
+                                                        data-delete-url="{{ url_for('payroll.delete_payrate', id=payrate.id) }}"
+                                                        data-employee-name="{{ payrate.employee.firstname }} {{ payrate.employee.lastname }}"
+                                                        data-client-name="{% if payrate.client_id is none %}Base Rate (All Clients){% else %}{{ payrate.client.firstname }} {{ payrate.client.lastname }}{% endif %}"
+                                                        data-rate="{{ "%.2f"|format(payrate.rate|float) }}">
+                                                    Delete
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
                     {% else %}
-                        {{ payrate.client.firstname }} {{ payrate.client.lastname }}
-                    {% endif %}
-                </td>
-                <td class="text-end">{{ "%.2f"|format(payrate.rate|float) }}</td>
-                <td class="text-end">{{ payrate.effective_date or 'Always' }}</td>
-                <td>
-                    <a href="{{ url_for('payroll.edit_payrate', id=payrate.id) }}" class="btn btn-sm btn-primary">Edit</a>
-                    <button class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" 
-                            data-payrate-id="{{ payrate.id }}"
-                            data-employee-name="{{ payrate.employee.firstname }} {{ payrate.employee.lastname }}"
-                            data-client-name="{% if payrate.client_id is none %}Base Rate (All Clients){% else %}{{ payrate.client.firstname }} {{ payrate.client.lastname }}{% endif %}"
-                            data-rate="{{ "%.2f"|format(payrate.rate|float) }}">
-                        Delete
-                    </button>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                        <tr><td colspan="5" class="directory-empty-state">No pay rates found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
 
-<!-- Delete Confirmation Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -80,19 +126,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const deleteModal = document.getElementById('deleteModal');
     deleteModal.addEventListener('show.bs.modal', function(event) {
         const button = event.relatedTarget;
-        const payRateId = button.getAttribute('data-payrate-id');
-        const employeeName = button.getAttribute('data-employee-name');
-        const clientName = button.getAttribute('data-client-name');
-        const rate = button.getAttribute('data-rate');
-        
-        // Update modal content
-        document.getElementById('modalEmployeeName').textContent = employeeName;
-        document.getElementById('modalClientName').textContent = clientName;
-        document.getElementById('modalRate').textContent = rate;
-        
-        // Update form action
-        const form = document.getElementById('deleteForm');
-        form.action = "{{ url_for('payroll.delete_payrate', id=0) }}".replace('0', payRateId);
+        document.getElementById('modalEmployeeName').textContent = button.getAttribute('data-employee-name');
+        document.getElementById('modalClientName').textContent = button.getAttribute('data-client-name');
+        document.getElementById('modalRate').textContent = button.getAttribute('data-rate');
+        document.getElementById('deleteForm').action = button.getAttribute('data-delete-url');
     });
 });
 </script>

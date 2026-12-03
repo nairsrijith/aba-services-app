@@ -1,0 +1,181 @@
+.report-page {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.report-card {
+  min-height: 0;
+}
+
+.report-filter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--app-shell-border);
+}
+
+.report-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 16px;
+}
+
+.report-filter-field,
+.report-columns-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.report-field-label {
+  margin: 0;
+  color: var(--app-shell-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.report-control {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 6px;
+  background: var(--app-shell-surface);
+  color: var(--app-shell-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.report-control[multiple] {
+  min-height: 112px;
+}
+
+.report-control:focus {
+  border-color: var(--app-shell-primary);
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--app-shell-primary-soft);
+}
+
+.report-column-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 38px;
+}
+
+.report-column-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--app-shell-text);
+  font-size: 13px;
+}
+
+.report-column-label {
+  margin: 0;
+  color: var(--app-shell-text);
+}
+
+.report-column-checkbox {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--app-shell-primary);
+}
+
+.report-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report-button {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 6px;
+  background: var(--app-shell-surface);
+  color: var(--app-shell-nav);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.report-button-icon {
+  box-sizing: border-box;
+  width: 38px;
+  flex: 0 0 38px;
+  padding: 7px;
+}
+
+.report-button-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.report-button-primary {
+  border-color: var(--app-shell-primary);
+  background: var(--app-shell-primary);
+  color: #fff;
+}
+
+.report-button-primary:hover,
+.report-button-primary:focus-visible {
+  border-color: #525ce5;
+  background: #525ce5;
+  color: #fff;
+}
+
+.report-button-outline:hover,
+.report-button-outline:focus-visible {
+  border-color: var(--app-shell-primary);
+  background: var(--app-shell-primary-soft);
+  color: var(--app-shell-primary);
+}
+
+.report-button:focus-visible {
+  outline: 2px solid var(--app-shell-primary);
+  outline-offset: 2px;
+}
+
+.report-table-wrapper {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+}
+
+.report-table th,
+.report-table td {
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .report-filter-form {
+    padding: 14px;
+  }
+
+  .report-table {
+    min-width: 700px;
+  }
+}

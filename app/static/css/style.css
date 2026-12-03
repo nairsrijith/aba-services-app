@@ -465,19 +465,6 @@ html.dark-mode .table.table-striped > tbody > tr:nth-of-type(odd) {
 .btn {
     border-color: var(--line-clr) !important;
 }
-.btn-primary {
-    background-color: var(--accent-clr) !important;
-    border-color: var(--accent-clr) !important;
-    color: var(--base-clr) !important;
-}
-.btn-primary {
-    color: var(--accent-clr) !important;
-    border-color: var(--accent-clr) !important;
-}
-.btn-primary:hover {
-    background-color: var(--accent-clr) !important;
-    color: var(--base-clr) !important;
-}
 
 /* Modal */
 .modal-content {
@@ -540,12 +527,12 @@ html.dark-mode .table.table-striped > tbody > tr:nth-of-type(odd) {
 }
 
 /* Links */
-a {
+a:not(:where(.btn, [role="button"], [class*="button"], [class*="btn"], [class*="action"])) {
     color: var(--accent-clr) !important;
     text-decoration: underline;
     transition: all 0.2s ease;
 }
-a:hover {
+a:not(:where(.btn, [role="button"], [class*="button"], [class*="btn"], [class*="action"])):hover {
     opacity: 0.8;
 }
 
@@ -557,10 +544,16 @@ a:hover {
 /* Ensure content links (not navigation) are visible using theme text color by default
    and only use accent color on hover. This overrides the global `a` rule for main
    content, tables, cards and list-groups. */
-main a, .table a, .card a, .list-group a {
+main a:not(:where(.btn, [role="button"], [class*="button"], [class*="btn"], [class*="action"])),
+.table a:not(:where(.btn, [role="button"], [class*="button"], [class*="btn"], [class*="action"])),
+.card a:not(:where(.btn, [role="button"], [class*="button"], [class*="btn"], [class*="action"])),
+.list-group a:not(:where(.btn, [role="button"], [class*="button"], [class*="btn"], [class*="action"])) {
   color: var(--text-clr) !important;
 }
-main a:hover, .table a:hover, .card a:hover, .list-group a:hover {
+main a:not(:where(.btn, [role="button"], [class*="button"], [class*="btn"], [class*="action"])):hover,
+.table a:not(:where(.btn, [role="button"], [class*="button"], [class*="btn"], [class*="action"])):hover,
+.card a:not(:where(.btn, [role="button"], [class*="button"], [class*="btn"], [class*="action"])):hover,
+.list-group a:not(:where(.btn, [role="button"], [class*="button"], [class*="btn"], [class*="action"])):hover {
   color: var(--accent-clr) !important;
   opacity: 0.9;
 }
@@ -819,206 +812,217 @@ html.light-mode .text-bg-dark.custom-card-shadow:hover {
     color: #951f1f !important;
 }
 
-/* Strong Flatpickr overrides to enforce application theme colors
-   Use high-specificity selectors and !important to override the
-   default Flatpickr stylesheet which may apply light backgrounds. */
+/* App-themed Flatpickr calendar */
 .flatpickr-calendar,
 .flatpickr-calendar * {
-  background: var(--base-clr) !important;
-  color: var(--text-clr) !important;
-  border-color: var(--line-clr) !important;
+  box-sizing: border-box;
 }
 
 .flatpickr-calendar {
-  background-color: var(--base-clr) !important;
-  border: 1px solid var(--line-clr) !important;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.4) !important;
+  z-index: 2000 !important;
+  width: 312px;
+  max-width: calc(100vw - 8px);
+  overflow: hidden;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 12px;
+  background: var(--app-shell-surface);
+  color: var(--app-shell-text);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  font-family: inherit;
 }
 
-.flatpickr-months,
+html.dark-mode .flatpickr-calendar {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+
+.flatpickr-calendar.arrowTop::before,
+.flatpickr-calendar.arrowTop::after,
+.flatpickr-calendar.arrowBottom::before,
+.flatpickr-calendar.arrowBottom::after {
+  display: none;
+}
+
+.flatpickr-months {
+  align-items: center;
+  padding: 8px;
+  background: var(--app-shell-page);
+}
+
+.flatpickr-months .flatpickr-month {
+  height: 40px;
+  background: transparent;
+  color: var(--app-shell-text);
+  fill: var(--app-shell-text);
+}
+
+.flatpickr-current-month {
+  padding-top: 8px;
+  color: var(--app-shell-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months,
+.flatpickr-current-month input.cur-year {
+  border: 0;
+  background: transparent;
+  color: var(--app-shell-text);
+  font: inherit;
+  font-weight: 700;
+}
+
+.flatpickr-current-month .flatpickr-monthDropdown-months option {
+  background: var(--app-shell-surface);
+  color: var(--app-shell-text);
+}
+
+.flatpickr-months .flatpickr-prev-month,
+.flatpickr-months .flatpickr-next-month {
+  top: 13px;
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  border-radius: 6px;
+  color: var(--app-shell-muted);
+  fill: currentColor;
+}
+
+.flatpickr-months .flatpickr-prev-month {
+  left: 8px;
+}
+
+.flatpickr-months .flatpickr-next-month {
+  right: 8px;
+}
+
+.flatpickr-months .flatpickr-prev-month:hover,
+.flatpickr-months .flatpickr-next-month:hover {
+  background: var(--app-shell-primary-soft);
+  color: var(--app-shell-primary);
+}
+
+.flatpickr-months .flatpickr-prev-month svg,
+.flatpickr-months .flatpickr-next-month svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
 .flatpickr-weekdays {
-  background: var(--accent-back-clr) !important;
-  color: var(--text-clr) !important;
+  height: 30px;
+  background: var(--app-shell-surface);
 }
 
-.flatpickr-weekday {
-  color: var(--text-clr) !important;
+.flatpickr-weekday,
+.flatpickr-weekdays .flatpickr-weekday {
+  background: transparent;
+  color: var(--app-shell-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.flatpickr-days {
+  border: 0;
+  background: var(--app-shell-surface);
 }
 
 .flatpickr-day {
-  background: transparent !important;
-  color: var(--text-clr) !important;
-  border-color: transparent !important;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--app-shell-text);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.flatpickr-day:hover {
-  background: rgba(var(--accent-clr-rgb), 0.08) !important;
-  color: var(--text-clr) !important;
+.flatpickr-day:not(.disabled):not(.selected):not(.startRange):not(.endRange):hover,
+.flatpickr-day:not(.disabled):not(.selected):not(.startRange):not(.endRange):focus {
+  border-color: var(--app-shell-primary-soft);
+  background: var(--app-shell-primary-soft);
+  color: var(--app-shell-primary);
+}
+
+.flatpickr-day.today:not(.selected):not(.startRange):not(.endRange) {
+  border-color: var(--app-shell-primary);
 }
 
 .flatpickr-day.selected,
-.flatpickr-day.selected:focus {
-  background: var(--accent-clr) !important;
-  color: var(--base-clr) !important;
-  box-shadow: none !important;
+.flatpickr-day.startRange,
+.flatpickr-day.endRange,
+.flatpickr-day.selected:focus,
+.flatpickr-day.startRange:focus,
+.flatpickr-day.endRange:focus {
+  border-color: var(--app-shell-primary);
+  background: var(--app-shell-primary);
+  color: #fff;
+  box-shadow: none;
 }
 
-.flatpickr-day.today {
-  box-shadow: 0 0 0 1px var(--accent-clr) inset !important;
+.flatpickr-day.inRange {
+  border-color: var(--app-shell-primary-soft);
+  background: var(--app-shell-primary-soft);
+  color: var(--app-shell-primary);
+  box-shadow: -5px 0 0 var(--app-shell-primary-soft), 5px 0 0 var(--app-shell-primary-soft);
 }
 
-.flatpickr-input {
-  background: rgba(var(--accent-clr-rgb), 0.02) !important;
-  color: var(--text-clr) !important;
-  border: 1px solid var(--line-clr) !important;
-}
-
-/* Make sure month dropdowns and nav arrows are visible */
-.flatpickr-current-month .flatpickr-monthDropdown-months,
-.flatpickr-prev-month, .flatpickr-next-month {
-  color: var(--text-clr) !important;
-  fill: var(--text-clr) !important;
-  opacity: 0.8 !important;
-}
-
-.flatpickr-prev-month:hover, .flatpickr-next-month:hover {
-  opacity: 1 !important;
-}
-
-/* Ensure the z-index is high so calendar overlays app content */
-.flatpickr-calendar {
-  z-index: 2000 !important;
-}
-
-/* Light-mode specific adjustments */
-html.light-mode .flatpickr-calendar,
-html.light-mode .flatpickr-calendar * {
-  background: var(--base-clr) !important;
-  color: var(--text-clr) !important;
-}
-
-/* Extra targeted overrides to catch nested containers and SVGs */
-.flatpickr-calendar .flatpickr-innerContainer,
-.flatpickr-calendar .flatpickr-rContainer,
-.flatpickr-calendar .flatpickr-days {
-  background: var(--base-clr) !important;
-  color: var(--text-clr) !important;
-}
-
-.flatpickr-calendar .flatpickr-months {
-  background: var(--accent-back-clr) !important;
-}
-
-.flatpickr-prev-month svg, .flatpickr-next-month svg,
-.flatpickr-prev-month, .flatpickr-next-month {
-  color: var(--text-clr) !important;
-  fill: var(--text-clr) !important;
-  opacity: 0.95 !important;
-}
-
-/* Hover to fully opaque */
-.flatpickr-prev-month:hover svg, .flatpickr-next-month:hover svg,
-.flatpickr-prev-month:hover, .flatpickr-next-month:hover {
-  opacity: 1 !important;
-}
-
-/* Year input (number) and spinner buttons visibility */
-/* Target the Flatpickr year input wrapper */
-.flatpickr-current-month .numInputWrapper {
-  overflow: visible !important; /* ensure native spin buttons aren't clipped */
-  position: relative;
-  padding-right: 6px !important;
-}
-
-.flatpickr-current-month .numInputWrapper input[type="number"] {
-  background: transparent !important;
-  color: var(--text-clr) !important;
-  border: 0 !important;
-  padding: 0 2px !important;
-  width: auto !important;
-  /* allow native spin buttons to render */
-  appearance: auto !important;
-  -webkit-appearance: auto !important;
-  -moz-appearance: auto !important;
-}
-
-/* WebKit spin buttons styling: ensure visible and high-contrast */
-.flatpickr-current-month .numInputWrapper input[type="number"]::-webkit-inner-spin-button,
-.flatpickr-current-month .numInputWrapper input[type="number"]::-webkit-outer-spin-button {
-  opacity: 0.95 !important;
-  filter: none !important;
-  color: var(--text-clr) !important;
-  width: 14px !important;
-  height: 14px !important;
-}
-
-/* Dark mode: invert spin buttons for contrast if user agent draws them dark */
-html.dark-mode .flatpickr-current-month .numInputWrapper input[type="number"]::-webkit-inner-spin-button,
-html.dark-mode .flatpickr-current-month .numInputWrapper input[type="number"]::-webkit-outer-spin-button {
-  filter: invert(1) brightness(1.6) !important;
-  opacity: 0.95 !important;
-}
-
-/* Light mode: keep default appearance but ensure visibility */
-html.light-mode .flatpickr-current-month .numInputWrapper input[type="number"]::-webkit-inner-spin-button,
-html.light-mode .flatpickr-current-month .numInputWrapper input[type="number"]::-webkit-outer-spin-button {
-  filter: none !important;
-  opacity: 0.95 !important;
-}
-
-/* Also ensure the month dropdown caret is visible */
-.flatpickr-current-month .flatpickr-monthDropdown-months {
-  color: var(--text-clr) !important;
-  opacity: 0.95 !important;
-}
-
-.flatpickr-weekday, .flatpickr-weekdays .flatpickr-weekday {
-  background: var(--accent-back-clr) !important;
-  color: var(--text-clr) !important;
-}
-
-/* If Flatpickr applies inline styles for light theme on open, force the values */
-.flatpickr-calendar[style] {
-  background: var(--base-clr) !important;
-  color: var(--text-clr) !important;
-}
-
-/* Strong hover/focus rules so hover is visible on both themes.
-   Targets only active month days and skips prev/next month and disabled cells. */
-.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay):not(.disabled):hover,
-.flatpickr-day:not(.prevMonthDay):not(.nextMonthDay):not(.disabled):focus {
-  background: rgba(var(--accent-clr-rgb), 0.12) !important;
-  color: var(--text-clr) !important;
-}
-
-/* Light-mode: use slightly stronger hover so it shows against white */
-html.light-mode .flatpickr-day:not(.prevMonthDay):not(.nextMonthDay):not(.disabled):hover,
-html.light-mode .flatpickr-day:not(.prevMonthDay):not(.nextMonthDay):not(.disabled):focus {
-  background: rgba(var(--accent-clr-rgb), 0.22) !important;
-  color: var(--base-clr) !important; /* dark text on accent tint for contrast */
-}
-
-/* Light-mode: make selected day clearly highlighted (filled) */
-html.light-mode .flatpickr-day.selected,
-html.light-mode .flatpickr-day.selected:focus {
-  background: var(--accent-clr) !important;
-  color: var(--base-clr) !important;
-  box-shadow: none !important;
-  border-color: var(--accent-clr) !important;
-}
-
-/* Prev/next month days should be toned down in both themes */
 .flatpickr-day.prevMonthDay,
-.flatpickr-day.nextMonthDay {
-  color: var(--secondary-text-clr) !important;
-  opacity: 0.7 !important;
-  background: transparent !important;
+.flatpickr-day.nextMonthDay,
+.flatpickr-day.disabled {
+  color: var(--app-shell-muted);
+  opacity: 0.55;
 }
 
-/* Also tone down disabled days */
 .flatpickr-day.disabled {
-  color: var(--secondary-text-clr) !important;
-  opacity: 0.5 !important;
+  cursor: not-allowed;
+}
+
+.app-shell .flatpickr-input {
+  border-color: var(--app-shell-border);
+  border-radius: 6px;
+  background: var(--app-shell-surface);
+  color: var(--app-shell-text);
+}
+
+.app-shell .flatpickr-input:focus {
+  border-color: var(--app-shell-primary);
+  box-shadow: 0 0 0 3px var(--app-shell-primary-soft);
+  outline: none;
+}
+
+main .intervention-reset-action,
+main .intervention-reset-action:visited {
+  display: inline-flex;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 6px;
+  background: var(--app-shell-surface);
+  color: var(--app-shell-muted) !important;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.intervention-reset-action svg {
+  width: 20px;
+  height: 20px;
+}
+
+main .intervention-reset-action:hover,
+main .intervention-reset-action:focus,
+main .intervention-reset-action:focus-visible,
+main .intervention-reset-action:active {
+  border-color: var(--app-shell-primary) !important;
+  background: var(--app-shell-primary-soft) !important;
+  color: var(--app-shell-primary) !important;
+  outline: none;
 }
 
 /* Action button color rules: ensure enabled delete buttons are red and edit/view/download are blue */

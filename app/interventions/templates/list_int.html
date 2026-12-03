@@ -1,264 +1,284 @@
 {% extends "base.html" %}
+{% block body_class %} directory-list-shell{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=10) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
+<script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-<style>
-    .status-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        display: inline-block;
-    }
-</style>
-<div class="container-fluid">
-  <div class="row">
-    <div class="col-12">
-        <h2>Sessions <small>(List View)</small></h2>
-        <a href="{{ url_for('interventions.add_intervention') }}" title="Add New Session" class="btn btn-primary mb-3">Add</a>
-        <button type="button" class="btn btn-secondary mb-3" data-bs-toggle="modal" data-bs-target="#bulkUploadModal" title="Bulk Upload Sessions">Bulk Upload</button>
-        <a href="{{ url_for('interventions.download_template') }}" class="btn btn-info mb-3" title="Download Template">Download Template</a>
-        <a href="{{ url_for('interventions.calendar_view') }}" class="btn btn-warning mb-3" title="Switch to Calendar View">Calendar View</a>
-
-        <!-- FILTERS AND PER PAGE SELECTOR -->
-        <form method="GET" class="mb-3 row g-2 align-items-end">
-            <div class="col-md-2">
-                <input type="text" name="client" class="form-control" placeholder="Client Name" value="{{ request.args.get('client', '') }}">
-            </div>
-            <div class="col-md-2">
-                <label for="date_from" class="form-label">From:</label>
-                <input type="date" id="date_from" name="date_from" class="form-control" value="{{ request.args.get('date_from', '') }}">
-            </div>
-            <div class="col-md-2">
-                <label for="date_to" class="form-label">To:</label>
-                <input type="date" id="date_to" name="date_to" class="form-control" value="{{ request.args.get('date_to', '') }}">
-            </div>
-            <div class="col-md-2">
-                <label for="intervention_type" class="form-label">Session Type:</label>
-                <select name="intervention_type" id="intervention_type" class="form-select">
-                    <option value="" {% if request.args.get('intervention_type', '') == '' %}selected{% endif %}>All</option>
-                    {% for activity in activities %}
-                        <option value="{{ activity.activity_name }}"
-                            {% if request.args.get('intervention_type', '') == activity.activity_name %}selected{% endif %}>
-                            {{ activity.activity_name }}
-                        </option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="col-md-2">
-                <label for="invoiced" class="form-label">Invoiced:</label>
-                <select name="invoiced" id="invoiced" class="form-select">
-                    <option value="" {% if request.args.get('invoiced', '') == '' %}selected{% endif %}>All</option>
-                    <option value="no" {% if request.args.get('invoiced', '') == 'no' %}selected{% endif %}>No</option>
-                    <option value="yes" {% if request.args.get('invoiced', '') == 'yes' %}selected{% endif %}>Yes</option>
-                </select>
-            </div>
-            {% if current_user.user_type == 'supervisor' %}
-            <div class="col-md-2">
-                <label for="view_type" class="form-label">View:</label>
-                <select name="view_type" id="view_type" class="form-select">
-                    <option value="all" {% if request.args.get('view_type', 'all') == 'all' %}selected{% endif %}>All Client Sessions</option>
-                    <option value="own" {% if request.args.get('view_type', 'all') == 'own' %}selected{% endif %}>My Sessions Only</option>
-                </select>
-            </div>
-            {% endif %}
-            <div class="col-md-1">
-                <label for="per_page" class="form-label">Rows:</label>
-                <select name="per_page" id="per_page" class="form-select w-auto" onchange="this.form.submit()">
-                    <option value=5 {% if per_page == 5 %}selected{% endif %}>5</option>
-                    <option value=10 {% if per_page == 10 %}selected{% endif %}>10</option>
-                    <option value=20 {% if per_page == 20 %}selected{% endif %}>20</option>
-                </select>
-            </div>
-            <div class="col">
-                <button type="submit" class="btn btn-primary">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M440-160q-17 0-28.5-11.5T400-200v-240L168-736q-15-20-4.5-42t36.5-22h560q26 0 36.5 22t-4.5 42L560-440v240q0 17-11.5 28.5T520-160h-80Zm40-308 198-252H282l198 252Zm0 0Z"/></svg>
-                </button>
-                <a href="{{ url_for('interventions.list_interventions') }}" class="btn btn-secondary">
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M690-240h190v80H610l80-80Zm-500 80-85-85q-23-23-23.5-57t22.5-58l440-456q23-24 56.5-24t56.5 23l199 199q23 23 23 57t-23 57L520-160H190Zm296-80 314-322-198-198-442 456 64 64h262Zm-6-240Z"/></svg>
-                </a>
-            </div>
-            <input type="hidden" name="page" value="1">
-        </form>
-
-        <!-- Show pagination summary -->
-        <!-- <div class="mb-2">
-            <small class="text-muted">Showing <strong>{{ interventions|length }}</strong> row(s) on this page.
-            {% if pagination %} Total matches: <strong>{{ pagination.total }}</strong>. Page {{ pagination.page }} of {{ pagination.pages }}.{% endif %}</small>
-        </div> -->
-
-        <!-- BULK DELETE FORM AND TABLE -->
-        <form method="POST" action="{{ url_for('interventions.bulk_delete') }}">
-            <button type="submit" class="btn btn-danger mb-2" id="bulk-delete-btn" disabled onclick="return confirm('Delete selected sessions?')" title="Delete Selected Sessions">
-                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
-            </button>
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th><input type="checkbox" id="select-all"></th>
-                        <th>Client Name</th>
-                        <th>Employee Name</th>
-                        <th>Session Type</th>
-                        <th class="text-end">Date</th>
-                        <th class="text-end">Start Time</th>
-                        <th class="text-end">End Time</th>
-                        <th class="text-end">Duration(hrs)</th>
-                        {% if current_user.user_type in ['admin', 'super'] %}
-                            <th class="text-center">Payroll State</th>
-                            <th>Invoice Number</th>
-                        {% endif %}
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                {% if not interventions %}
-                    <tr>
-                        <td colspan="{% if current_user.user_type in ['admin', 'super'] %}11{% else %}9{% endif %}" class="text-center">No sessions found.</td>
-                    </tr>
-                {% else %}
-                    {% for intervention in interventions %}
-                        <tr>
-                            <td>
-                                {% if not intervention.invoiced and not intervention.is_paid %}
-                                    <input type="checkbox" name="selected_ids" value="{{ intervention.id }}">
-                                {% else %}
-                                    {# show a disabled checkbox so user sees why it can't be selected #}
-                                    <input type="checkbox" disabled
-                                        title="{% if intervention.is_paid %}Paid sessions cannot be deleted{% else %}Invoiced sessions cannot be deleted{% endif %}">
-                                {% endif %}
-                            </td>
-                            <td>
-                                <span class="d-inline-flex align-items-center">
-                                    <span class="status-dot me-2 {% if intervention.client.is_active %}bg-success{% else %}bg-secondary{% endif %}" 
-                                          title="{{ 'Active' if intervention.client.is_active else 'Inactive' }} Client"></span>
-                                    {{ intervention.client.firstname }} {{ intervention.client.lastname }}
-                                </span>
-                            </td>
-                            <td>
-                                <span class="d-inline-flex align-items-center">
-                                    <span class="status-dot me-2 {% if intervention.employee.is_active %}bg-success{% else %}bg-secondary{% endif %}"
-                                          title="{{ 'Active' if intervention.employee.is_active else 'Inactive' }} Employee"></span>
-                                    {{ intervention.employee.firstname }} {{ intervention.employee.lastname }}
-                                </span>
-                            </td>
-                            <td>{{ intervention.intervention_type }}</td>
-                            <td class="text-end">{{ intervention.date.strftime('%Y-%m-%d') }}</td>
-                            <td class="text-end">{{ intervention.start_time.strftime('%H:%M') }}</td>
-                            <td class="text-end">{{ intervention.end_time.strftime('%H:%M') }}</td>
-                            <td class="text-end">{{ "%.2f"|format(intervention.duration|float) }}</td>
-                            {% if current_user.user_type in ['admin', 'super'] %}
-                                <td class="text-center">
-                                    {% if intervention.is_paid %}
-                                        <span class="badge bg-success">Paid</span>
-                                    {% else %}
-                                        <span class="badge bg-secondary">Unpaid</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {%- if intervention.invoice -%}
-                                        {%- set inv_status = intervention.invoice.status -%}
-                                            {%- if inv_status == 'Draft' -%}
-                                                <span class="badge bg-info" title="{{ inv_status }}">{{ intervention.invoice_number }}</span>
-                                            {%- elif inv_status == 'Sent' -%}
-                                                <span class="badge bg-warning text-dark" title="{{ inv_status }}">{{ intervention.invoice_number }}</span>
-                                            {%- elif inv_status == 'Paid' -%}
-                                                <span class="badge bg-success" title="{{ inv_status }}">{{ intervention.invoice_number }}</span>
-                                            {%- else -%}
-                                                <span class="badge bg-secondary" title="{{ inv_status }}">{{ intervention.invoice_number }}</span>
-                                        {%- endif -%}
-                                    {%- else -%}
-                                        <span class="badge bg-secondary" title="Not invoiced">N/A</span>
-                                    {%- endif -%}
-                                </td>
-                            {% endif %}
-                            <td>
-                                {% if not intervention.invoiced and not intervention.is_paid %}
-                                    <a href="{{ url_for('interventions.update_intervention', intervention_id=intervention.id) }}" class="btn btn-primary btn-sm" title="Edit Session">Edit</a>
-                                {% else %}
-                                    <button class="btn btn-secondary btn-sm" disabled title="{% if intervention.is_paid %}Paid sessions cannot be edited{% else %}Invoiced sessions cannot be edited{% endif %}">
-                                        Edit
-                                    </button>
-                                {% endif %}
-                            </td>
-                        </tr>
-                    {% endfor %}
-                {% endif %}
-                </tbody>
-            </table>
-        </form>
-
-        <!-- PAGINATION -->
-        <nav>
-            <ul class="pagination justify-content-end">
-                {# Previous #}
-                {% set prev_args = request.args.to_dict() %}
-                {% set _ = prev_args.update({'page': pagination.prev_num, 'per_page': per_page}) %}
-                {% if pagination.has_prev %}
-                    <li class="page-item">
-                        <a class="page-link" href="{{ url_for('interventions.list_interventions', **prev_args) }}">Previous</a>
-                    </li>
-                {% else %}
-                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
-                {% endif %}
-
-                {# Page numbers #}
-                {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
-                    {% if p %}
-                        {% set page_args = request.args.to_dict() %}
-                        {% set _ = page_args.update({'page': p, 'per_page': per_page}) %}
-                        {% if p == pagination.page %}
-                            <li class="page-item active"><span class="page-link">{{ p }}</span></li>
-                        {% else %}
-                            <li class="page-item"><a class="page-link" href="{{ url_for('interventions.list_interventions', **page_args) }}">{{ p }}</a></li>
-                        {% endif %}
-                    {% else %}
-                        <li class="page-item disabled"><span class="page-link">…</span></li>
-                    {% endif %}
-                {% endfor %}
-
-                {# Next #}
-                {% set next_args = request.args.to_dict() %}
-                {% set _ = next_args.update({'page': pagination.next_num, 'per_page': per_page}) %}
-                {% if pagination.has_next %}
-                    <li class="page-item">
-                        <a class="page-link" href="{{ url_for('interventions.list_interventions', **next_args) }}">Next</a>
-                    </li>
-                {% else %}
-                    <li class="page-item disabled"><span class="page-link">Next</span></li>
-                {% endif %}
-            </ul>
-        </nav>
-
-        <script>
-        document.getElementById('select-all').addEventListener('change', function() {
-            const checkboxes = document.querySelectorAll('input[name="selected_ids"]');
-            for (const cb of checkboxes) {
-                cb.checked = this.checked;
-            }
-            updateDeleteButton();
-        });
-
-        function updateDeleteButton() {
-            const checkboxes = document.querySelectorAll('input[name="selected_ids"]');
-            const deleteBtn = document.getElementById('bulk-delete-btn');
-            let anyChecked = false;
-            for (const cb of checkboxes) {
-                if (cb.checked) {
-                    anyChecked = true;
-                    break;
-                }
-            }
-            deleteBtn.disabled = !anyChecked;
-        }
-
-        // Attach event listeners to all checkboxes
-        document.querySelectorAll('input[name="selected_ids"]').forEach(cb => {
-            cb.addEventListener('change', updateDeleteButton);
-        });
-
-        // Initial state
-        updateDeleteButton();
-        </script>
+<div class="directory-page intervention-directory-page">
+  <header class="directory-page-header">
+    <h1 class="directory-page-title">Sessions</h1>
+    <div class="intervention-page-actions">
+      {% if current_user.position == 'Administrator' %}
+      <a href="{{ url_for('reports.sessions_report') }}" class="directory-page-action directory-page-action-icon" title="Session Report" aria-label="Session Report">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18M8 16v-5m4 5V7m4 9v-8m4 8V5"/></svg>
+      </a>
+      {% endif %}
+      <a href="{{ url_for('interventions.add_intervention') }}" class="directory-add-btn" title="Add New Session" aria-label="Add New Session">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+      </a>
+      <button type="button" class="intervention-page-action intervention-page-icon-action" data-bs-toggle="modal" data-bs-target="#bulkUploadModal" title="Bulk Upload Sessions" aria-label="Bulk Upload Sessions">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>
+      </button>
+      <a href="{{ url_for('interventions.download_template') }}" class="intervention-page-action intervention-page-icon-action" title="Download Template" aria-label="Download Template">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M4 20h16"/></svg>
+      </a>
+      <a href="{{ url_for('interventions.calendar_view') }}" class="intervention-page-action intervention-page-icon-action" title="Switch to Calendar View" aria-label="Switch to Calendar View">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M8 15h.01M12 15h.01M16 15h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>
+      </a>
     </div>
-  </div>
+  </header>
+
+  <section class="directory-card intervention-directory-card">
+    <details class="mobile-list-controls" open>
+      <summary class="mobile-list-controls-toggle">List options</summary>
+      <div class="mobile-list-controls-content">
+    <div class="directory-header intervention-filter-header">
+      <form method="GET" class="intervention-filter-form">
+        <div class="intervention-filter-grid">
+          <label class="intervention-filter-field" for="client">
+            Client Name
+            <input type="text" id="client" name="client" class="form-control" placeholder="Search clients" value="{{ request.args.get('client', '') }}">
+          </label>
+          <label class="intervention-filter-field" for="date_from">
+            From
+            <input type="date" id="date_from" name="date_from" class="form-control" value="{{ request.args.get('date_from', '') }}">
+          </label>
+          <label class="intervention-filter-field" for="date_to">
+            To
+            <input type="date" id="date_to" name="date_to" class="form-control" value="{{ request.args.get('date_to', '') }}">
+          </label>
+          <label class="intervention-filter-field" for="intervention_type">
+            Session Type
+            <select name="intervention_type" id="intervention_type" class="form-select">
+              <option value="" {% if request.args.get('intervention_type', '') == '' %}selected{% endif %}>All</option>
+              {% for activity in activities %}
+                <option value="{{ activity.activity_name }}" {% if request.args.get('intervention_type', '') == activity.activity_name %}selected{% endif %}>{{ activity.activity_name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="intervention-filter-field" for="invoiced">
+            Invoiced
+            <select name="invoiced" id="invoiced" class="form-select">
+              <option value="" {% if request.args.get('invoiced', '') == '' %}selected{% endif %}>All</option>
+              <option value="no" {% if request.args.get('invoiced', '') == 'no' %}selected{% endif %}>No</option>
+              <option value="yes" {% if request.args.get('invoiced', '') == 'yes' %}selected{% endif %}>Yes</option>
+            </select>
+          </label>
+          {% if current_user.user_type == 'supervisor' %}
+            <label class="intervention-filter-field" for="view_type">
+              View
+              <select name="view_type" id="view_type" class="form-select">
+                <option value="all" {% if request.args.get('view_type', 'all') == 'all' %}selected{% endif %}>All Client Sessions</option>
+                <option value="own" {% if request.args.get('view_type', 'all') == 'own' %}selected{% endif %}>My Sessions Only</option>
+              </select>
+            </label>
+          {% endif %}
+          <label class="intervention-filter-field" for="per_page">
+            Rows per page
+            <select name="per_page" id="per_page" class="form-select" onchange="this.form.submit()">
+              <option value="5" {% if per_page == 5 %}selected{% endif %}>5</option>
+              <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+              <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
+            </select>
+          </label>
+        </div>
+        <div class="intervention-filter-actions">
+          <button type="submit" class="directory-search-button" aria-label="Apply filters" title="Apply filters">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M4 5h16l-6.5 7.5v6l-3 1.5v-7.5L4 5Z"></path>
+            </svg>
+          </button>
+          <a href="{{ url_for('interventions.list_interventions') }}" class="intervention-page-action intervention-reset-action" aria-label="Reset filters" title="Reset filters">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+              <path d="M16.95,6l-3.57,4.55l1.43,1.43c1.03-1.31,4.98-6.37,4.98-6.37C20.3,4.95,19.83,4,19,4H6.83l2,2H16.95z"/>
+              <path d="M2.81,2.81L1.39,4.22L10,13v6c0,0.55,0.45,1,1,1h2c0.55,0,1-0.45,1-1v-2.17l5.78,5.78l1.41-1.41L2.81,2.81z"/>
+            </svg>
+          </a>
+        </div>
+        <input type="hidden" name="page" value="1">
+      </form>
+    </div>
+      </div>
+    </details>
+
+    <form method="POST" action="{{ url_for('interventions.bulk_delete') }}" class="intervention-table-form">
+      <div class="intervention-bulk-actions">
+        <button type="submit" class="intervention-bulk-delete-button" id="bulk-delete-btn" disabled onclick="return confirm('Delete selected sessions?')" title="Delete Selected Sessions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>
+          Delete Selected Sessions
+        </button>
+      </div>
+      <div class="directory-table-wrapper intervention-table-wrapper">
+        <table class="directory-table intervention-directory-table">
+          <thead>
+            <tr>
+              <th class="intervention-select-heading"><input type="checkbox" id="select-all" aria-label="Select all eligible sessions"></th>
+              <th>Client</th>
+              <th>Employee</th>
+              <th>Session Type</th>
+              <th>Date</th>
+              <th>Start Time</th>
+              <th>End Time</th>
+              <th>Duration (hrs)</th>
+              {% if current_user.user_type in ['admin', 'super'] %}
+                <th>Payroll State</th>
+                <th>Invoice Number</th>
+              {% endif %}
+              <th class="directory-actions-cell">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if not interventions %}
+              <tr>
+                <td colspan="{% if current_user.user_type in ['admin', 'super'] %}11{% else %}9{% endif %}" class="directory-empty-state">No sessions found.</td>
+              </tr>
+            {% else %}
+              {% for intervention in interventions %}
+                <tr>
+                  <td class="intervention-select-cell">
+                    {% if not intervention.invoiced and not intervention.is_paid %}
+                      <input type="checkbox" name="selected_ids" value="{{ intervention.id }}" aria-label="Select session {{ intervention.id }}">
+                    {% else %}
+                      <input type="checkbox" disabled aria-label="Session {{ intervention.id }} cannot be deleted" title="{% if intervention.is_paid %}Paid sessions cannot be deleted{% else %}Invoiced sessions cannot be deleted{% endif %}">
+                    {% endif %}
+                  </td>
+                  <td data-label="Client">
+                    <div class="directory-person-cell">
+                      <span class="directory-person-avatar">{{ (intervention.client.firstname[:1] ~ (intervention.client.lastname[:1] if intervention.client.lastname else ''))|upper }}</span>
+                      <span class="directory-person-details">
+                        <span class="directory-person-name">
+                          <span class="directory-status-dot {% if intervention.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if intervention.client.is_active else 'Inactive' }} Client"></span>
+                          {{ intervention.client.firstname }} {{ intervention.client.lastname or '' }}
+                        </span>
+                      </span>
+                    </div>
+                  </td>
+                  <td data-label="Employee">
+                    <div class="directory-person-cell">
+                      <span class="directory-person-avatar">{{ (intervention.employee.firstname[:1] ~ (intervention.employee.lastname[:1] if intervention.employee.lastname else ''))|upper }}</span>
+                      <span class="directory-person-details">
+                        <span class="directory-person-name">
+                          <span class="directory-status-dot {% if intervention.employee.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if intervention.employee.is_active else 'Inactive' }} Employee"></span>
+                          {{ intervention.employee.firstname }} {{ intervention.employee.lastname or '' }}
+                        </span>
+                      </span>
+                    </div>
+                  </td>
+                  <td data-label="Session Type"><span class="directory-primary-text">{{ intervention.intervention_type }}</span></td>
+                  <td data-label="Date">{{ intervention.date.strftime('%Y-%m-%d') }}</td>
+                  <td class="intervention-time-desktop" data-label="Start Time">{{ intervention.start_time.strftime('%H:%M') }}</td>
+                  <td class="intervention-time-desktop" data-label="End Time">{{ intervention.end_time.strftime('%H:%M') }}</td>
+                  <td class="intervention-time-desktop" data-label="Duration">{{ "%.2f"|format(intervention.duration|float) }}</td>
+                  <td class="intervention-time-mobile" data-label="Time">
+                    {{ intervention.start_time.strftime('%H:%M') }} - {{ intervention.end_time.strftime('%H:%M') }} ({{ "%.2f"|format(intervention.duration|float) }} h)
+                  </td>
+                  {% if current_user.user_type in ['admin', 'super'] %}
+                    <td class="intervention-admin-desktop-only" data-label="Payroll State">
+                      {% if intervention.is_paid %}
+                        <span class="directory-status-badge directory-status-active">Paid</span>
+                      {% else %}
+                        <span class="directory-status-badge directory-status-inactive">Unpaid</span>
+                      {% endif %}
+                    </td>
+                    <td class="intervention-admin-desktop-only" data-label="Invoice Number">
+                      {% if intervention.invoice %}
+                        {% set inv_status = intervention.invoice.status %}
+                        {% if inv_status == 'Draft' %}
+                          <span class="directory-status-badge directory-invoice-status-draft" title="{{ inv_status }}">{{ intervention.invoice_number }}</span>
+                        {% elif inv_status == 'Sent' %}
+                          <span class="directory-status-badge directory-invoice-status-sent" title="{{ inv_status }}">{{ intervention.invoice_number }}</span>
+                        {% elif inv_status == 'Paid' %}
+                          <span class="directory-status-badge directory-status-active" title="{{ inv_status }}">{{ intervention.invoice_number }}</span>
+                        {% else %}
+                          <span class="directory-status-badge directory-status-inactive" title="{{ inv_status }}">{{ intervention.invoice_number }}</span>
+                        {% endif %}
+                      {% else %}
+                        <span class="directory-status-badge directory-status-inactive" title="Not invoiced">N/A</span>
+                      {% endif %}
+                    </td>
+                  {% endif %}
+                  <td class="directory-actions-cell actions-column">
+                    <div class="actions-dropdown">
+                      <div class="dropdown">
+                        <button class="directory-table-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for session {{ intervention.id }}" title="Actions">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          {% if not intervention.invoiced and not intervention.is_paid %}
+                            <li><a href="{{ url_for('interventions.update_intervention', intervention_id=intervention.id) }}" class="dropdown-item" title="Edit Session">Edit Session</a></li>
+                          {% else %}
+                            <li><button type="button" class="dropdown-item" disabled title="{% if intervention.is_paid %}Paid sessions cannot be edited{% else %}Invoiced sessions cannot be edited{% endif %}">Edit Session</button></li>
+                          {% endif %}
+                        </ul>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="directory-footer">
+        <span class="directory-count">Showing {{ interventions|length }} of {{ pagination.total }} sessions</span>
+        <nav class="directory-pagination" aria-label="Session pages">
+          <ul class="pagination justify-content-end">
+            {% set prev_args = request.args.to_dict() %}
+            {% set _ = prev_args.update({'page': pagination.prev_num, 'per_page': per_page}) %}
+            {% if pagination.has_prev %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('interventions.list_interventions', **prev_args) }}">Previous</a></li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            {% endif %}
+
+            {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+              {% if p %}
+                {% set page_args = request.args.to_dict() %}
+                {% set _ = page_args.update({'page': p, 'per_page': per_page}) %}
+                {% if p == pagination.page %}
+                  <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                {% else %}
+                  <li class="page-item"><a class="page-link" href="{{ url_for('interventions.list_interventions', **page_args) }}">{{ p }}</a></li>
+                {% endif %}
+              {% else %}
+                <li class="page-item disabled"><span class="page-link">…</span></li>
+              {% endif %}
+            {% endfor %}
+
+            {% set next_args = request.args.to_dict() %}
+            {% set _ = next_args.update({'page': pagination.next_num, 'per_page': per_page}) %}
+            {% if pagination.has_next %}
+              <li class="page-item"><a class="page-link" href="{{ url_for('interventions.list_interventions', **next_args) }}">Next</a></li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Next</span></li>
+            {% endif %}
+          </ul>
+        </nav>
+      </footer>
+    </form>
+  </section>
 </div>
+
+<script>
+  const selectAll = document.getElementById('select-all');
+  const deleteButton = document.getElementById('bulk-delete-btn');
+  const selectableSessions = document.querySelectorAll('input[name="selected_ids"]');
+
+  function updateDeleteButton() {
+    deleteButton.disabled = !Array.from(selectableSessions).some((checkbox) => checkbox.checked);
+  }
+
+  selectAll.addEventListener('change', function () {
+    selectableSessions.forEach((checkbox) => { checkbox.checked = this.checked; });
+    updateDeleteButton();
+  });
+  selectableSessions.forEach((checkbox) => checkbox.addEventListener('change', updateDeleteButton));
+  updateDeleteButton();
+</script>
 
 <!-- Bulk Upload Modal -->
 <div class="modal fade" id="bulkUploadModal" tabindex="-1" aria-labelledby="bulkUploadModalLabel" aria-hidden="true">
@@ -290,5 +310,4 @@
     </div>
   </div>
 </div>
-
 {% endblock %}

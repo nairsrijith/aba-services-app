@@ -224,65 +224,66 @@ def get_monthly_totals():
 
 @app.route('/')
 def home():
-    if current_user.is_authenticated:
-        total_employees = Employee.query.count()
-        total_clients = Client.query.count()
-        total_interventions = Intervention.query.count()
-        user_interventions = Intervention.query.join(Employee).filter(Employee.email == current_user.email).count()
-        
-        # Get employee record for role-based stats
-        employee = Employee.query.filter_by(email=current_user.email).first()
-        
-        # Initialize stats
-        org_stats = None
-        user_stats = None
-        
-        # Determine which stats to show based on user type and position
-        show_org_stats = False
-        show_user_stats = False
-        
-        if current_user.user_type in ['admin', 'super'] and employee.position == 'Administrator':
-            # Admin/super with Administrator position - show only org stats
-            show_org_stats = True
-        elif current_user.user_type == 'admin' and employee.position in ['Therapist', 'Senior Therapist', 'Behaviour Analyst']:
-            # Admin with other positions - show both org and personal stats
-            show_org_stats = True
-            show_user_stats = True
-        else:
-            # Regular users (therapists, supervisors) - show only personal stats
-            show_user_stats = True
-        
-        # Get relevant statistics
-        if show_org_stats:
-            org_stats = get_session_stats()
-        if show_user_stats:
-            user_stats = get_session_stats(current_user.email)
-        
-        # Get monthly statistics for the graph
-        monthly_data = get_monthly_totals()
-        
-        settings = get_org_settings()
-        return render_template('home.html', 
-                            total_employees=total_employees,
-                            total_clients=total_clients,
-                            user_interventions=user_interventions,
-                            total_interventions=total_interventions,
-                            org_stats=org_stats,
-                            user_stats=user_stats,
-                            show_org_stats=show_org_stats,
-                            show_user_stats=show_user_stats,
-                            org_name=settings['org_name'],
-                            org_address=settings['org_address'],
-                            org_email=settings['org_email'],
-                            org_phone=settings['org_phone'],
-                            payment_email=settings['payment_email'],
-                            monthly_labels=monthly_data['labels'],
-                            monthly_paid_invoices=monthly_data['paid_invoices'],
-                            monthly_total_invoices=monthly_data['total_invoices'],
-                            monthly_paystubs=monthly_data['paystub_amounts'],
-                            monthly_earnings=monthly_data['earnings'])
+    if not current_user.is_authenticated:
+        return redirect(url_for('auth'))
+
+    total_employees = Employee.query.filter(
+        Employee.user_type != 'super',
+        Employee.is_active.is_(True)
+    ).count()
+    total_clients = Client.query.filter(Client.is_active.is_(True)).count()
+    user_interventions = Intervention.query.join(Employee).filter(Employee.email == current_user.email).count()
+
+    # Get employee record for role-based stats
+    employee = Employee.query.filter_by(email=current_user.email).first()
+
+    # Initialize stats
+    org_stats = None
+    user_stats = None
+
+    # Determine which stats to show based on user type and position
+    show_org_stats = False
+    show_user_stats = False
+
+    if current_user.user_type in ['admin', 'super'] and employee.position == 'Administrator':
+        # Admin/super with Administrator position - show only org stats
+        show_org_stats = True
+    elif current_user.user_type == 'admin' and employee.position in ['Therapist', 'Senior Therapist', 'Behaviour Analyst']:
+        # Admin with other positions - show both org and personal stats
+        show_org_stats = True
+        show_user_stats = True
+    else:
+        # Regular users (therapists, supervisors) - show only personal stats
+        show_user_stats = True
+
+    # Get relevant statistics
+    if show_org_stats:
+        org_stats = get_session_stats()
+    if show_user_stats:
+        user_stats = get_session_stats(current_user.email)
+
+    # Get monthly statistics for the graph
+    monthly_data = get_monthly_totals()
+
     settings = get_org_settings()
-    return render_template('home.html', org_name=settings['org_name'], org_address=settings['org_address'], org_email=settings['org_email'], org_phone=settings['org_phone'], payment_email=settings['payment_email'])
+    return render_template('home.html',
+                        total_employees=total_employees,
+                        total_clients=total_clients,
+                        user_interventions=user_interventions,
+                        org_stats=org_stats,
+                        user_stats=user_stats,
+                        show_org_stats=show_org_stats,
+                        show_user_stats=show_user_stats,
+                        org_name=settings['org_name'],
+                        org_address=settings['org_address'],
+                        org_email=settings['org_email'],
+                        org_phone=settings['org_phone'],
+                        payment_email=settings['payment_email'],
+                        monthly_labels=monthly_data['labels'],
+                        monthly_paid_invoices=monthly_data['paid_invoices'],
+                        monthly_total_invoices=monthly_data['total_invoices'],
+                        monthly_paystubs=monthly_data['paystub_amounts'],
+                        monthly_earnings=monthly_data['earnings'])
 
 
 @app.route('/logout')

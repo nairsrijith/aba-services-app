@@ -1,95 +1,418 @@
 {% extends "base.html" %}
+{% block body_class %} paystub-preview-page{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=13) }}">
+{% endblock %}
+{% block page_banner %}
+<div class="container-fluid">
+  <div class="row justify-content-center">
+    <div class="col-12">
+      <header class="paystub-preview-banner" role="banner">
+        <h1 class="employee-form-title">Paystub Preview</h1>
+        <div class="employee-form-header-actions">
+          <a href="{{ url_for('payroll.export_paystub_pdf', id=paystub.id) }}" class="employee-form-button employee-form-button-primary">Download PDF</a>
+          {% if current_user.user_type in ['admin', 'super'] %}
+          <form method="POST" action="{{ url_for('payroll.email_paystub', id=paystub.id) }}" class="paystub-preview-email-form">
+            {%- if csrf_token is defined -%}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {%- endif -%}
+            {% if paystub.email_sent %}
+            <button type="submit" class="employee-form-button employee-form-button-outline" title="Email already sent">Email</button>
+            {% else %}
+            <button type="submit" class="employee-form-button employee-form-button-primary">Email</button>
+            {% endif %}
+          </form>
+          {% endif %}
+          <a href="{{ url_for('payroll.list_paystubs') }}" class="employee-form-button employee-form-button-outline">Back to List</a>
+        </div>
+      </header>
+    </div>
+  </div>
+</div>
+<hr />
+{% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="header">
-        <h1>Pay Stub</h1>
-    </div>
+<style>
+  .paystub-preview-shell {
+    display: flex;
+    width: 100%;
+    max-width: 1100px;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    margin: 0 auto;
+    margin-bottom: 12px;
+    padding: 20px;
+    border: 1px solid var(--app-shell-border);
+    border-radius: 8px;
+    background: var(--app-shell-surface);
+    box-shadow: 0 3px 14px rgba(15, 23, 42, 0.06);
+  }
+  body.paystub-preview-page {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  body.paystub-preview-page .app-page-wrapper {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  body.paystub-preview-page .app-main {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  body.paystub-preview-page .app-main > .container-fluid,
+  body.paystub-preview-page .app-main > hr {
+    flex: 0 0 auto;
+  }
+  .paystub-preview-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+  }
+  .paystub-preview-banner .employee-form-header-actions {
+    flex-wrap: wrap;
+  }
+  .paystub-preview-email-form {
+    display: inline-flex;
+    margin: 0;
+  }
+  .paystub-preview-frame {
+    min-height: 0;
+    flex: 1;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid var(--app-shell-border);
+    border-radius: 6px;
+    background: var(--app-shell-page);
+    overscroll-behavior: contain;
+  }
+  .paystub-preview-paper {
+    width: 210mm;
+    max-width: 100%;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 12mm;
+    box-sizing: border-box;
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.14);
+    color: #000;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  .paystub-document-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 8px;
+    padding: 0 8px;
+  }
+  .paystub-document-header img {
+    max-width: 180px;
+    max-height: 48px;
+    object-fit: contain;
+  }
+  .paystub-document-header h2 {
+    margin: 0;
+    color: #1b85b8;
+  }
+  .paystub-document-header .paystub-document-org {
+    text-align: right;
+  }
+  .paystub-document-rule {
+    margin: 8px 0 14px;
+    border: 0;
+    border-top: 1px solid #d6dbe1;
+    opacity: 1;
+  }
+  .paystub-document-row {
+    display: flex;
+    gap: 16px;
+    padding: 0 8px;
+  }
+  .paystub-document-info {
+    width: 50%;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #f8f9fa;
+    color: #000;
+  }
+  .paystub-document-info h3 {
+    margin: 0 0 8px;
+    color: #1b85b8;
+    font-size: 13pt;
+  }
+  .paystub-document-info p {
+    margin: 4px 0;
+  }
+  .paystub-document-info-right {
+    text-align: right;
+  }
+  .paystub-document-table-wrapper {
+    padding: 0 8px;
+  }
+  .paystub-document-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    color: #000;
+    font-size: 11px;
+  }
+  .paystub-document-table th,
+  .paystub-document-table td {
+    padding: 8px;
+    border: 1px solid #e0e0e0;
+    text-align: left;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+  }
+  .paystub-document-table th {
+    border: 0;
+    background: #1b85b8;
+    color: #fff;
+    font-weight: 600;
+  }
+  .paystub-document-table th:first-child,
+  .paystub-document-table td:first-child {
+    width: 38px;
+  }
+  .paystub-document-table th:nth-child(3),
+  .paystub-document-table td:nth-child(3) {
+    width: 100px;
+    text-align: right;
+  }
+  .paystub-document-table th:nth-child(4),
+  .paystub-document-table td:nth-child(4),
+  .paystub-document-table th:nth-child(5),
+  .paystub-document-table td:nth-child(5) {
+    width: 92px;
+    text-align: right;
+  }
+  .paystub-document-table tbody tr:nth-child(even) td {
+    background: #f8f9fa;
+  }
+  .paystub-document-table .paystub-total-row td {
+    background: #e9ecef;
+    color: #1b85b8;
+    font-weight: 700;
+  }
+  .paystub-document-empty {
+    padding: 24px !important;
+    color: #666;
+    text-align: center !important;
+  }
+  .paystub-document-item-detail {
+    margin-top: 3px;
+    color: #555;
+    font-size: 10px;
+  }
+  .paystub-document-notes {
+    margin: 16px 8px 0;
+    padding: 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #f8f9fa;
+    color: #000;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .paystub-document-notes h3 {
+    margin: 0 0 8px;
+    color: #1b85b8;
+    font-size: 13pt;
+  }
+  .paystub-document-notes p {
+    margin: 0;
+  }
+  @media (max-width: 760px) {
+    .paystub-preview-shell {
+      padding: 12px;
+    }
+    .paystub-preview-frame {
+      padding: 8px;
+    }
+    .paystub-preview-paper {
+      width: 100%;
+      min-height: 0;
+      padding: 16px;
+    }
+    .paystub-preview-banner {
+      align-items: flex-start;
+    }
+    .paystub-preview-banner .employee-form-header-actions {
+      flex-wrap: wrap;
+    }
+    .paystub-document-header {
+      gap: 8px;
+      padding: 0 4px;
+    }
+    .paystub-document-header h2 {
+      font-size: 1.25rem;
+    }
+    .paystub-document-header small {
+      font-size: 10px;
+    }
+    .paystub-document-row {
+      flex-direction: column;
+      gap: 0;
+      padding: 0 4px;
+    }
+    .paystub-document-info {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    .paystub-document-info-right {
+      text-align: left;
+    }
+    .paystub-document-table-wrapper {
+      padding: 0 4px;
+    }
+    .paystub-document-table {
+      font-size: 10px;
+    }
+    .paystub-document-table th,
+    .paystub-document-table td {
+      padding: 6px 4px;
+    }
+    .paystub-document-table th:first-child,
+    .paystub-document-table td:first-child {
+      width: 25px;
+    }
+    .paystub-document-table th:nth-child(3),
+    .paystub-document-table td:nth-child(3) {
+      width: 58px;
+    }
+    .paystub-document-table th:nth-child(4),
+    .paystub-document-table td:nth-child(4),
+    .paystub-document-table th:nth-child(5),
+    .paystub-document-table td:nth-child(5) {
+      width: 64px;
+    }
+  }
+</style>
 
-    <div class="card mt-4">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
-                    <h3>Employee Information</h3>
-                    <p><strong>Name:</strong> {{ paystub.employee.firstname }} {{ paystub.employee.lastname }}</p>
-                    <p><strong>Position:</strong> {{ paystub.employee.position }}</p>
-                    {% if paystub.employee.rba_number %}
-                    <p><strong>RBA Number:</strong> {{ paystub.employee.rba_number }}</p>
-                    {% endif %}
-                </div>
-                <div class="col-md-6 right">
-                    <h3>Pay Period</h3>
-                    <p><strong>From:</strong> {{ paystub.period_start.strftime('%Y-%m-%d') }}</p>
-                    <p><strong>To:</strong> {{ paystub.period_end.strftime('%Y-%m-%d') }}</p>
-                    <p><strong>Generated:</strong> {{ paystub.generated_date.strftime('%Y-%m-%d') }}</p>
-                </div>
-            </div>
-
-            <div class="mt-4">
-                <h3>Sessions</h3>
-                <div class="table-responsive">
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Session Details</th>
-                                <th class="text-end">Hours</th>
-                                <th class="text-end">Rate</th>
-                                <th class="text-end">Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for item in paystub.items %}
-                            <tr>
-                                <td>{{ loop.index }}</td>
-                                <td>
-                                    Client: {{ item.client.firstname }} {{ item.client.lastname }}, Session: {{ item.intervention.intervention_type }}<br>
-                                    {{ item.intervention.date.strftime('%Y-%m-%d') }} ({{ item.intervention.start_time.strftime('%H:%M') }}-{{ item.intervention.end_time.strftime('%H:%M') }})
-                                </td>
-                                <td class="text-end">{{ "%.2f"|format(item.hours|float) }}</td>
-                                <td class="text-end">{{ "%.2f"|format(item.rate|float) }}/hr</td>
-                                <td class="text-end">{{ "%.2f"|format(item.amount|float) }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <th colspan="2">Totals</th>
-                                <th class="text-end">{{ "%.2f"|format(paystub.total_hours|float) }}</th>
-                                <th></th>
-                                <th class="text-end">{{ "%.2f"|format(paystub.total_amount|float) }}</th>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            </div>
-
-            {% if paystub.notes %}
-            <div class="mt-4">
-                <h3>Notes</h3>
-                <p>{{ paystub.notes }}</p>
-            </div>
-            {% endif %}
-
-            <div class="mt-4 d-flex justify-content-between">
-                <a href="{{ url_for('payroll.list_paystubs') }}" class="btn btn-secondary">Back to List</a>
-                <div>
-                    <a href="{{ url_for('payroll.export_paystub_pdf', id=paystub.id) }}" class="btn btn-primary">Export as PDF</a>
-                    {% if current_user.user_type in ['admin', 'super'] %}
-                    <form method="POST" action="{{ url_for('payroll.email_paystub', id=paystub.id) }}" style="display:inline;">
-                      {%- if csrf_token is defined -%}
-                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                      {%- endif -%}
-                      {% if paystub.email_sent %}
-                        <button type="submit" class="btn btn-success" title="Email already sent">Email ✓</button>
-                      {% else %}
-                        <button type="submit" class="btn btn-warning">Send Email</button>
-                      {% endif %}
-                    </form>
-                    {% endif %}
-                </div>
-            </div>
+<div class="paystub-preview-shell">
+  <div class="paystub-preview-frame">
+    <article class="paystub-preview-paper">
+      <div class="paystub-document-header">
+        <div>
+          {% if logo_b64 %}
+          <img src="{{ logo_b64 }}" alt="">
+          {% elif logo_url %}
+          <img src="{{ logo_url }}" alt="">
+          {% elif logo_web_path %}
+          <img src="{{ logo_web_path }}" alt="">
+          {% elif logo_file_uri %}
+          <img src="{{ logo_file_uri }}" alt="">
+          {% else %}
+          <img src="{{ current_org_logo() }}" alt="">
+          {% endif %}
         </div>
-    </div>
+        <div class="paystub-document-org">
+          <h2>{{ current_org_name() }}</h2>
+          <small>{{ org_address }}<br>Phone: {{ org_phone }} &emsp; Email: {{ org_email }}</small>
+        </div>
+      </div>
+      <hr class="paystub-document-rule">
+
+      <div class="paystub-document-row">
+        <section class="paystub-document-info">
+          <h3>Employee Information</h3>
+          <p><strong>Name:</strong> {{ paystub.employee.firstname | title }} {{ paystub.employee.lastname | title }}</p>
+          <p><strong>Position:</strong> {{ paystub.employee.position | title }}</p>
+          {% if paystub.employee.rba_number %}
+          <p><strong>RBA Number:</strong> {{ paystub.employee.rba_number }}</p>
+          {% endif %}
+        </section>
+        <section class="paystub-document-info paystub-document-info-right">
+          <h3>Pay Period</h3>
+          <p><strong>From:</strong> {{ paystub.period_start.strftime('%Y-%m-%d') }}</p>
+          <p><strong>To:</strong> {{ paystub.period_end.strftime('%Y-%m-%d') }}</p>
+          <p><strong>Generated:</strong> {{ paystub.generated_date.strftime('%Y-%m-%d') }}</p>
+        </section>
+      </div>
+
+      <div class="paystub-document-table-wrapper">
+        <table class="paystub-document-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pay Details</th>
+              <th>Units</th>
+              <th>Rate</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if not paystub.items and not paystub.mileage_entries %}
+            <tr><td colspan="5" class="paystub-document-empty">No payable items are recorded on this paystub.</td></tr>
+            {% endif %}
+            {% for item in paystub.items %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>
+                <strong>{{ item.intervention.intervention_type }}</strong> for
+                <strong>{{ item.client.firstname[:3] | upper }}{{ item.client.lastname[:3] | upper }}</strong>
+                <div class="paystub-document-item-detail">
+                  {{ item.intervention.date.strftime('%Y-%m-%d') }}
+                  ({{ item.intervention.start_time.strftime('%H:%M') }}-{{ item.intervention.end_time.strftime('%H:%M') }})
+                </div>
+              </td>
+              <td>{{ "%.2f"|format(item.hours|float) }} hr(s)</td>
+              <td>{{ "%.2f"|format(item.rate|float) }}/hr</td>
+              <td>{{ "%.2f"|format(item.amount|float) }}</td>
+            </tr>
+            {% endfor %}
+            {% for mileage in paystub.mileage_entries %}
+            <tr>
+              <td>{{ paystub.items|length + loop.index }}</td>
+              <td>
+                <strong>{{ mileage.description or 'Mileage' }}</strong> for
+                <strong>{{ mileage.client.firstname[:3] | upper }}{{ mileage.client.lastname[:3] | upper }}</strong>
+                <div class="paystub-document-item-detail">{{ mileage.date.strftime('%Y-%m-%d') }}</div>
+              </td>
+              <td>{{ "%.2f"|format(mileage.distance|float) }} km</td>
+              <td>{{ "%.2f"|format(mileage.mileage_rate.rate|float) }}/km</td>
+              <td>{{ "%.2f"|format(mileage.cost|float) }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="paystub-total-row">
+              <td colspan="2">Total:</td>
+              <td>{{ "%.2f"|format(paystub.total_hours|float) }} hr(s)</td>
+              <td></td>
+              <td>{{ "%.2f"|format(paystub.total_amount|float) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {% if paystub.notes %}
+      <section class="paystub-document-notes">
+        <h3>Notes</h3>
+        <p>{{ paystub.notes }}</p>
+      </section>
+      {% endif %}
+    </article>
+  </div>
 </div>
 {% endblock %}

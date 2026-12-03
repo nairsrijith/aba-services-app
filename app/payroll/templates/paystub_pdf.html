@@ -189,13 +189,16 @@
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Session Details</th>
-                    <th class="text-end">Hours</th>
+                    <th>Pay Details</th>
+                    <th class="text-end">Units</th>
                     <th class="text-end">Rate</th>
                     <th class="text-end">Amount</th>
                 </tr>
             </thead>
             <tbody>
+                {% if not paystub.items and not paystub.mileage_entries %}
+                <tr><td colspan="5">No payable items are recorded on this paystub.</td></tr>
+                {% endif %}
                 {% for item in paystub.items %}
                 <tr>
                     <td>{{ loop.index }}</td>
@@ -203,9 +206,21 @@
                         <strong>{{ item.intervention.intervention_type }}</strong> for <strong>{{ item.client.firstname[:3] | upper }}{{ item.client.lastname[:3] | upper }}</strong><br>
                         {{ item.intervention.date.strftime('%Y-%m-%d') }} ({{ item.intervention.start_time.strftime('%H:%M') }}-{{ item.intervention.end_time.strftime('%H:%M') }})
                     </td>
-                    <td class="text-end">{{ "%.2f"|format(item.hours|float) }}</td>
+                    <td class="text-end">{{ "%.2f"|format(item.hours|float) }} hr(s)</td>
                     <td class="text-end">{{ "%.2f"|format(item.rate|float) }}/hr</td>
                     <td class="text-end">{{ "%.2f"|format(item.amount|float) }}</td>
+                </tr>
+                {% endfor %}
+                {% for mileage in paystub.mileage_entries %}
+                <tr>
+                    <td>{{ paystub.items|length + loop.index }}</td>
+                    <td style="text-align: left;">
+                        <strong>{{ mileage.description or 'Mileage' }}</strong> for <strong>{{ mileage.client.firstname[:3] | upper }}{{ mileage.client.lastname[:3] | upper }}</strong><br>
+                        {{ mileage.date.strftime('%Y-%m-%d') }}
+                    </td>
+                    <td class="text-end">{{ "%.2f"|format(mileage.distance|float) }} km</td>
+                    <td class="text-end">{{ "%.2f"|format(mileage.mileage_rate.rate|float) }}/km</td>
+                    <td class="text-end">{{ "%.2f"|format(mileage.cost|float) }}</td>
                 </tr>
                 {% endfor %}
             </tbody>

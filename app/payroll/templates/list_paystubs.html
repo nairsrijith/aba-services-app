@@ -1,163 +1,192 @@
 {% extends 'base.html' %}
+{% block body_class %} directory-list-shell{% endblock %}
+{% block page_banner %}{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=29) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
+<script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
+{% endblock %}
 {% block content %}
 <style>
-  .actions-dropdown {
-    position: relative;
-  }
-
-  .actions-dropdown .dropdown-menu {
-    max-width: 200px;
+  .paystub-directory-page .actions-dropdown .dropdown-menu {
+    max-width: 220px;
     z-index: 9999 !important;
     position: fixed !important;
   }
 
-  .table-wrapper {
-    overflow: visible !important;
-  }
-
-  table {
-    overflow: visible !important;
-  }
-
-  .actions-dropdown .dropdown-menu .dropdown-item {
-    padding: 0.5rem 1rem;
-    font-size: 0.875rem;
-  }
-
-  .actions-dropdown form {
+  .paystub-directory-page .actions-dropdown form {
     display: contents;
   }
 </style>
-<div class="container-fluid col-12">
-  <h2>Paystubs</h2>
-  {% if current_user.user_type in ['admin', 'super'] %}
-  <a href="{{ url_for('payroll.create_paystub') }}" class="btn btn-primary mb-3" title="Create new Paystub">Create</a>
-  {% endif %}
-  
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <form method="get" class="d-flex align-items-center">
-      <label for="per_page" class="me-2">Rows per page:</label>
-      <select name="per_page" id="per_page" class="form-select w-auto me-2" onchange="this.form.submit()">
-        <option value="5" {% if per_page == 5 %}selected{% endif %}>5</option>
-        <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
-        <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
-      </select>
-      <input type="hidden" name="page" value="{{ pagination.page }}">
+
+<div class="directory-page paystub-directory-page">
+  <header class="directory-page-header">
+    <h1 class="directory-page-title">Paystubs</h1>
+    {% if current_user.position == 'Administrator' or current_user.user_type in ['admin', 'super'] %}
+    <div class="directory-page-actions">
+      {% if current_user.position == 'Administrator' %}
+      <a href="{{ url_for('reports.paystubs_report') }}" class="directory-page-action directory-page-action-icon" title="Pay Stub Report" aria-label="Pay Stub Report">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18M8 16v-5m4 5V7m4 9v-8m4 8V5"/></svg>
+      </a>
+      {% endif %}
       {% if current_user.user_type in ['admin', 'super'] %}
-      <input type="hidden" name="employee" value="{{ request.args.get('employee', '') }}">
+      <a href="{{ url_for('payroll.create_paystub') }}" class="directory-add-btn" title="Create new paystub" aria-label="Create new paystub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+      </a>
       {% endif %}
-      <input type="hidden" name="month" value="{{ request.args.get('month', '') }}">
-    </form>
-  </div>
-  
-  <div class="table-wrapper">
-  <table class="table table-hover">
-    <thead>
-      <tr>
-        <th>Employee</th>
-        <th class="text-end">Period</th>
-        <th class="text-end">Generated</th>
-        <th class="text-end">Hours</th>
-        <th class="text-end">Amount</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for ps in paystubs %}
-      <tr>
-        <td>{{ ps.employee.firstname }} {{ ps.employee.lastname }}</td>
-        <td class="text-end">{{ ps.period_start }} - {{ ps.period_end }}</td>
-        <td class="text-end">{{ ps.generated_date }}</td>
-        <td class="text-end">{{ "%.2f"|format(ps.total_hours|float) }}</td>
-        <td class="text-end">{{ "%.2f"|format(ps.total_amount|float) }}</td>
-        <td>
-          <!-- Actions dropdown menu -->
-          <div class="actions-dropdown">
-            <div class="dropdown">
-              <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                Actions
-              </button>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="{{ url_for('payroll.view_paystub', id=ps.id) }}">View</a></li>
-                <li><a class="dropdown-item" href="{{ url_for('payroll.export_paystub_pdf', id=ps.id) }}" target="_blank">PDF</a></li>
-                {% if current_user.user_type in ['admin', 'super'] %}
-                <li>
-                  <form method="POST" action="{{ url_for('payroll.email_paystub', id=ps.id) }}" style="display:contents;">
-                    {%- if csrf_token is defined -%}
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    {%- endif -%}
-                    {% if ps.email_sent %}
-                      <button type="submit" class="dropdown-item">Email ✓</button>
-                    {% else %}
-                      <button type="submit" class="dropdown-item">Email</button>
+    </div>
+    {% endif %}
+  </header>
+
+  <section class="directory-card paystub-directory-card">
+    <details class="mobile-list-controls" open>
+      <summary class="mobile-list-controls-toggle">List options</summary>
+      <div class="mobile-list-controls-content">
+        <div class="directory-header">
+          <form method="get" class="paystub-filter-form">
+            {% if is_admin %}
+            <label class="paystub-filter-field paystub-filter-field-employee" for="employee">
+              Employee Name
+              <select name="employee" id="employee" class="directory-select">
+                <option value="">All employees</option>
+                {% for employee in employees %}
+                <option value="{{ employee.id }}" {% if selected_employee_id == employee.id %}selected{% endif %}>
+                  {{ employee.firstname }} {{ employee.lastname }}
+                </option>
+                {% endfor %}
+              </select>
+            </label>
+            {% endif %}
+            <label class="paystub-filter-field paystub-filter-field-month" for="month">
+              Month / Year
+              <select name="month" id="month" class="directory-select">
+                <option value="">All months</option>
+                {% for month_option in month_options %}
+                <option value="{{ month_option.value }}" {% if selected_month == month_option.value %}selected{% endif %}>
+                  {{ month_option.label }}
+                </option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="paystub-filter-field paystub-filter-field-per-page" for="per_page">
+              Rows per page
+              <select name="per_page" id="per_page" class="directory-select" onchange="this.form.submit()">
+                <option value="5" {% if per_page == 5 %}selected{% endif %}>5</option>
+                <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+                <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
+              </select>
+            </label>
+            <button type="submit" class="directory-search-button" aria-label="Apply paystub filters" title="Apply filters">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M4 5h16l-6.5 7.5v6l-3 1.5v-7.5L4 5Z"></path>
+              </svg>
+            </button>
+            <input type="hidden" name="page" value="1">
+          </form>
+        </div>
+      </div>
+    </details>
+
+    <div class="directory-table-wrapper paystub-table-wrapper">
+      <table class="directory-table paystub-directory-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th class="text-end">Period</th>
+            <th class="text-end">Generated</th>
+            <th class="text-end">Hours</th>
+            <th class="text-end">Amount</th>
+            <th class="directory-actions-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ps in paystubs %}
+          <tr>
+            <td><span class="directory-primary-text">{{ ps.employee.firstname }} {{ ps.employee.lastname }}</span></td>
+            <td class="text-end" data-label="Period">{{ ps.period_start }} - {{ ps.period_end }}</td>
+            <td class="text-end" data-label="Generated">{{ ps.generated_date }}</td>
+            <td class="text-end" data-label="Hours">{{ "%.2f"|format(ps.total_hours|float) }}</td>
+            <td class="text-end" data-label="Amount">{{ "%.2f"|format(ps.total_amount|float) }}</td>
+            <td class="directory-actions-cell">
+              <div class="actions-dropdown">
+                <div class="dropdown">
+                  <button class="directory-table-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for paystub {{ ps.id }}" title="Actions">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ url_for('payroll.view_paystub', id=ps.id) }}">View</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('payroll.export_paystub_pdf', id=ps.id) }}" target="_blank">PDF</a></li>
+                    {% if current_user.user_type in ['admin', 'super'] %}
+                    <li>
+                      <form method="POST" action="{{ url_for('payroll.email_paystub', id=ps.id) }}">
+                        {%- if csrf_token is defined -%}
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {%- endif -%}
+                        <button type="submit" class="dropdown-item">
+                          {% if ps.email_sent %}Email ✓{% else %}Email{% endif %}
+                        </button>
+                      </form>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                      <button type="button" class="dropdown-item text-danger" onclick="confirmDelete({{ ps.id }})" aria-label="Delete paystub {{ ps.id }}">Delete</button>
+                    </li>
                     {% endif %}
-                  </form>
-                </li>
-                <li><hr class="dropdown-divider"></li>
-                <li>
-                  <button class="dropdown-item text-danger" onclick="confirmDelete({{ ps.id }})">Delete</button>
-                </li>
-                {% endif %}
-              </ul>
-            </div>
-          </div>
-        </td>
-      </tr>
-      {% else %}
-      <tr><td colspan="6" class="text-center">No paystubs found.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  </div>
+                  </ul>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="directory-empty-state">No paystubs found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
-  <!-- Pagination Navigation -->
-  {% if pagination.pages > 1 %}
-  <nav aria-label="Page navigation" class="mt-4">
-    <ul class="pagination justify-content-end">
-      {% if pagination.has_prev %}
-      <li class="page-item">
-        <a class="page-link" href="{{ url_for('payroll.list_paystubs', page=pagination.prev_num, per_page=per_page, employee=request.args.get('employee', ''), month=request.args.get('month', '')) }}">Previous</a>
-      </li>
-      {% else %}
-      <li class="page-item disabled">
-        <span class="page-link">Previous</span>
-      </li>
-      {% endif %}
-
-      {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
-        {% if page_num %}
-          {% if page_num == pagination.page %}
-          <li class="page-item active">
-            <span class="page-link">{{ page_num }}</span>
+    <footer class="directory-footer">
+      <span class="directory-count">Showing {{ paystubs|length }} of {{ pagination.total }} paystubs</span>
+      {% if pagination.pages > 1 %}
+      <nav aria-label="Paystub pagination" class="directory-pagination">
+        <ul class="pagination justify-content-end">
+          {% if pagination.has_prev %}
+          <li class="page-item">
+            <a class="page-link" href="{{ url_for('payroll.list_paystubs', page=pagination.prev_num, per_page=per_page, employee=request.args.get('employee', ''), month=request.args.get('month', '')) }}">Previous</a>
           </li>
           {% else %}
-          <li class="page-item">
-            <a class="page-link" href="{{ url_for('payroll.list_paystubs', page=page_num, per_page=per_page, employee=request.args.get('employee', ''), month=request.args.get('month', '')) }}">{{ page_num }}</a>
-          </li>
+          <li class="page-item disabled"><span class="page-link">Previous</span></li>
           {% endif %}
-        {% else %}
-        <li class="page-item disabled">
-          <span class="page-link">...</span>
-        </li>
-        {% endif %}
-      {% endfor %}
 
-      {% if pagination.has_next %}
-      <li class="page-item">
-        <a class="page-link" href="{{ url_for('payroll.list_paystubs', page=pagination.next_num, per_page=per_page, employee=request.args.get('employee', ''), month=request.args.get('month', '')) }}">Next</a>
-      </li>
-      {% else %}
-      <li class="page-item disabled">
-        <span class="page-link">Next</span>
-      </li>
+          {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+              {% if page_num == pagination.page %}
+              <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+              {% else %}
+              <li class="page-item">
+                <a class="page-link" href="{{ url_for('payroll.list_paystubs', page=page_num, per_page=per_page, employee=request.args.get('employee', ''), month=request.args.get('month', '')) }}">{{ page_num }}</a>
+              </li>
+              {% endif %}
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">...</span></li>
+            {% endif %}
+          {% endfor %}
+
+          {% if pagination.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="{{ url_for('payroll.list_paystubs', page=pagination.next_num, per_page=per_page, employee=request.args.get('employee', ''), month=request.args.get('month', '')) }}">Next</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled"><span class="page-link">Next</span></li>
+          {% endif %}
+        </ul>
+      </nav>
       {% endif %}
-    </ul>
-  </nav>
-  {% endif %}
+    </footer>
+  </section>
 </div>
 
 <!-- Delete Confirmation Modal -->
-<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+<div class="modal fade directory-confirm-modal" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">

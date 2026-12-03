@@ -1,63 +1,70 @@
 {% extends "base.html" %}
-
+{% block body_class %} employee-record-form-page{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=14) }}">
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-<div class="container-fluid col-12">
-    <div class="header">
-        <h1>{{ 'Edit' if payrate else 'Add' }} Pay Rate</h1>
-    </div>
-
-    <div class="card mt-4">
-        <div class="card-body">
-            <form method="POST">
-                {{ form.csrf_token }}
-                
-                <div class="mb-3">
-                    {{ form.employee.label(class="form-label") }}
-                    {{ form.employee(class="form-select") }}
-                    {% if form.employee.errors %}
-                        {% for error in form.employee.errors %}
-                            <div class="invalid-feedback d-block">{{ error }}</div>
-                        {% endfor %}
-                    {% endif %}
-                </div>
-
-                <div class="mb-3">
-                    {{ form.client.label(class="form-label") }}
-                    {{ form.client(class="form-select") }}
-                    {% if form.client.errors %}
-                        {% for error in form.client.errors %}
-                            <div class="invalid-feedback d-block">{{ error }}</div>
-                        {% endfor %}
-                    {% endif %}
-                </div>
-
-                <div class="mb-3">
-                    {{ form.rate.label(class="form-label") }}
-                    {{ form.rate(class="form-control", type="number", step="0.01") }}
-                    {% if form.rate.errors %}
-                        {% for error in form.rate.errors %}
-                            <div class="invalid-feedback d-block">{{ error }}</div>
-                        {% endfor %}
-                    {% endif %}
-                </div>
-
-                <div class="mb-3">
-                    {{ form.effective_date.label(class="form-label") }}
-                    {{ form.effective_date(class="form-control", type="date") }}
-                    {% if form.effective_date.errors %}
-                        {% for error in form.effective_date.errors %}
-                            <div class="invalid-feedback d-block">{{ error }}</div>
-                        {% endfor %}
-                    {% endif %}
-                    <small class="form-text text-muted">Leave blank to apply this rate to all dates</small>
-                </div>
-
-                <div class="d-flex justify-content-between">
-                    <a href="{{ url_for('payroll.list_payrates') }}" class="btn btn-secondary">Cancel</a>
-                    {{ form.submit(class="btn btn-primary") }}
-                </div>
-            </form>
+<div class="employee-form-page payrate-form-page">
+    <header class="employee-form-header">
+        <div class="employee-form-heading">
+            <a class="employee-form-back-link" href="{{ url_for('payroll.list_payrates') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                Pay Rates
+            </a>
+            <h1 class="employee-form-title">{{ 'Edit Pay Rate' if payrate else 'Add Pay Rate' }}</h1>
         </div>
-    </div>
+        <div class="employee-form-header-actions">
+            <a href="{{ url_for('payroll.list_payrates') }}" class="employee-form-button employee-form-button-outline">Cancel</a>
+            {{ form.submit(class="employee-form-button employee-form-button-primary", value="Save", form="payrateForm") }}
+        </div>
+    </header>
+
+    <form method="POST" id="payrateForm" class="employee-record-form">
+        {{ form.hidden_tag() }}
+        <section class="employee-form-card">
+            <header class="employee-form-card-header">
+                <h2 class="employee-form-card-title">Pay Rate Details</h2>
+                <p class="employee-form-card-description">Choose who this rate applies to and when it takes effect</p>
+            </header>
+            <div class="employee-form-grid">
+                <div class="employee-form-field">
+                    <div class="employee-form-label-row">
+                        {{ form.employee.label(class="employee-form-label") }}
+                        {% if form.employee.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+                    </div>
+                    {{ form.employee(class="employee-form-control") }}
+                    {% for error in form.employee.errors %}
+                        <span class="employee-form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                <div class="employee-form-field">
+                    {{ form.client.label(class="employee-form-label") }}
+                    {{ form.client(class="employee-form-control") }}
+                    {% for error in form.client.errors %}
+                        <span class="employee-form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                <div class="employee-form-field">
+                    <div class="employee-form-label-row">
+                        {{ form.rate.label(class="employee-form-label") }}
+                        {% if form.rate.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+                    </div>
+                    {{ form.rate(class="employee-form-control", type="number", step="0.01") }}
+                    {% for error in form.rate.errors %}
+                        <span class="employee-form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                <div class="employee-form-field">
+                    {{ form.effective_date.label(class="employee-form-label") }}
+                    {{ form.effective_date(class="employee-form-control", type="date") }}
+                    <small class="form-text text-muted">Leave blank to apply this rate to all dates</small>
+                    {% for error in form.effective_date.errors %}
+                        <span class="employee-form-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </form>
 </div>
 {% endblock %}

@@ -183,7 +183,7 @@ db = SQLAlchemy(app)
 migrate = Migrate(app, db)
 
 login_manager.init_app(app)
-login_manager.login_view = 'login'
+login_manager.login_view = 'auth'
 
 # serve profile pics for module-level app (used by app.py)
 @app.route('/profile_pic/<path:filename>', endpoint='profile_pic')
@@ -237,7 +237,7 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
-    login_manager.login_view = 'login'
+    login_manager.login_view = 'auth'
 
     # Register Jinja filter for factory-created app
     app.jinja_env.filters['format_phone'] = _format_phone

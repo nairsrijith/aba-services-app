@@ -9,14 +9,14 @@ ALLOWED_IMAGE_EXT = {'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'}
 
 
 class DesignationForm(FlaskForm):
-    name = StringField('Designation Name', validators=[DataRequired(), length(max=51)])
-    submit = SubmitField('Add Designation')
+    name = StringField('New Designation', validators=[DataRequired(), length(max=51)])
+    submit = SubmitField('Add')
 
 
 class ActivityForm(FlaskForm):
-    name = StringField('Activity Name', validators=[DataRequired(), length(max=51)])
+    name = StringField('New Activity', validators=[DataRequired(), length(max=51)])
     category = SelectField('Category', validators=[DataRequired(), length(max=51)])
-    submit = SubmitField('Add Activity')
+    submit = SubmitField('Add')
 
 
 class SettingsForm(FlaskForm):
@@ -43,4 +43,4 @@ class SettingsForm(FlaskForm):
     invoice_reminder_repeat_days = IntegerField('Repeat Reminder Every X Days')
     invoice_reminder_time = StringField('Reminder Time (HH:MM)')
 
-    submit = SubmitField('Save Settings')
+    submit = SubmitField('Save')

@@ -18,4 +18,4 @@ class MileageForm(FlaskForm):
     date = DateField('Date of Travel', validators=[DataRequired()])
     distance = DecimalField('Distance (Kilometers)', validators=[DataRequired(), NumberRange(min=0.1)], places=2)
     description = StringField('Description (Optional)', validators=[Optional()])
-    submit = SubmitField('Save Mileage Entry')
+    submit = SubmitField('Save Mileage')

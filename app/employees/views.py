@@ -245,12 +245,13 @@ def list_employees():
         q = request.args.get('q', '')
         q = q.strip() if q is not None else ''
 
+        query = Employee.query.filter(Employee.user_type != 'super')
         if show_inactive == '1':
             # include both active and inactive, active first
-            query = Employee.query.order_by(Employee.is_active.desc(), Employee.firstname, Employee.lastname)
+            query = query.order_by(Employee.is_active.desc(), Employee.firstname, Employee.lastname)
         else:
             # only active employees
-            query = Employee.query.filter_by(is_active=True).order_by(Employee.firstname, Employee.lastname)
+            query = query.filter_by(is_active=True).order_by(Employee.firstname, Employee.lastname)
 
         if q:
             pattern = f"%{q}%"

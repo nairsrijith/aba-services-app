@@ -1,46 +1,57 @@
 {% extends "base.html" %}
-
+{% block body_class %} employee-record-form-page{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=14) }}">
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-<div class="container col-md-6">
-    <h2>Add Mileage Rate</h2>
-    
-    <form method="POST" class="needs-validation">
+<div class="employee-form-page mileage-rate-form-page">
+    <header class="employee-form-header">
+        <div class="employee-form-heading">
+            <a class="employee-form-back-link" href="{{ url_for('mileage.list_mileage_rates') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                Mileage Rates
+            </a>
+            <h1 class="employee-form-title">Add Mileage Rate</h1>
+        </div>
+        <div class="employee-form-header-actions">
+            <a href="{{ url_for('mileage.list_mileage_rates') }}" class="employee-form-button employee-form-button-outline">Cancel</a>
+            {{ form.submit(class="employee-form-button employee-form-button-primary", value="Save", form="mileageRateForm") }}
+        </div>
+    </header>
+
+    <form method="POST" id="mileageRateForm" class="employee-record-form">
         {{ form.hidden_tag() }}
-        
-        <div class="mb-3">
-            {{ form.rate.label(class="form-label") }}
-            {% if form.rate.errors %}
-                {{ form.rate(class="form-control is-invalid") }}
-                <div class="invalid-feedback d-block">
+        <section class="employee-form-card">
+            <header class="employee-form-card-header">
+                <h2 class="employee-form-card-title">Mileage Rate Details</h2>
+                <p class="employee-form-card-description">Set the rate per kilometer and the date it takes effect</p>
+            </header>
+            <div class="employee-form-grid">
+                <div class="employee-form-field">
+                    <div class="employee-form-label-row">
+                        {{ form.rate.label(class="employee-form-label") }}
+                        {% if form.rate.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+                    </div>
+                    {{ form.rate(class="employee-form-control", type="number", placeholder="e.g., 0.36", step="0.01") }}
+                    <small class="form-text text-muted">Enter the rate per kilometer, such as 0.36 for CAD 0.36/km</small>
                     {% for error in form.rate.errors %}
-                        <span>{{ error }}</span>
+                        <span class="employee-form-error">{{ error }}</span>
                     {% endfor %}
                 </div>
-            {% else %}
-                {{ form.rate(class="form-control", placeholder="e.g., 0.36", step="0.01") }}
-                <small class="form-text text-muted">Enter the rate per kilometer (e.g., 0.36 for CAD 0.36 per km)</small>
-            {% endif %}
-        </div>
-        
-        <div class="mb-3">
-            {{ form.effective_date.label(class="form-label") }}
-            {% if form.effective_date.errors %}
-                {{ form.effective_date(class="form-control is-invalid") }}
-                <div class="invalid-feedback d-block">
+                <div class="employee-form-field">
+                    <div class="employee-form-label-row">
+                        {{ form.effective_date.label(class="employee-form-label") }}
+                        {% if form.effective_date.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+                    </div>
+                    {{ form.effective_date(class="employee-form-control", type="date") }}
+                    <small class="form-text text-muted">This rate applies to mileage entries on or after this date</small>
                     {% for error in form.effective_date.errors %}
-                        <span>{{ error }}</span>
+                        <span class="employee-form-error">{{ error }}</span>
                     {% endfor %}
                 </div>
-            {% else %}
-                {{ form.effective_date(class="form-control") }}
-                <small class="form-text text-muted">This rate will be used for all mileage entries on or after this date</small>
-            {% endif %}
-        </div>
-        
-        <div class="d-flex gap-2">
-            {{ form.submit(class="btn btn-primary") }}
-            <a href="{{ url_for('mileage.list_mileage_rates') }}" class="btn btn-secondary">Cancel</a>
-        </div>
+            </div>
+        </section>
     </form>
 </div>
 {% endblock %}

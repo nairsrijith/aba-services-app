@@ -636,6 +636,7 @@ class PayStub(db.Model):
 
     employee = db.relationship('Employee', backref='paystubs')
     items = db.relationship('PayStubItem', backref='paystub', cascade='all, delete-orphan')
+    mileage_entries = db.relationship('Mileage', backref='paystub')
 
     def __repr__(self):
         return f"<PayStub id={self.id} emp={self.employee_id} {self.period_start}..{self.period_end}>"
@@ -684,6 +685,7 @@ class Mileage(db.Model):
     invoice_number = db.Column(db.String(25), db.ForeignKey('invoices.invoice_number'), nullable=True)  # Invoice number if invoiced
     invoiced = db.Column(db.Boolean, default=False)  # Indicates if included in an invoice
     is_paid = db.Column(db.Boolean, default=False)  # Indicates if included in a paystub payment
+    paystub_id = db.Column(db.Integer, db.ForeignKey('paystubs.id'), nullable=True, index=True)
 
     employee = db.relationship('Employee', backref='mileages')
     client = db.relationship('Client', backref='mileages')
@@ -776,5 +778,6 @@ class AppSettings(db.Model):
             return s
         except Exception as e:
             logger.error(f'Exception in AppSettings.get(): {e}', exc_info=True)
+            db.session.rollback()
             return None
 

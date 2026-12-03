@@ -1,252 +1,341 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="container auth-container">
-    <h2>Welcome!</h2>
-    <p>Login to your account or Activate your account.</p>
-
-    <!-- Nav tabs -->
-    <ul class="nav nav-tabs" id="authTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="login-tab" data-bs-toggle="tab" data-bs-target="#login" type="button" role="tab" aria-controls="login" aria-selected="true">Sign In</button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="register-tab" data-bs-toggle="tab" data-bs-target="#register" type="button" role="tab" aria-controls="register" aria-selected="false">Activate Account</button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="forgot-tab" data-bs-toggle="tab" data-bs-target="#forgot" type="button" role="tab" aria-controls="forgot" aria-selected="false">Forgot Password</button>
-        </li>
-    </ul>
-
-    <!-- Tab content -->
-    <div class="tab-content" id="authTabsContent">
-        <!-- Login Tab -->
-        <div class="tab-pane fade show active" id="login" role="tabpanel" aria-labelledby="login-tab">
-            <!-- Email/Password Login Form -->
-            <form method="POST" action="{{ url_for('login') }}" id="loginForm">
-                {{ login_form.hidden_tag() }}
-                <div class="card auth-card mt-3">
-                    <div class="card-body">
-                        {{ login_form.email.label(class="form-label") }}{{ login_form.email(class="form-control", autofocus="autofocus") }}
-                        {% for error in login_form.email.errors %}
-                            <div class="text-danger">{{ error }}</div>
-                        {% endfor %}
-                        {{ login_form.password.label(class="form-label") }}{{ login_form.password(class="form-control") }}
-                        {% for error in login_form.password.errors %}
-                            <div class="text-danger">{{ error }}</div>
-                        {% endfor %}
-                        <div class="py-2">{{ login_form.submit(class="btn btn-primary") }}</div>
-                        <p><a href="#" onclick="switchToForgotTab()" class="action-link">Forgot your password?</a></p>
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <!-- Register Tab -->
-        <div class="tab-pane fade" id="register" role="tabpanel" aria-labelledby="register-tab">
-            <form method="POST" action="{{ url_for('register') }}">
-                {{ register_form.hidden_tag() }}
-                <div class="card auth-card mt-3">
-                    <div class="card-body">
-                        {{ register_form.email.label(class="form-label") }}{{ register_form.email(class="form-control") }}
-                        {% for error in register_form.email.errors %}
-                            <div class="text-danger">{{ error }}</div>
-                        {% endfor %}
-                        {{ register_form.activation_key.label(class="form-label") }}{{ register_form.activation_key(class="form-control") }}
-                        {% for error in register_form.activation_key.errors %}
-                            <div class="text-danger">{{ error }}</div>
-                        {% endfor %}
-                        {{ register_form.password.label(class="form-label") }}{{ register_form.password(class="form-control") }}
-                        {% for error in register_form.password.errors %}
-                            <div class="text-danger">{{ error }}</div>
-                        {% endfor %}
-                        {{ register_form.confirm_password.label(class="form-label") }}{{ register_form.confirm_password(class="form-control") }}
-                        {% for error in register_form.confirm_password.errors %}
-                            <div class="text-danger">{{ error }}</div>
-                        {% endfor %}
-                        <div class="py-2">{{ register_form.submit(class="btn btn-primary") }}</div>
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <!-- Forgot Password Tab -->
-        <div class="tab-pane fade" id="forgot" role="tabpanel" aria-labelledby="forgot-tab">
-            <form method="POST" action="{{ url_for('forgot_password') }}">
-                {{ forgot_form.hidden_tag() }}
-                <div class="card auth-card mt-3">
-                    <div class="card-body">
-                        <p class="form-text text-muted mb-3">Enter your registered email address and we'll send you a link to reset your password.</p>
-                        {{ forgot_form.email.label(class="form-label") }}{{ forgot_form.email(class="form-control") }}
-                        {% for error in forgot_form.email.errors %}
-                            <div class="text-danger">{{ error }}</div>
-                        {% endfor %}
-                        <div class="py-2">{{ forgot_form.submit(class="btn btn-primary") }}</div>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- 2FA Verification Modal (for users with 2FA already enabled) -->
-<div class="modal fade" id="verify2faModal" tabindex="-1" aria-labelledby="verify2faLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="verify2faLabel">🔐 Two-Factor Authentication</h5>
-            </div>
-            <form id="verify2faForm" method="POST">
-                <div class="modal-body">
-                    <p>Enter the 6-digit code from your authenticator app:</p>
-                    <input type="text" class="form-control form-control-lg text-center" id="verify2faCode" name="two_factor_code" maxlength="6" placeholder="000000" autocomplete="one-time-code" inputmode="numeric">
-                    <div id="verify2faError" class="text-danger mt-2" style="display:none;"></div>
-                </div>
-                <div class="modal-footer">
-                    <a href="{{ url_for('cancel_2fa') }}" class="btn btn-outline-secondary">Cancel</a>
-                    <button type="submit" class="btn btn-primary">Verify Code</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- 2FA Setup Modal (for users without 2FA - mandatory setup) -->
-<div class="modal fade" id="setup2faModal" tabindex="-1" aria-labelledby="setup2faLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="setup2faLabel">⚠️ Two-Factor Authentication Required</h5>
-            </div>
-            <form id="setup2faForm" method="POST">
-                <div class="modal-body">
-                    <p class="text-muted mb-4">For security, you must set up two-factor authentication to continue.</p>
-                    
-                    <div class="mb-4">
-                        <h6 class="mb-3">Step 1: Scan the QR Code</h6>
-                        <p class="small text-muted mb-3">Use Google Authenticator, Authy, Microsoft Authenticator, or any other TOTP app to scan this QR code:</p>
-                        <div class="text-center mb-3">
-                            {% if two_factor_qr_image %}
-                            <img src="{{ two_factor_qr_image }}" alt="2FA QR code" class="img-thumbnail" style="max-width:200px; width:200px; height:200px;">
-                            {% else %}
-                            <div class="alert alert-warning">QR code could not be generated</div>
-                            {% endif %}
-                        </div>
-                        <p class="small text-muted text-center mb-2">Can't scan? Enter this code manually:</p>
-                        <p class="text-center font-monospace bg-light p-2 rounded" style="word-break:break-all;">{{ two_factor_secret }}</p>
-                    </div>
-
-                    <div class="mb-3">
-                        <h6 class="mb-3">Step 2: Enter the 6-digit Code</h6>
-                        <p class="small text-muted mb-2">After scanning, enter the 6-digit code from your authenticator app:</p>
-                        <input type="text" class="form-control form-control-lg text-center" id="setup2faCode" name="two_factor_code" maxlength="6" placeholder="000000" autocomplete="one-time-code" inputmode="numeric" autofocus>
-                        <div id="setup2faError" class="text-danger mt-2" style="display:none;"></div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <a href="{{ url_for('cancel_2fa') }}" class="btn btn-outline-secondary">Cancel</a>
-                    <button type="submit" class="btn btn-primary">Complete 2FA Setup & Login</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<script>
-// Handle tab switching based on URL hash or errors
-document.addEventListener('DOMContentLoaded', function() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const tab = urlParams.get('tab');
-    if (tab === 'register') {
-        const registerTab = new bootstrap.Tab(document.getElementById('register-tab'));
-        registerTab.show();
-    } else if (tab === 'forgot') {
-        const forgotTab = new bootstrap.Tab(document.getElementById('forgot-tab'));
-        forgotTab.show();
-    }
-    // Check if register form has errors
-    const registerErrors = document.querySelectorAll('#register .text-danger');
-    if (registerErrors.length > 0) {
-        const registerTab = new bootstrap.Tab(document.getElementById('register-tab'));
-        registerTab.show();
-    }
-    // Check if forgot form has errors
-    const forgotErrors = document.querySelectorAll('#forgot .text-danger');
-    if (forgotErrors.length > 0) {
-        const forgotTab = new bootstrap.Tab(document.getElementById('forgot-tab'));
-        forgotTab.show();
-    }
-
-    // Show 2FA modals if needed
-    {% if require_two_factor %}
-    const verify2faModal = new bootstrap.Modal(document.getElementById('verify2faModal'));
-    verify2faModal.show();
-    document.getElementById('verify2faCode').focus();
-    {% endif %}
-    
-    {% if require_2fa_setup %}
-    const setup2faModal = new bootstrap.Modal(document.getElementById('setup2faModal'));
-    setup2faModal.show();
-    {% endif %}
-});
-
-function switchToForgotTab() {
-    const forgotTab = new bootstrap.Tab(document.getElementById('forgot-tab'));
-    forgotTab.show();
-    return false;
-}
-
-// Handle 2FA Verification Form Submit
-document.getElementById('verify2faForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const code = document.getElementById('verify2faCode').value;
-    const errorDiv = document.getElementById('verify2faError');
-    
-    fetch('{{ url_for("api_verify_2fa") }}', {
-        method: 'POST',
-        body: new FormData(this)
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.status === 'success') {
-            window.location.href = data.redirect;
-        } else {
-            errorDiv.textContent = data.message || 'Invalid code';
-            errorDiv.style.display = 'block';
-            document.getElementById('verify2faCode').value = '';
-            document.getElementById('verify2faCode').focus();
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In - {{ org_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v=5) }}">
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.setAttribute("data-theme", "dark");
         }
-    })
-    .catch(error => {
-        errorDiv.textContent = 'Error verifying code';
-        errorDiv.style.display = 'block';
-    });
-});
+      } catch (error) {
+        // The page remains usable if browser storage is unavailable.
+      }
+    })();
+  </script>
+</head>
+<body
+  class="login-page"
+  data-active-tab="{% if request.endpoint == 'register' %}register{% elif request.endpoint == 'forgot_password' %}forgot{% else %}login{% endif %}"
+  data-require-two-factor="{{ 'true' if require_two_factor else 'false' }}"
+  data-require-2fa-setup="{{ 'true' if require_2fa_setup else 'false' }}"
+  data-verify-url="{{ url_for('api_verify_2fa') }}"
+  data-setup-url="{{ url_for('api_setup_2fa') }}"
+>
+  {% set org_logo_src = logo_b64 or logo_url or logo_web_path %}
+  <main class="login-shell" {% if require_2fa_setup %}inert{% endif %}>
+    <section class="login-brand" aria-label="{{ org_name }} information">
+      <div class="login-brand-grid"></div>
+      <a class="login-brand-mark" href="{{ url_for('auth') }}" aria-label="{{ org_name }} home">
+        {% if org_logo_src %}
+        <img class="login-brand-icon login-brand-logo" src="{{ org_logo_src }}" alt="">
+        {% else %}
+        <span class="login-brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </span>
+        {% endif %}
+        <span>{{ org_name }}</span>
+      </a>
 
-// Handle 2FA Setup Form Submit
-document.getElementById('setup2faForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const code = document.getElementById('setup2faCode').value;
-    const errorDiv = document.getElementById('setup2faError');
-    
-    fetch('{{ url_for("api_setup_2fa") }}', {
-        method: 'POST',
-        body: new FormData(this)
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.status === 'success') {
-            window.location.href = data.redirect;
-        } else {
-            errorDiv.textContent = data.message || 'Invalid code';
-            errorDiv.style.display = 'block';
-            document.getElementById('setup2faCode').value = '';
-            document.getElementById('setup2faCode').focus();
-        }
-    })
-    .catch(error => {
-        errorDiv.textContent = 'Error setting up 2FA';
-        errorDiv.style.display = 'block';
-    });
-});
-</script>
-{% endblock %}
+      <div class="login-brand-content">
+        <span class="login-eyebrow">Management portal</span>
+        <h1>Manage your<br>organization with clarity.</h1>
+        <p>Employees, clients, sessions and finances — all in one secure workspace.</p>
+      </div>
+
+      <div class="login-brand-footer">
+        <span>Copyright © 2026 {{ org_name }}</span>
+      </div>
+    </section>
+
+    <section class="login-form-panel">
+      <button class="login-theme-toggle icon-btn" id="loginThemeToggle" type="button" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+        <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+
+      <div class="login-card">
+        <div class="login-mobile-brand">
+          {% if org_logo_src %}
+          <img class="login-brand-icon login-brand-logo" src="{{ org_logo_src }}" alt="">
+          {% else %}
+          <span class="login-brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </span>
+          {% endif %}
+          <span>{{ org_name }}</span>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="auth-notices" aria-live="polite">
+              {% for category, message in messages %}
+                <p class="auth-notice auth-notice-{{ category }}">{{ message }}</p>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="auth-tabs" role="tablist" aria-label="Account options">
+          <button class="auth-tab active" id="login-tab" type="button" role="tab" aria-controls="login-panel" aria-selected="true">Sign in</button>
+          <button class="auth-tab" id="register-tab" type="button" role="tab" aria-controls="register-panel" aria-selected="false">Register</button>
+          <button class="auth-tab" id="forgot-tab" type="button" role="tab" aria-controls="forgot-panel" aria-selected="false">Reset password</button>
+        </div>
+
+        <section class="auth-panel" id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+          <header class="login-header">
+            <h2>Welcome back</h2>
+            <p>Sign in to continue to your dashboard</p>
+          </header>
+
+          <form class="login-form" id="loginForm" method="POST" action="{{ url_for('login', next=request.args.get('next')) }}">
+            {{ login_form.hidden_tag() }}
+            <label class="login-field" for="login-email">
+              <span>Email address</span>
+              <div class="login-input-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                  <polyline points="3 7 12 13 21 7"></polyline>
+                </svg>
+                {{ login_form.email(id="login-email", class="auth-input", type="email", placeholder="name@example.com", autocomplete="email", required=true, autofocus=true) }}
+              </div>
+              {% for error in login_form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </label>
+
+            <label class="login-field" for="login-password">
+              <span>Password</span>
+              <div class="login-input-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                {{ login_form.password(id="login-password", class="auth-input", placeholder="Enter your password", autocomplete="current-password", required=true) }}
+                <button class="password-toggle" id="loginPasswordToggle" type="button" aria-label="Show password" aria-pressed="false">
+                  <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.58 10.58a2 2 0 0 0 2.83 2.83"></path>
+                    <path d="M9.88 5.09A10.94 10.94 0 0 1 12 4.9c7 0 11 7.1 11 7.1a16.22 16.22 0 0 1-3.13 3.95"></path>
+                    <path d="M6.61 6.61C3.57 8.67 1 12 1 12s4 7.1 11 7.1a10.9 10.9 0 0 0 5.39-1.42"></path>
+                    <line x1="3" y1="3" x2="21" y2="21"></line>
+                  </svg>
+                </button>
+              </div>
+              {% for error in login_form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </label>
+
+            <div class="login-options">
+              <span></span>
+              <a href="{{ url_for('auth', tab='forgot') }}" data-tab-link="forgot">Forgot password?</a>
+            </div>
+
+            <button class="login-submit" type="submit">
+              <span>Sign in</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </form>
+
+          <p class="login-support">Need access? <a href="{{ url_for('auth', tab='register') }}" data-tab-link="register">Register</a> or contact your administrator.</p>
+        </section>
+
+        <section class="auth-panel" id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
+          <header class="login-header">
+            <h2>Create your account</h2>
+            <p>Enter your email and activation key, then choose a password</p>
+          </header>
+
+          <form class="login-form" id="registrationForm" method="POST" action="{{ url_for('register') }}">
+            {{ register_form.hidden_tag() }}
+            <label class="login-field" for="register-email">
+              <span>Email address</span>
+              <div class="login-input-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                  <polyline points="3 7 12 13 21 7"></polyline>
+                </svg>
+                {{ register_form.email(id="register-email", class="auth-input", type="email", placeholder="name@example.com", autocomplete="email", required=true) }}
+              </div>
+              {% for error in register_form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </label>
+
+            <label class="login-field" for="activation-key">
+              <span>Activation key</span>
+              <div class="login-input-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="8" cy="15" r="5"></circle>
+                  <path d="m21 2-9.6 9.6"></path>
+                  <path d="m15.5 7.5 3 3L22 7l-3-3"></path>
+                </svg>
+                {{ register_form.activation_key(id="activation-key", class="auth-input", placeholder="Enter your activation key", autocomplete="one-time-code", maxlength="16", required=true) }}
+              </div>
+              {% for error in register_form.activation_key.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </label>
+
+            <label class="login-field" for="register-password">
+              <span>Password</span>
+              <div class="login-input-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                {{ register_form.password(id="register-password", class="auth-input", placeholder="Create a password", autocomplete="new-password", minlength="6", required=true) }}
+                <button class="password-toggle" id="registerPasswordToggle" type="button" aria-label="Show password" aria-pressed="false">
+                  <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.58 10.58a2 2 0 0 0 2.83 2.83"></path>
+                    <path d="M9.88 5.09A10.94 10.94 0 0 1 12 4.9c7 0 11 7.1 11 7.1a16.22 16.22 0 0 1-3.13 3.95"></path>
+                    <path d="M6.61 6.61C3.57 8.67 1 12 1 12s4 7.1 11 7.1a10.9 10.9 0 0 0 5.39-1.42"></path>
+                    <line x1="3" y1="3" x2="21" y2="21"></line>
+                  </svg>
+                </button>
+              </div>
+              {% for error in register_form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </label>
+
+            <label class="login-field" for="confirm-password">
+              <span>Confirm password</span>
+              <div class="login-input-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                {{ register_form.confirm_password(id="confirm-password", class="auth-input", placeholder="Re-enter your password", autocomplete="new-password", required=true) }}
+              </div>
+              {% for error in register_form.confirm_password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </label>
+
+            <button class="login-submit" type="submit">
+              <span>Complete registration</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </form>
+
+          <p class="login-support">Already have an account? <a href="{{ url_for('auth') }}" data-tab-link="login">Sign in</a></p>
+        </section>
+
+        <section class="auth-panel" id="forgot-panel" role="tabpanel" aria-labelledby="forgot-tab" hidden>
+          <header class="login-header">
+            <h2>Reset your password</h2>
+            <p>Enter the email address associated with your account</p>
+          </header>
+
+          <form class="login-form" id="resetPasswordForm" method="POST" action="{{ url_for('forgot_password') }}">
+            {{ forgot_form.hidden_tag() }}
+            <label class="login-field" for="forgot-email">
+              <span>Email address</span>
+              <div class="login-input-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                  <polyline points="3 7 12 13 21 7"></polyline>
+                </svg>
+                {{ forgot_form.email(id="forgot-email", class="auth-input", type="email", placeholder="name@example.com", autocomplete="email", required=true) }}
+              </div>
+              {% for error in forgot_form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </label>
+
+            <button class="login-submit" type="submit">
+              <span>Request password reset</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </form>
+
+          <p class="login-support"><a href="{{ url_for('auth') }}" data-tab-link="login">Back to sign in</a></p>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <dialog class="otp-dialog" id="verify2faModal" aria-labelledby="verify2faLabel" aria-describedby="verify2faDescription">
+    <div class="otp-dialog-content">
+      <div class="otp-icon" aria-hidden="true">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+      </div>
+      <h2 id="verify2faLabel">Two-step verification</h2>
+      <p class="otp-description" id="verify2faDescription">Enter the 6-digit code from your authenticator app to finish signing in.</p>
+      <form class="otp-form" id="verify2faForm">
+        <label class="otp-field" for="verify2faCode">Authenticator code</label>
+        <input class="otp-input" id="verify2faCode" name="two_factor_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+        <p class="otp-hint">The code refreshes every 30 seconds.</p>
+        <p class="otp-error" id="verify2faError" role="alert" hidden></p>
+        <button class="login-submit otp-submit" type="submit">Verify and sign in</button>
+      </form>
+      <a class="otp-back" href="{{ url_for('cancel_2fa') }}">Cancel and go back</a>
+    </div>
+  </dialog>
+
+  <div class="setup-overlay" id="setup2faModal" role="dialog" aria-modal="true" aria-labelledby="setup2faLabel" aria-describedby="setup2faDescription" tabindex="-1" {% if not require_2fa_setup %}hidden{% endif %}>
+    <div class="otp-dialog otp-dialog-wide setup-overlay-panel otp-dialog-content">
+      <div class="otp-icon" aria-hidden="true">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+      </div>
+      <h2 id="setup2faLabel">Set up two-factor authentication</h2>
+      <p class="otp-description" id="setup2faDescription">For security, set up two-factor authentication to continue.</p>
+      <div class="setup-steps">
+        <h3>Step 1: Scan the QR code</h3>
+        <p>Use Google Authenticator, Authy, Microsoft Authenticator, or another TOTP app.</p>
+        <div class="setup-qr">
+          {% if two_factor_qr_image %}
+            <img src="{{ two_factor_qr_image }}" alt="Two-factor authentication QR code">
+          {% else %}
+            <p class="setup-qr-missing">QR code could not be generated.</p>
+          {% endif %}
+        </div>
+        <p class="setup-secret-label">Can't scan? Enter this code manually:</p>
+        <p class="setup-secret">{{ two_factor_secret }}</p>
+      </div>
+      <form class="otp-form" id="setup2faForm">
+        <label class="otp-field" for="setup2faCode">Step 2: Enter the 6-digit code</label>
+        <input class="otp-input" id="setup2faCode" name="two_factor_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+        <p class="otp-error" id="setup2faError" role="alert" hidden></p>
+        <button class="login-submit otp-submit" type="submit">Complete setup and sign in</button>
+      </form>
+      <a class="otp-back" href="{{ url_for('cancel_2fa') }}">Cancel and go back</a>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/auth.js', v=4) }}" defer></script>
+</body>
+</html>

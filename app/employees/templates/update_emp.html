@@ -1,149 +1,145 @@
 {% extends "base.html" %}
+{% block body_class %} employee-record-form-page{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=11) }}">
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-    <div class="container-fluid">
-        <div class="col-12">
-            <h2>Update Employee Record</h2>
-            <form method="POST">
-                {{ form.hidden_tag() }}
-                {{ form.employee_id(type="hidden") }}
-                
-                <!-- First Row: Personal Information, Designation, Contact Details -->
-                <div class="row">
-                    <!-- Personal Information Section -->
-                    <div class="col-lg-4 col-md-6 mb-4">
-                        <div class="card h-100">
-                            <div class="card-header bg-light">
-                                <h5 class="mb-0">Personal Information</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    {{ form.firstname.label(class="col-form-label") }}
-                                    {{ form.firstname(size=51, class="form-control", placeholder="First Name") }}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.lastname.label(class="col-form-label") }}
-                                    {{ form.lastname(size=51, class="form-control", placeholder="Last Name") }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+  <div class="employee-form-page">
+    <header class="employee-form-header">
+      <div class="employee-form-heading">
+        <a class="employee-form-back-link" href="{{ url_for('employees.list_employees') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Employees
+        </a>
+        <h1 class="employee-form-title">Edit Employee</h1>
+      </div>
+      <div class="employee-form-header-actions">
+        <a class="employee-form-button employee-form-button-outline" href="{{ url_for('employees.list_employees') }}">Cancel</a>
+        {{ form.submit(class="employee-form-button employee-form-button-primary", value="Save Employee", form="employeeForm") }}
+      </div>
+    </header>
 
-                    <!-- Designation Section -->
-                    <div class="col-lg-4 col-md-6 mb-4">
-                        <div class="card h-100">
-                            <div class="card-header bg-light">
-                                <h5 class="mb-0">Designation & Credentials</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    {{ form.position.label(class="col-form-label") }}
-                                    {{ form.position(class="form-select", placeholder="Designation") }}
-                                    {% for error in form.position.errors %}
-                                        <div class="text-danger small">{{ error }}</div>
-                                    {% endfor %}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.rba_number.label(class="col-form-label") }}
-                                    {{ form.rba_number(size=25, class="form-control", placeholder="RBA Number", disabled=True) }}
-                                    {% for error in form.rba_number.errors %}
-                                        <div class="text-danger small">{{ error }}</div>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+    <form id="employeeForm" class="employee-record-form" method="POST">
+      {{ form.hidden_tag() }}
+      {{ form.employee_id(type="hidden") }}
 
-                    <!-- Contact Details Section -->
-                    <div class="col-lg-4 col-md-6 mb-4">
-                        <div class="card h-100">
-                            <div class="card-header bg-light">
-                                <h5 class="mb-0">Contact Details</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="mb-3">
-                                    {{ form.email.label(class="col-form-label") }}
-                                    {{ form.email(size=51, class="form-control", placeholder="your@email.com") }}
-                                    {% for error in form.email.errors %}
-                                        <div class="text-danger small">{{ error }}</div>
-                                    {% endfor %}
-                                </div>
-                                <div class="mb-3">
-                                    {{ form.cell.label(class="col-form-label") }}
-                                    {{ form.cell(class="form-control", type="tel", value=form.cell.data|format_phone) }}
-                                    {% for error in form.cell.errors %}
-                                        <div class="text-danger small">{{ error }}</div>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Address Information Section -->
-                <div class="row">
-                    <div class="col-12 mb-4">
-                        <div class="card">
-                            <div class="card-header bg-light">
-                                <h5 class="mb-0">Address Information</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="row mb-3">
-                                    <div class="col-12">
-                                        {{ form.address1.label(class="col-form-label") }}
-                                        {{ form.address1(class="form-control", placeholder="123 King St.") }}
-                                    </div>
-                                    <div class="col-12">
-                                        {{ form.address2.label(class="col-form-label") }}
-                                        {{ form.address2(class="form-control", placeholder="Apt/Suite") }}
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-6 mb-3">
-                                        {{ form.city.label(class="col-form-label") }}
-                                        {{ form.city(class="form-control", placeholder="City") }}
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        {{ form.state.label(class="col-form-label") }}
-                                        {{ form.state(class="form-select") }}
-                                    </div>
-                                    <div class="col-md-3 mb-3">
-                                        {{ form.zipcode.label(class="col-form-label") }}
-                                        {{ form.zipcode(size=6, class="form-control", placeholder="Zip Code") }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="col-auto mb-4">
-                    {{ form.submit(class="btn btn-warning") }}
-                    <a href="{{ url_for('employees.list_employees') }}" class="btn btn-secondary ms-2">Cancel</a>
-                </div>
-            </form>
+      <section class="employee-form-card">
+        <header class="employee-form-card-header">
+          <h2 class="employee-form-card-title">Personal Information</h2>
+          <p class="employee-form-card-description">Identity and basic contact details</p>
+        </header>
+        <div class="employee-form-grid">
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.firstname.label(class="employee-form-label") }}
+              {% if form.firstname.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.firstname(size=51, class="employee-form-control", placeholder="First Name", autocomplete="given-name") }}
+            {% for error in form.firstname.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.lastname.label(class="employee-form-label") }}
+            {{ form.lastname(size=51, class="employee-form-control", placeholder="Last Name", autocomplete="family-name") }}
+            {% for error in form.lastname.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.email.label(class="employee-form-label") }}
+              {% if form.email.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.email(size=51, class="employee-form-control", placeholder="name@example.com", autocomplete="email") }}
+            {% for error in form.email.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.cell.label(class="employee-form-label") }}
+              {% if form.cell.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.cell(class="employee-form-control", type="tel", value=form.cell.data|format_phone, placeholder="(416) 555-0100", autocomplete="tel") }}
+            {% for error in form.cell.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
         </div>
-    </div>
+      </section>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const positionSelect = document.querySelector('select[name="position"]');
-            const rbaInput = document.querySelector('input[name="rba_number"]');
-            
-            function updateRbaField() {
-                rbaInput.disabled = positionSelect.value !== 'Behaviour Analyst';
-                if (rbaInput.disabled && !rbaInput.hasAttribute('data-initial-value')) {
-                    rbaInput.value = '';
-                }
-            }
-            
-            // Store initial value if it exists (for update form)
-            if (rbaInput.value) {
-                rbaInput.setAttribute('data-initial-value', rbaInput.value);
-            }
-            
-            positionSelect.addEventListener('change', updateRbaField);
-            updateRbaField(); // Initial state
-        });
-    </script>
+      <section class="employee-form-card">
+        <header class="employee-form-card-header">
+          <h2 class="employee-form-card-title">Employment Details</h2>
+          <p class="employee-form-card-description">Designation and credentials</p>
+        </header>
+        <div class="employee-form-grid">
+          <div class="employee-form-field">
+            <div class="employee-form-label-row">
+              {{ form.position.label(class="employee-form-label") }}
+              {% if form.position.flags.required %}<span class="employee-form-required" aria-hidden="true">*</span>{% endif %}
+            </div>
+            {{ form.position(class="employee-form-control") }}
+            {% for error in form.position.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.rba_number.label(class="employee-form-label") }}
+            {{ form.rba_number(size=25, class="employee-form-control", placeholder="RBA Number", disabled=True) }}
+            {% for error in form.rba_number.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="employee-form-card">
+        <header class="employee-form-card-header">
+          <h2 class="employee-form-card-title">Address</h2>
+          <p class="employee-form-card-description">Primary residential address</p>
+        </header>
+        <div class="employee-form-grid">
+          <div class="employee-form-field employee-form-field-wide">
+            {{ form.address1.label(class="employee-form-label") }}
+            {{ form.address1(class="employee-form-control", placeholder="Street number and name", autocomplete="address-line1") }}
+            {% for error in form.address1.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field employee-form-field-wide">
+            {{ form.address2.label(class="employee-form-label") }}
+            {{ form.address2(class="employee-form-control", placeholder="Apartment / Unit", autocomplete="address-line2") }}
+            {% for error in form.address2.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.city.label(class="employee-form-label") }}
+            {{ form.city(class="employee-form-control", placeholder="City", autocomplete="address-level2") }}
+            {% for error in form.city.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.state.label(class="employee-form-label") }}
+            {{ form.state(class="employee-form-control", autocomplete="address-level1") }}
+            {% for error in form.state.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ form.zipcode.label(class="employee-form-label") }}
+            {{ form.zipcode(size=6, class="employee-form-control", placeholder="Postal Code", autocomplete="postal-code") }}
+            {% for error in form.zipcode.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+        </div>
+      </section>
+    </form>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var form = document.getElementById("employeeForm");
+      var positionSelect = form && form.querySelector('select[name="position"]');
+      var rbaInput = form && form.querySelector('input[name="rba_number"]');
+      if (!positionSelect || !rbaInput) return;
+
+      if (rbaInput.value) rbaInput.setAttribute("data-initial-value", rbaInput.value);
+
+      function updateRbaField() {
+        rbaInput.disabled = positionSelect.value !== "Behaviour Analyst";
+        if (rbaInput.disabled && !rbaInput.hasAttribute("data-initial-value")) {
+          rbaInput.value = "";
+        }
+      }
+
+      positionSelect.addEventListener("change", updateRbaField);
+      updateRbaField();
+    });
+  </script>
 {% endblock %}

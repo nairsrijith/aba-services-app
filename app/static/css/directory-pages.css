@@ -1,0 +1,1811 @@
+.directory-page {
+  min-width: 0;
+  color: var(--app-shell-text);
+}
+
+.directory-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.directory-page-title {
+  margin: 0;
+  color: var(--app-shell-text);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.directory-add-btn {
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--app-shell-primary);
+  border-radius: 50%;
+  background: var(--app-shell-primary);
+  color: #fff !important;
+  text-decoration: none;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.directory-add-btn:hover,
+.directory-add-btn:focus,
+.directory-add-btn:focus-visible,
+.directory-add-btn:active {
+  background: #525ce5;
+  box-shadow: 0 0 0 3px var(--app-shell-primary-soft);
+  color: #fff !important;
+  opacity: 1;
+  outline: none;
+}
+
+.directory-add-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.directory-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 8px;
+  background: var(--app-shell-surface);
+  box-shadow: 0 0 10px rgba(183, 192, 206, 0.12);
+}
+
+.directory-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--app-shell-border);
+}
+
+.manage-directory-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--app-shell-border);
+}
+
+.manage-directory-field {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--app-shell-muted);
+  font-size: 13px;
+}
+
+.manage-directory-field label {
+  margin: 0;
+  color: var(--app-shell-nav);
+  font-weight: 600;
+}
+
+.manage-directory-field .form-control,
+.manage-directory-field .form-select {
+  min-height: 38px;
+  border: 1px solid var(--app-shell-border) !important;
+  border-radius: 6px;
+  background-color: var(--app-shell-surface) !important;
+  color: var(--app-shell-text) !important;
+}
+
+.manage-directory-field .form-control:focus,
+.manage-directory-field .form-select:focus {
+  border-color: var(--app-shell-primary) !important;
+  box-shadow: 0 0 0 3px var(--app-shell-primary-soft) !important;
+}
+
+.manage-directory-form-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.manage-directory-page .manage-directory-submit,
+.manage-directory-page .manage-directory-submit:hover,
+.manage-directory-page .manage-directory-submit:focus,
+.manage-directory-page .manage-directory-submit:focus-visible,
+.manage-directory-page .manage-directory-submit:active {
+  border-color: var(--app-shell-primary) !important;
+  background: var(--app-shell-primary) !important;
+  color: #fff !important;
+}
+
+.manage-directory-page .manage-directory-submit:hover,
+.manage-directory-page .manage-directory-submit:focus,
+.manage-directory-page .manage-directory-submit:focus-visible,
+.manage-directory-page .manage-directory-submit:active {
+  border-color: #525ce5 !important;
+  background: #525ce5 !important;
+  box-shadow: 0 0 0 3px var(--app-shell-primary-soft);
+  outline: none;
+}
+
+.manage-directory-field-error {
+  color: var(--danger-clr, #b7410e);
+  font-size: 12px;
+}
+
+.manage-activity-mobile-summary {
+  display: none;
+}
+
+.mileage-rate-value-mobile {
+  display: none;
+}
+
+.directory-per-page-form,
+.directory-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.directory-search-form {
+  flex-wrap: nowrap;
+}
+
+.directory-per-page-form {
+  color: var(--app-shell-muted);
+  font-size: 13px;
+}
+
+.directory-select {
+  min-width: 76px;
+  height: 38px;
+  padding: 6px 30px 6px 10px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 6px;
+  background-color: var(--app-shell-surface);
+  color: var(--app-shell-text);
+  font: inherit;
+}
+
+.directory-search-field {
+  display: flex;
+  width: min(320px, 100%);
+  flex: 1 1 320px;
+  min-width: 210px;
+  height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 6px;
+  background: var(--app-shell-surface);
+  color: var(--app-shell-muted);
+}
+
+.directory-search-field:focus-within {
+  border-color: var(--app-shell-primary);
+  box-shadow: 0 0 0 3px var(--app-shell-primary-soft);
+}
+
+.directory-search-field svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.directory-search-input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--app-shell-text);
+  font: inherit;
+}
+
+.directory-search-input::placeholder {
+  color: var(--app-shell-muted);
+  opacity: 0.85;
+}
+
+.directory-search-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 38px;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
+  border: 1px solid var(--app-shell-primary);
+  border-radius: 6px;
+  background: var(--app-shell-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.directory-search-button:hover,
+.directory-search-button:focus-visible {
+  border-color: #525ce5;
+  background: #525ce5;
+  outline: none;
+}
+
+.directory-inactive-toggle {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 38px;
+  align-items: center;
+  margin: 0 0 0 4px;
+}
+
+.directory-inactive-checkbox {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+  border: 0;
+}
+
+.directory-inactive-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--app-shell-nav);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.directory-inactive-label svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.directory-inactive-label .directory-eye-visible {
+  display: none;
+}
+
+.directory-inactive-checkbox:checked + .directory-inactive-label .directory-eye-hidden {
+  display: none;
+}
+
+.directory-inactive-checkbox:checked + .directory-inactive-label .directory-eye-visible {
+  display: block;
+}
+
+.directory-inactive-checkbox:focus-visible + .directory-inactive-label {
+  outline: 2px solid var(--app-shell-primary);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.client-sidebar-list-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.client-sidebar-list-controls .directory-inactive-toggle {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.client-sidebar-list-controls input[type="search"] {
+  min-width: 0;
+}
+
+.directory-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+}
+
+body.directory-list-shell .app-page-wrapper {
+  height: 100vh;
+  min-height: 0;
+}
+
+body.directory-list-shell .app-main {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+body.directory-list-shell .directory-page {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+body.directory-list-shell .directory-page-header,
+body.directory-list-shell .directory-header,
+body.directory-list-shell .directory-footer {
+  flex: 0 0 auto;
+}
+
+body.directory-list-shell .directory-card,
+body.directory-list-shell .clients-list-view {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+body.directory-list-shell .clients-list-view {
+  display: flex;
+  flex-direction: column;
+}
+
+body.directory-list-shell .directory-table-wrapper {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.directory-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  color: var(--app-shell-text);
+  font-size: 13px;
+}
+
+.directory-table th,
+.directory-table td {
+  height: 64px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--app-shell-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.directory-table th {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--app-shell-page);
+  color: var(--app-shell-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.directory-table tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--app-shell-page) 45%, var(--app-shell-surface));
+}
+
+.directory-table tbody tr:hover {
+  background: var(--app-shell-primary-soft);
+}
+
+.directory-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.directory-table th:first-child,
+.directory-table td:first-child {
+  padding-left: 20px;
+}
+
+.directory-table th:last-child,
+.directory-table td:last-child {
+  padding-right: 20px;
+}
+
+.directory-location-mobile {
+  display: none;
+}
+
+.employee-mobile-only,
+.directory-person-designation-mobile {
+  display: none;
+}
+
+.intervention-time-mobile {
+  display: none;
+}
+
+.directory-table .is-inactive,
+.directory-table tr.is-inactive {
+  color: var(--app-shell-muted);
+}
+
+.directory-person-cell {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.directory-person-avatar {
+  position: relative;
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  flex: 0 0 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--app-shell-primary-soft);
+  color: var(--app-shell-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.directory-person-details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.directory-person-name,
+.directory-primary-text {
+  color: var(--app-shell-text);
+  font-weight: 600;
+}
+
+.directory-person-name-line {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.directory-person-meta {
+  overflow: hidden;
+  color: var(--app-shell-muted);
+  font-size: 12px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.directory-status-dot {
+  position: absolute;
+  z-index: 1;
+  right: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--app-shell-surface);
+  border-radius: 50%;
+}
+
+.directory-status-dot-active {
+  background: #15803d;
+}
+
+html.dark-mode .directory-status-dot-active {
+  background: #86efac;
+}
+
+.directory-status-dot-inactive {
+  background: var(--app-shell-muted);
+}
+
+.directory-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.directory-status-active {
+  background: rgba(34, 197, 94, 0.12);
+  color: #15803d;
+}
+
+html.dark-mode .directory-status-active {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+
+.directory-status-inactive {
+  background: var(--app-shell-page);
+  color: var(--app-shell-muted);
+}
+
+.directory-actions-cell {
+  text-align: right !important;
+}
+
+.directory-table-action {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 6px;
+  background: var(--app-shell-surface);
+  color: var(--app-shell-primary);
+  cursor: pointer;
+}
+
+.directory-table-action:hover,
+.directory-table-action:focus-visible {
+  border-color: var(--app-shell-primary);
+  background: var(--app-shell-primary-soft);
+  outline: none;
+}
+
+.directory-table-action::after {
+  display: none;
+}
+
+.directory-table-action svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.manage-directory-page .manage-delete-action:not(:disabled) {
+  border-color: var(--danger-clr, #b7410e);
+  background: var(--danger-clr, #b7410e);
+  color: #fff;
+}
+
+.manage-directory-page .manage-delete-action:not(:disabled):hover,
+.manage-directory-page .manage-delete-action:not(:disabled):focus-visible {
+  filter: brightness(0.9);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger-clr, #b7410e) 18%, transparent);
+  outline: none;
+}
+
+.manage-directory-page .manage-delete-action:disabled {
+  border-color: var(--app-shell-border);
+  background: var(--app-shell-page);
+  color: var(--app-shell-muted);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.intervention-page-subtitle {
+  color: var(--app-shell-muted);
+  font-size: 0.75em;
+  font-weight: 500;
+}
+
+.directory-page-actions,
+.intervention-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.directory-page-action,
+.intervention-page-action {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 6px;
+  background: var(--app-shell-surface);
+  color: var(--app-shell-nav);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.directory-page-action-icon {
+  box-sizing: border-box;
+  width: 38px;
+  flex: 0 0 38px;
+  padding: 7px;
+}
+
+.directory-page-action-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.intervention-page-icon-action {
+  width: 38px;
+  padding: 7px;
+}
+
+.intervention-page-icon-action svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.directory-page-action:hover,
+.directory-page-action:focus,
+.directory-page-action:focus-visible,
+.directory-page-action:active,
+.intervention-page-action:hover,
+.intervention-page-action:focus,
+.intervention-page-action:focus-visible,
+.intervention-page-action:active {
+  border-color: var(--app-shell-primary) !important;
+  background: var(--app-shell-primary-soft) !important;
+  color: var(--app-shell-primary) !important;
+  opacity: 1 !important;
+  outline: none;
+}
+
+.intervention-filter-header {
+  justify-content: flex-start;
+}
+
+.intervention-filter-form {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.intervention-filter-grid {
+  display: contents;
+}
+
+.intervention-filter-field {
+  display: flex;
+  min-width: 130px;
+  flex: 1 1 130px;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--app-shell-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.intervention-filter-field .form-control,
+.intervention-filter-field .form-select {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 6px 10px;
+  border-color: var(--app-shell-border) !important;
+  background: var(--app-shell-surface) !important;
+  color: var(--app-shell-text) !important;
+  font-size: 13px;
+}
+
+.intervention-filter-field .form-control:focus,
+.intervention-filter-field .form-select:focus {
+  border-color: var(--app-shell-primary) !important;
+  box-shadow: 0 0 0 3px var(--app-shell-primary-soft) !important;
+}
+
+.intervention-filter-field .form-control::placeholder {
+  color: var(--app-shell-muted) !important;
+}
+
+.intervention-filter-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mileage-filter-header {
+  justify-content: flex-start;
+}
+
+.mileage-filter-form {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.mileage-filter-field {
+  display: flex;
+  min-width: 160px;
+  flex: 1 1 190px;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--app-shell-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mileage-filter-field .form-select {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 6px 10px;
+  border-color: var(--app-shell-border) !important;
+  background-color: var(--app-shell-surface) !important;
+  color: var(--app-shell-text) !important;
+  font-size: 13px;
+}
+
+.mileage-filter-field .form-select:focus {
+  border-color: var(--app-shell-primary) !important;
+  box-shadow: 0 0 0 3px var(--app-shell-primary-soft) !important;
+}
+
+.mileage-filter-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.mileage-directory-table {
+  min-width: 1050px;
+}
+
+.mileage-cost-details {
+  display: none;
+}
+
+.mileage-cost-amount {
+  color: var(--app-shell-text);
+}
+
+.mileage-empty-state {
+  display: flex;
+  height: auto !important;
+  min-height: 180px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+}
+
+.mileage-empty-state a {
+  color: var(--app-shell-primary) !important;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mileage-empty-state a:hover,
+.mileage-empty-state a:focus-visible {
+  color: var(--app-shell-primary) !important;
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.intervention-table-form {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.intervention-bulk-actions {
+  flex: 0 0 auto;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--app-shell-border);
+}
+
+.intervention-bulk-delete-button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid #dc2626;
+  border-radius: 6px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.intervention-bulk-delete-button:hover:not(:disabled),
+.intervention-bulk-delete-button:focus-visible:not(:disabled) {
+  border-color: #b91c1c;
+  background: #b91c1c;
+}
+
+.intervention-bulk-delete-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.intervention-bulk-delete-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.intervention-directory-table {
+  min-width: 1100px;
+}
+
+.intervention-select-heading,
+.intervention-select-cell {
+  width: 48px;
+  text-align: center !important;
+}
+
+.intervention-directory-table input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--app-shell-primary);
+}
+
+.intervention-directory-table .directory-person-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.intervention-directory-table .directory-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+}
+
+.intervention-directory-table .directory-status-dot-active {
+  background: #22c55e;
+}
+
+.intervention-directory-table .directory-status-dot-inactive {
+  background: var(--app-shell-muted);
+}
+
+.directory-invoice-status-draft {
+  background: var(--app-shell-primary-soft);
+  color: var(--app-shell-primary);
+}
+
+.directory-confirm-modal .modal-content {
+  overflow: hidden;
+  border: 1px solid var(--app-shell-border) !important;
+  border-radius: 14px;
+  background-color: var(--app-shell-surface) !important;
+  color: var(--app-shell-text) !important;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2);
+}
+
+.directory-confirm-modal .modal-header {
+  padding: 18px 22px 14px;
+  background: var(--app-shell-surface);
+}
+
+.directory-confirm-modal .modal-header,
+.directory-confirm-modal .modal-footer {
+  border-color: var(--app-shell-border) !important;
+}
+
+.directory-confirm-modal .modal-title,
+.directory-confirm-modal .modal-body {
+  color: var(--app-shell-text);
+}
+
+.directory-confirm-modal .modal-title {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.directory-confirm-modal .modal-body {
+  padding: 18px 22px;
+  line-height: 1.55;
+}
+
+.directory-confirm-modal .modal-body p {
+  margin: 8px 0 0;
+  color: var(--app-shell-muted);
+}
+
+.directory-confirm-modal .modal-footer {
+  gap: 8px;
+  padding: 14px 22px 18px;
+}
+
+.directory-confirm-modal .modal-footer .btn {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.directory-confirm-modal .btn-secondary {
+  border-color: var(--app-shell-border);
+  background: var(--app-shell-page);
+  color: var(--app-shell-text);
+}
+
+.directory-confirm-modal .btn-secondary:hover {
+  border-color: var(--app-shell-border);
+  background: var(--app-shell-border);
+  color: var(--app-shell-text);
+}
+
+.directory-confirm-modal .modal-footer .btn-warning:not(:disabled):not(.disabled),
+.directory-confirm-modal .modal-footer .btn-success:not(:disabled):not(.disabled) {
+  border-color: var(--app-shell-primary) !important;
+  background: var(--app-shell-primary) !important;
+  color: #fff !important;
+}
+
+.directory-confirm-modal .modal-footer .btn-warning:not(:disabled):not(.disabled):hover,
+.directory-confirm-modal .modal-footer .btn-warning:not(:disabled):not(.disabled):focus-visible,
+.directory-confirm-modal .modal-footer .btn-success:not(:disabled):not(.disabled):hover,
+.directory-confirm-modal .modal-footer .btn-success:not(:disabled):not(.disabled):focus-visible {
+  border-color: #525ce5 !important;
+  background: #525ce5 !important;
+  color: #fff !important;
+}
+
+.directory-confirm-modal .btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--app-shell-primary-soft);
+  outline: none;
+}
+
+html.dark-mode .directory-confirm-modal .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.directory-invoice-status-sent {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+html.dark-mode .directory-invoice-status-sent {
+  color: #fcd34d;
+}
+
+.invoice-directory-table {
+  min-width: 1180px;
+}
+
+.paystub-directory-table {
+  min-width: 900px;
+}
+
+.paystub-preview-table {
+  min-width: 900px;
+}
+
+.paystub-preview-table td:nth-child(2) {
+  white-space: normal;
+}
+
+.paystub-total-row td {
+  background: var(--app-shell-page);
+  color: var(--app-shell-text);
+  font-weight: 700;
+}
+
+.paystub-filter-form {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 0;
+}
+
+.paystub-filter-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--app-shell-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.paystub-filter-field-employee {
+  flex: 1 1 240px;
+}
+
+.paystub-filter-field-month {
+  flex: 1 1 180px;
+}
+
+.paystub-filter-field-per-page {
+  flex: 0 0 150px;
+}
+
+.paystub-filter-form .directory-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.invoice-filter-form {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(220px, 1fr) minmax(150px, 0.4fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin: 0;
+}
+
+.invoice-filter-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--app-shell-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.invoice-filter-form .directory-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.invoice-client-mobile {
+  display: none;
+}
+
+.invoice-due-date-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.due-date-badge {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+}
+
+.due-date-badge.overdue {
+  background: #b7410e;
+}
+
+.due-date-badge.warning {
+  background: #d48717;
+}
+
+.due-date-badge.ok {
+  background: #606e30;
+}
+
+.invoice-status-paid {
+  background: rgba(34, 197, 94, 0.12);
+  color: #15803d;
+}
+
+.invoice-status-draft {
+  background: var(--app-shell-page);
+  color: var(--app-shell-muted);
+}
+
+.invoice-status-other {
+  background: rgba(59, 130, 246, 0.12);
+  color: #1d4ed8;
+}
+
+.invoice-amount-mobile-content {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.invoice-status-mobile {
+  display: none;
+}
+
+.invoice-paid-summary {
+  display: none;
+}
+
+.invoice-amount-value {
+  color: var(--app-shell-text);
+  font-weight: 600;
+}
+
+.invoice-paid-summary-total {
+  color: var(--app-shell-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.invoice-last-reminder {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.invoice-reminder-count,
+.invoice-no-reminder {
+  color: var(--app-shell-muted);
+  font-size: 12px;
+}
+
+html.dark-mode .invoice-status-paid {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+
+html.dark-mode .invoice-status-other {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+
+@media (max-width: 760px) {
+  .invoice-directory-table {
+    min-width: 0;
+  }
+
+  .paystub-directory-table {
+    min-width: 0;
+  }
+
+  .paystub-preview-table {
+    min-width: 0;
+  }
+
+  .paystub-filter-field-employee,
+  .paystub-filter-field-month {
+    flex: 1 1 100%;
+  }
+
+  .paystub-filter-field-per-page {
+    flex: 1 1 130px;
+  }
+
+  .paystub-filter-form .directory-search-button {
+    align-self: end;
+  }
+
+  .invoice-filter-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .invoice-directory-table .invoice-number-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .invoice-directory-table .invoice-client-mobile {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--app-shell-muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .invoice-directory-table td.invoice-client-desktop {
+    display: none !important;
+  }
+
+  .invoice-directory-table td.invoice-status-desktop {
+    display: none !important;
+  }
+
+  .invoice-directory-table td.invoice-paid-amount-desktop {
+    display: none !important;
+  }
+
+  .invoice-directory-table .invoice-amount-mobile-content {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .invoice-directory-table .invoice-paid-summary {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    color: var(--app-shell-muted);
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .invoice-directory-table .invoice-status-mobile {
+    display: inline-flex;
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  .invoice-directory-table .invoice-amount-desktop {
+    display: none;
+  }
+}
+
+.actions-dropdown .dropdown-menu {
+  z-index: 9999 !important;
+  max-width: 220px;
+}
+
+.actions-dropdown form {
+  display: contents;
+}
+
+.directory-empty-state {
+  height: 110px !important;
+  color: var(--app-shell-muted);
+  text-align: center !important;
+}
+
+.directory-footer {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 8px 20px;
+  border-top: 1px solid var(--app-shell-border);
+  background: var(--app-shell-surface);
+}
+
+.directory-count {
+  margin-right: auto;
+  color: var(--app-shell-muted);
+  font-size: 12px;
+}
+
+.directory-pagination .pagination {
+  margin: 0;
+}
+
+.directory-page .pagination .page-link {
+  border-color: var(--app-shell-border) !important;
+  background-color: var(--app-shell-surface) !important;
+  color: var(--app-shell-nav) !important;
+}
+
+.directory-page .pagination .page-link:hover {
+  background-color: var(--app-shell-primary-soft) !important;
+  color: var(--app-shell-primary) !important;
+}
+
+.directory-page .pagination .page-link:focus {
+  box-shadow: 0 0 0 0.2rem var(--app-shell-primary-soft);
+}
+
+.directory-page .pagination .page-item.active .page-link {
+  border-color: var(--app-shell-primary) !important;
+  background-color: var(--app-shell-primary) !important;
+  color: #fff !important;
+}
+
+.directory-page .pagination .page-item.disabled .page-link {
+  border-color: var(--app-shell-border) !important;
+  background-color: var(--app-shell-page) !important;
+  color: var(--app-shell-muted) !important;
+}
+
+.clients-list-view {
+  min-width: 0;
+}
+
+.client-directory-page .clients-split-view {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(230px, 0.3fr) minmax(0, 0.7fr);
+  overflow: hidden;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 8px;
+  background: var(--app-shell-surface);
+}
+
+.client-directory-page .client-list-sidebar {
+  display: flex;
+  min-width: 0;
+  min-height: 560px;
+  max-height: calc(100vh - 160px);
+  flex: initial;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 !important;
+  border-right: 1px solid var(--app-shell-border);
+  background: var(--app-shell-surface);
+}
+
+.client-directory-list-header {
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid var(--app-shell-border);
+}
+
+.client-directory-list-header h2 {
+  margin: 0;
+  color: var(--app-shell-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.client-directory-page .client-list-sidebar .sidebar-scroll {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  padding: 14px;
+}
+
+.client-directory-page .client-list-sidebar .sidebar-scroll form {
+  flex: 0 0 auto;
+}
+
+.client-directory-page .client-list-sidebar .sidebar-scroll .form-control {
+  min-height: 36px;
+  font-size: 13px;
+}
+
+.client-directory-page .client-list-item {
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--app-shell-border);
+  color: var(--app-shell-text);
+  transition: background-color 0.2s ease;
+}
+
+.client-directory-page .client-list-item:hover,
+.client-directory-page .client-list-item.active {
+  background: var(--app-shell-primary-soft);
+}
+
+.client-directory-page .client-list-item.active {
+  border-left: 3px solid var(--app-shell-primary);
+  padding-left: 9px;
+}
+
+.client-directory-page .client-list-item .directory-person-cell {
+  min-width: 0;
+}
+
+.client-directory-page .client-list-item .directory-person-details {
+  max-width: 180px;
+}
+
+.client-directory-page .client-info-panel {
+  min-width: 0;
+  max-height: none;
+  flex: initial;
+  overflow: visible;
+  padding: 24px;
+  color: var(--app-shell-text);
+}
+
+.client-directory-page .client-info-header {
+  margin: 0 0 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--app-shell-border);
+}
+
+.client-directory-page .client-info-header h3 {
+  color: var(--app-shell-text);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.client-directory-page .client-info-body .card:not(.bg-primary):not(.bg-success) {
+  border-color: var(--app-shell-border);
+  background: var(--app-shell-surface);
+  color: var(--app-shell-text);
+}
+
+.client-directory-page .client-info-body .card-header {
+  border-bottom-color: var(--app-shell-border);
+  background: transparent;
+  color: var(--app-shell-text);
+  font-weight: 600;
+}
+
+.client-directory-page .client-info-body .list-group-item {
+  border-color: var(--app-shell-border);
+  background: transparent;
+  color: var(--app-shell-text);
+}
+
+.client-directory-page .client-list-sidebar > nav {
+  border-color: var(--app-shell-border) !important;
+}
+
+@media (max-width: 1100px) {
+  .directory-header {
+    justify-content: flex-start;
+  }
+
+  .directory-search-form {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .directory-page-header {
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .employee-directory-page .directory-page-header,
+  .client-directory-page .directory-page-header,
+  .intervention-directory-page .directory-page-header,
+  .invoice-directory-page .directory-page-header,
+  .paystub-directory-page .directory-page-header {
+    flex-wrap: nowrap;
+  }
+
+  .directory-page-actions,
+  .intervention-page-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .employee-directory-page .directory-page-actions,
+  .client-directory-page .directory-page-actions,
+  .intervention-directory-page .intervention-page-actions,
+  .invoice-directory-page .directory-page-actions,
+  .paystub-directory-page .directory-page-actions {
+    width: auto;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+
+  .employee-directory-page .directory-page-title,
+  .client-directory-page .directory-page-title,
+  .intervention-directory-page .directory-page-title,
+  .invoice-directory-page .directory-page-title,
+  .paystub-directory-page .directory-page-title {
+    white-space: nowrap;
+  }
+
+  .intervention-filter-field:first-child {
+    flex-basis: 100%;
+  }
+
+  .directory-header {
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  .directory-per-page-form,
+  .directory-search-form {
+    width: 100%;
+  }
+
+  .directory-per-page-form {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .directory-per-page-form > label {
+    margin: 0 !important;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .directory-select {
+    min-width: 60px;
+  }
+
+  .directory-inactive-toggle {
+    margin-left: auto;
+  }
+
+  .directory-search-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .directory-search-field {
+    width: 100%;
+    min-width: 0;
+    grid-column: 1;
+  }
+
+  .directory-search-button {
+    justify-self: end;
+  }
+
+  .directory-table,
+  .directory-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .intervention-directory-table {
+    min-width: 0;
+  }
+
+  .mileage-directory-table {
+    min-width: 0;
+  }
+
+  .directory-table thead {
+    display: none;
+  }
+
+  .directory-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    margin: 12px;
+    overflow: hidden;
+    border: 1px solid var(--app-shell-border);
+    border-radius: 8px;
+    background: var(--app-shell-surface);
+  }
+
+  .directory-table tbody tr:nth-child(even),
+  .directory-table tbody tr:hover {
+    background: var(--app-shell-surface);
+  }
+
+  .directory-table td,
+  .directory-table td:first-child,
+  .directory-table td:last-child {
+    height: auto;
+    min-height: 0;
+    padding: 9px 12px;
+    border: 0;
+    white-space: normal;
+  }
+
+  .directory-table td:first-child {
+    grid-column: 1;
+    grid-row: 1;
+    padding-top: 14px;
+  }
+
+  .directory-table td.directory-actions-cell {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 14px 12px 8px;
+  }
+
+  .directory-table td[data-label] {
+    display: flex;
+    min-height: 34px;
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--app-shell-border);
+  }
+
+  .manage-activity-table .manage-activity-name-desktop {
+    display: none;
+  }
+
+  .manage-activity-table .manage-activity-mobile-summary {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .manage-activity-table .manage-activity-mobile-category,
+  .manage-activity-table .manage-activity-mobile-separator {
+    color: var(--app-shell-muted);
+  }
+
+  .manage-activity-table .manage-activity-mobile-category {
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .manage-activity-table .manage-activity-mobile-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .manage-activity-table td.manage-activity-category-cell {
+    display: none !important;
+  }
+
+  .mileage-rate-directory-table td.mileage-rate-value {
+    text-align: left !important;
+  }
+
+  .mileage-rate-directory-table .mileage-rate-value-desktop {
+    display: none;
+  }
+
+  .mileage-rate-directory-table .mileage-rate-value-mobile {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .mileage-rate-directory-table .mileage-rate-value-mobile strong {
+    font-weight: 700;
+  }
+
+  .mileage-directory-table td.mileage-desktop-only {
+    display: none !important;
+  }
+
+  .mileage-directory-table td.mileage-cost-cell {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+  }
+
+  .mileage-directory-table td.mileage-cost-cell::before {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .mileage-cost-details {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--app-shell-muted);
+    font-size: 12px;
+    text-align: right;
+  }
+
+  .mileage-directory-table .mileage-cost-amount {
+    grid-column: 2;
+    grid-row: 2;
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .directory-table td.directory-location-desktop {
+    display: none;
+  }
+
+  .directory-table td.directory-location-mobile {
+    display: flex;
+  }
+
+  .employee-directory-page .directory-person-designation-mobile {
+    display: block;
+    color: var(--app-shell-muted);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .employee-directory-page .directory-person-details > .directory-person-email-desktop,
+  .employee-directory-page .directory-table td.directory-designation-desktop {
+    display: none;
+  }
+
+  .employee-directory-page .employee-mobile-only {
+    display: flex;
+  }
+
+  .employee-directory-page .directory-mobile-value {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+    color: var(--app-shell-text);
+    text-align: right;
+  }
+
+  .directory-table td.intervention-time-desktop {
+    display: none;
+  }
+
+  .directory-table td.intervention-time-mobile {
+    display: flex;
+  }
+
+  .directory-table td.intervention-admin-desktop-only {
+    display: none;
+  }
+
+  .directory-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--app-shell-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .directory-table td[colspan] {
+    display: block;
+    grid-column: 1 / -1;
+  }
+
+  .directory-footer {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+
+  .directory-count {
+    flex: 1 0 100%;
+  }
+
+  .directory-pagination {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .directory-pagination .pagination {
+    flex-wrap: nowrap;
+    justify-content: flex-start !important;
+  }
+
+  .client-directory-page .clients-split-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .client-directory-page .client-list-sidebar {
+    min-height: 0;
+    max-height: 42vh;
+    border-right: 0;
+    border-bottom: 1px solid var(--app-shell-border);
+  }
+
+  .client-directory-page .client-info-panel {
+    padding: 16px;
+  }
+
+  .client-directory-page .client-info-header > div {
+    margin-bottom: 10px;
+  }
+}

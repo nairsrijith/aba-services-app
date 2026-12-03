@@ -1,14 +1,17 @@
 {% extends "base.html" %}
+{% block body_class %}{% if not selected_client_id %} directory-list-shell{% endif %}{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=16) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
+<script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
 <style>
   /* Full-width list view (no client selected) */
   .clients-list-view {
     display: flex;
     flex-direction: column;
-  }
-
-  .clients-table-wrapper {
-    overflow-x: auto;
   }
 
   .clients-table-wrapper table {
@@ -141,33 +144,55 @@
   }
 </style>
 
-<div class="container-fluid py-4">
+<div class="directory-page client-directory-page">
+  <header class="directory-page-header">
+    <h1 class="directory-page-title">Clients</h1>
+    <div class="directory-page-actions">
+      {% if current_user.position == 'Administrator' %}
+      <a href="{{ url_for('reports.clients_report') }}" class="directory-page-action directory-page-action-icon" title="Client Report" aria-label="Client Report">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18M8 16v-5m4 5V7m4 9v-8m4 8V5"/></svg>
+      </a>
+      {% endif %}
+      <a href="{{ url_for('clients.add_client') }}" class="directory-add-btn" title="Add Client" aria-label="Add Client">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+      </a>
+    </div>
+  </header>
   {% if selected_client_id %}
     <!-- SPLIT VIEW: Client is selected -->
-    <div class="clients-split-view row h-100 mx-0">
+    <div class="clients-split-view">
       <!-- Left sidebar - Compact client list -->
       <div class="client-list-sidebar">
-        <div class="d-flex justify-content-between align-items-center px-3 pt-2 pb-3">
-          <h5 class="mb-0">Client</h5>
-          <a href="{{ url_for('clients.add_client') }}" class="btn btn-sm btn-primary">Add</a>
+        <div class="client-directory-list-header">
+          <h2>Client directory</h2>
         </div>
-
-        <div class="sidebar-scroll px-3 pb-3">
+        <div class="sidebar-scroll">
           <!-- Search and filter -->
-          <form method="get" class="d-flex flex-column gap-2">
-            <input type="text" class="form-control form-control-sm" name="q" placeholder="Search..." value="{{ request.args.get('q','') }}">
-            <button class="btn btn-sm btn-primary" type="submit">Search</button>
-            <div class="form-check form-switch">
-              <input type="checkbox" class="form-check-input" id="show_inactive" name="show_inactive" value="1"
-                {% if request.args.get('show_inactive') == '1' %}checked{% endif %}
-                onchange="this.form.submit()">
-              <label class="form-check-label form-check-label-sm" for="show_inactive">Inactive</label>
+          <details class="mobile-list-controls" open>
+            <summary class="mobile-list-controls-toggle">List options</summary>
+            <div class="mobile-list-controls-content">
+              <form method="get" class="client-sidebar-list-controls">
+              <div class="directory-inactive-toggle">
+                <input type="checkbox" class="directory-inactive-checkbox" id="show_inactive" name="show_inactive" value="1"
+                  {% if request.args.get('show_inactive') == '1' %}checked{% endif %}
+                  onchange="this.form.submit()">
+                <label class="directory-inactive-label" for="show_inactive" title="Toggle inactive clients">
+                  <svg class="directory-eye-hidden" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="m3 3 18 18"/></svg>
+                  <svg class="directory-eye-visible" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                  <span>Inactive</span>
+                </label>
+              </div>
+                <input type="search" class="form-control form-control-sm" name="q" placeholder="Search clients" value="{{ request.args.get('q','') }}" aria-label="Search clients">
+                <button class="directory-search-button" type="submit" aria-label="Search clients" title="Search clients">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                </button>
+                <input type="hidden" name="per_page" value="{{ per_page }}">
+                {% if selected_client_id %}
+                  <input type="hidden" name="client_id" value="{{ selected_client_id }}">
+                {% endif %}
+              </form>
             </div>
-            <input type="hidden" name="per_page" value="{{ per_page }}">
-            {% if selected_client_id %}
-              <input type="hidden" name="client_id" value="{{ selected_client_id }}">
-            {% endif %}
-          </form>
+          </details>
 
           <!-- Client list -->
           <div class="client-list mt-3">
@@ -175,18 +200,21 @@
             <div class="px-3 py-2 text-muted text-center">No clients found</div>
           {% else %}
             {% for client in clients %}
-              <div class="client-list-item {% if client.id == selected_client_id %}active{% endif %}" 
+              <div class="client-list-item {% if client.id == selected_client_id %}active{% endif %}"
                 data-client-id="{{ client.id }}" data-page="{{ pagination.page }}" data-per-page="{{ per_page }}" 
                 data-q="{{ request.args.get('q','') }}" data-show-inactive="{{ request.args.get('show_inactive','0') }}" 
                 style="cursor:pointer;" onclick="selectClient(this)">
                 <div class="d-flex justify-content-between align-items-start">
-                  <div>
-                    <div class="fw-bold">{{ client.firstname }} {{ client.lastname }}</div>
-                    <div class="text-muted">{{ client.parentname }}</div>
+                  <div class="directory-person-cell">
+                    <span class="directory-person-avatar">
+                      {{ (client.firstname[:1] ~ (client.lastname[:1] if client.lastname else ''))|upper }}
+                      <span class="directory-status-dot {% if client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" role="img" aria-label="{{ 'Active' if client.is_active else 'Inactive' }}"></span>
+                    </span>
+                    <span class="directory-person-details">
+                      <span class="directory-person-name">{{ client.firstname }} {{ client.lastname or '' }}</span>
+                      <span class="directory-person-meta">{{ client.parentname or 'No parent listed' }}</span>
+                    </span>
                   </div>
-                  {% if not client.is_active %}
-                    <span class="badge bg-secondary">Inactive</span>
-                  {% endif %}
                 </div>
               </div>
             {% endfor %}
@@ -243,14 +271,14 @@
             <div class="col-12 col-md-7">
               <h3 class="mb-1">{{ client.firstname }} {{ client.lastname }}</h3>
               {% if not client.is_active %}
-                <span class="badge bg-secondary">Inactive</span>
+                <span class="directory-status-badge directory-status-inactive">Inactive</span>
               {% endif %}
             </div>
             <div class="col-12 col-md-5 d-flex justify-content-md-end align-items-center gap-2">
               <div class="actions-dropdown">
                 <div class="dropdown">
-                  <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Actions
+                  <button class="directory-table-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Client actions" title="Actions">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
                   </button>
                   <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item" href="{{ url_for('clients.update_client', client_id=client.id) }}">Edit</a></li>
@@ -421,62 +449,64 @@
   {% else %}
     <!-- FULL WIDTH LIST VIEW: No client selected -->
     <div class="clients-list-view">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Clients</h2>
-        <a href="{{ url_for('clients.add_client') }}" class="btn btn-primary">Add</a>
-      </div>
-
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <form method="get" class="d-flex align-items-center">
+      <section class="directory-card">
+      <details class="mobile-list-controls" open>
+        <summary class="mobile-list-controls-toggle">List options</summary>
+        <div class="mobile-list-controls-content">
+      <div class="directory-header">
+        <form method="get" class="directory-per-page-form">
           <label for="per_page" class="me-2">Rows per page:</label>
-          <select name="per_page" id="per_page" class="form-select w-auto me-2" onchange="this.form.submit()">
+          <select name="per_page" id="per_page" class="directory-select" onchange="this.form.submit()">
             <option value="5" {% if per_page == 5 %}selected{% endif %}>5</option>
             <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
             <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
           </select>
           <input type="hidden" name="page" value="{{ pagination.page }}">
+          <input type="hidden" name="q" value="{{ request.args.get('q','') }}">
+            <div class="directory-inactive-toggle">
+              <input type="checkbox" class="directory-inactive-checkbox" id="show_inactive" name="show_inactive" value="1"
+                {% if request.args.get('show_inactive') == '1' %}checked{% endif %}
+                onchange="this.form.querySelector('[name=page]').value = '1'; this.form.submit()">
+              <label class="directory-inactive-label" for="show_inactive" title="Toggle inactive clients">
+                <svg class="directory-eye-hidden" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="m3 3 18 18"/></svg>
+                <svg class="directory-eye-visible" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                <span>Inactive</span>
+              </label>
+            </div>
+        </form>
+        <form method="get" class="directory-search-form">
+          <label class="directory-search-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="search" class="directory-search-input" name="q" placeholder="Search clients (name, parent, city)" value="{{ request.args.get('q','') }}" aria-label="Search clients">
+          </label>
+          <button class="directory-search-button" type="submit" aria-label="Search clients" title="Search clients">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </button>
+          <input type="hidden" name="page" value="1">
+          <input type="hidden" name="per_page" value="{{ per_page }}">
           <input type="hidden" name="show_inactive" value="{{ request.args.get('show_inactive', '0') }}">
           <input type="hidden" name="q" value="{{ request.args.get('q','') }}">
         </form>
-        <form method="get" class="d-flex align-items-center flex-grow-1 ms-3">
-          <div class="input-group me-2 flex-grow-1">
-            <input type="text" class="form-control" name="q" placeholder="Search clients (name, parent, city)" value="{{ request.args.get('q','') }}">
-            <button class="btn btn-secondary" type="submit">Search</button>
-          </div>
-          <div class="form-check form-switch custom-toggle flex-shrink-0 ms-2">
-            <input type="checkbox" class="form-check-input" id="show_inactive" name="show_inactive" value="1"
-              {% if request.args.get('show_inactive') == '1' %}checked{% endif %}
-              onchange="this.form.submit()">
-            <label class="form-check-label">
-              <span class="toggle-track" aria-hidden="true">
-                <span class="toggle-knob" aria-hidden="true" tabindex="0"></span>
-              </span>
-              Show Inactive
-            </label>
-          </div>
-          <input type="hidden" name="page" value="1">
-          <input type="hidden" name="per_page" value="{{ per_page }}">
-          <input type="hidden" name="q" value="{{ request.args.get('q','') }}">
-        </form>
       </div>
+        </div>
+      </details>
 
-      <div class="clients-table-wrapper">
-        <table class="table table-hover">
+      <div class="directory-table-wrapper clients-table-wrapper">
+        <table class="directory-table client-directory-table">
           <thead>
             <tr>
-              <th>Status</th>
-              <th>Client's Name</th>
+              <th>Client</th>
               <th>Parent's Name</th>
               <th>City</th>
               <th>State</th>
               <th>Supervisor</th>
-              <th>Actions</th>
+              <th class="directory-actions-cell">Actions</th>
             </tr>
           </thead>
           <tbody>
             {% if not clients %}
               <tr>
-                <td colspan="7" class="text-center">No clients found.</td>
+                <td colspan="6" class="directory-empty-state">No clients found.</td>
               </tr>
             {% else %}
               {% set active_clients = clients | selectattr('is_active') | list %}
@@ -485,24 +515,33 @@
               {% for client in active_clients %}
                 <tr style="cursor:pointer;" onclick="selectClientFromTable('{{ client.id }}')">
                   <td>
-                    <span class="badge bg-success">Active</span>
+                    <div class="directory-person-cell">
+                      <span class="directory-person-avatar">
+                        {{ (client.firstname[:1] ~ (client.lastname[:1] if client.lastname else ''))|upper }}
+                        <span class="directory-status-dot directory-status-dot-active" role="img" aria-label="Active"></span>
+                      </span>
+                      <span class="directory-person-details">
+                        <span class="directory-person-name">{{ client.firstname }} {{ client.lastname or '' }}</span>
+                        <span class="directory-person-meta">{{ client.get_parent1_email() or 'No parent email' }}</span>
+                      </span>
+                    </div>
                   </td>
-                  <td><strong>{{ client.firstname }} {{ client.lastname }}</strong></td>
-                  <td>{{ client.parentname }}</td>
-                  <td>{{ client.city }}</td>
-                  <td>{{ client.state }}</td>
-                  <td>
+                  <td data-label="Parent">{{ client.get_parent1_name() or 'N/A' }}</td>
+                  <td class="directory-location-desktop" data-label="City">{{ client.city or 'N/A' }}</td>
+                  <td class="directory-location-desktop" data-label="State">{{ client.state or 'N/A' }}</td>
+                  <td class="directory-location-mobile" data-label="City/State">{{ [client.city, client.state] | select | join(', ') or 'N/A' }}</td>
+                  <td data-label="Supervisor">
                     {% if client.supervisor %}
                       {{ client.supervisor.firstname }} {{ client.supervisor.lastname }}
                     {% else %}
                       N/A
                     {% endif %}
                   </td>
-                  <td onclick="event.stopPropagation();">
+                  <td class="directory-actions-cell actions-column" onclick="event.stopPropagation();">
                     <div class="actions-dropdown">
                       <div class="dropdown">
-                        <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                          Actions
+                        <button class="directory-table-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for {{ client.firstname }} {{ client.lastname or '' }}" title="Actions">
+                          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
                         </button>
                         <ul class="dropdown-menu">
                           <li><a class="dropdown-item" href="{{ url_for('clients.update_client', client_id=client.id) }}" title="Edit Client">Edit</a></li>
@@ -528,24 +567,35 @@
 
               {% if inactive_clients %}
                 {% for client in inactive_clients %}
-                  <tr class="text-muted" style="cursor:pointer;" onclick="selectClientFromTable('{{ client.id }}')">
-                    <td><span class="badge bg-secondary">Inactive</span></td>
-                    <td><strong>{{ client.firstname }} {{ client.lastname }}</strong></td>
-                    <td>{{ client.parentname }}</td>
-                    <td>{{ client.city }}</td>
-                    <td>{{ client.state }}</td>
+                  <tr class="is-inactive" style="cursor:pointer;" onclick="selectClientFromTable('{{ client.id }}')">
                     <td>
+                      <div class="directory-person-cell">
+                        <span class="directory-person-avatar">
+                          {{ (client.firstname[:1] ~ (client.lastname[:1] if client.lastname else ''))|upper }}
+                          <span class="directory-status-dot directory-status-dot-inactive" role="img" aria-label="Inactive"></span>
+                        </span>
+                        <span class="directory-person-details">
+                          <span class="directory-person-name">{{ client.firstname }} {{ client.lastname or '' }}</span>
+                          <span class="directory-person-meta">{{ client.get_parent1_email() or 'No parent email' }}</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td data-label="Parent">{{ client.get_parent1_name() or 'N/A' }}</td>
+                    <td class="directory-location-desktop" data-label="City">{{ client.city or 'N/A' }}</td>
+                    <td class="directory-location-desktop" data-label="State">{{ client.state or 'N/A' }}</td>
+                    <td class="directory-location-mobile" data-label="City/State">{{ [client.city, client.state] | select | join(', ') or 'N/A' }}</td>
+                    <td data-label="Supervisor">
                       {% if client.supervisor %}
                         {{ client.supervisor.firstname }} {{ client.supervisor.lastname }}
                       {% else %}
                         N/A
                       {% endif %}
                     </td>
-                    <td onclick="event.stopPropagation();">
+                    <td class="directory-actions-cell actions-column" onclick="event.stopPropagation();">
                       <div class="actions-dropdown">
                         <div class="dropdown">
-                          <button class="btn btn-sm btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            Actions
+                          <button class="directory-table-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for {{ client.firstname }} {{ client.lastname or '' }}" title="Actions">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
                           </button>
                           <ul class="dropdown-menu">
                             <li><a class="dropdown-item" href="{{ url_for('clients.update_client', client_id=client.id) }}" title="Edit Client">Edit</a></li>
@@ -574,7 +624,9 @@
         </table>
       </div>
 
-      <nav>
+      <footer class="directory-footer">
+        <span class="directory-count">Showing {{ clients|length }} of {{ pagination.total }} clients</span>
+        <nav class="directory-pagination" aria-label="Client pages">
         <ul class="pagination justify-content-end">
           {% set prev_args = request.args.to_dict() %}
           {% set _ = prev_args.update({'page': pagination.prev_num, 'per_page': per_page}) %}
@@ -610,13 +662,15 @@
             <li class="page-item disabled"><span class="page-link">Next</span></li>
           {% endif %}
         </ul>
-      </nav>
+        </nav>
+      </footer>
+      </section>
     </div>
   {% endif %}
 </div>
 
 <!-- Modals -->
-<div class="modal fade" id="deactivateClientModal" tabindex="-1" aria-labelledby="deactivateClientModalLabel" aria-hidden="true">
+<div class="modal fade directory-confirm-modal" id="deactivateClientModal" tabindex="-1" aria-labelledby="deactivateClientModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <form id="deactivateClientForm" method="POST">
@@ -640,7 +694,7 @@
     </div>
 </div>
 
-<div class="modal fade" id="reactivateClientModal" tabindex="-1" aria-labelledby="reactivateClientModalLabel" aria-hidden="true">
+<div class="modal fade directory-confirm-modal" id="reactivateClientModal" tabindex="-1" aria-labelledby="reactivateClientModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <form id="reactivateClientForm" method="POST">
@@ -664,7 +718,7 @@
     </div>
 </div>
 
-<div class="modal fade" id="deleteClientModal" tabindex="-1" aria-labelledby="deleteClientModalLabel" aria-hidden="true">
+<div class="modal fade directory-confirm-modal" id="deleteClientModal" tabindex="-1" aria-labelledby="deleteClientModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <form id="deleteClientForm" method="POST">
@@ -867,22 +921,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     {% endif %}
 
-    // Custom toggle knob handler
-    document.querySelectorAll('.custom-toggle').forEach(function(container){
-        var knob = container.querySelector('.toggle-knob');
-        var checkbox = container.querySelector('.form-check-input');
-        if(!knob || !checkbox) return;
-        knob.addEventListener('click', function(e){
-            e.stopPropagation();
-            checkbox.click();
-        });
-        knob.addEventListener('keydown', function(e){
-            if(e.key === ' ' || e.key === 'Enter'){
-                e.preventDefault();
-                checkbox.click();
-            }
-        });
-    });
 });
 </script>
 {% endblock %}

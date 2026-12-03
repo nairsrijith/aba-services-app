@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from app import db
 from app.payroll.forms import PayPeriodForm, PayRateForm
 from app.models import Employee, Intervention, PayRate, PayStub, PayStubItem, Client, Mileage
-from sqlalchemy import extract
+from sqlalchemy import extract, select
 from flask_login import login_required, current_user
 from datetime import date, datetime
 from weasyprint import HTML
@@ -25,15 +25,25 @@ def list_paystubs():
     month = request.args.get('month', '')
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 10, type=int)
+    is_admin = current_user.user_type in ['admin', 'super']
+    employee_id = request.args.get('employee', type=int) if is_admin else None
+    parsed_month = None
+    if month:
+        try:
+            parsed_month = datetime.strptime(month, '%Y-%m')
+        except ValueError:
+            flash('Please choose a valid month and year.', 'warning')
+            month = ''
     
     # Build query based on user role
     query = PayStub.query
+    month_query = PayStub.query
     
-    if current_user.user_type in ['admin', 'super']:
+    if is_admin:
         # Admins can see all paystubs and filter by employee
-        employee_id = request.args.get('employee', type=int)
         if employee_id:
             query = query.filter_by(employee_id=employee_id)
+            month_query = month_query.filter_by(employee_id=employee_id)
     else:
         # Regular users can only see their own paystubs
         emp = Employee.query.filter_by(email=current_user.email).first()
@@ -41,12 +51,33 @@ def list_paystubs():
             flash('No employee record found for your account.', 'danger')
             return redirect(url_for('home'))
         query = query.filter_by(employee_id=emp.id)
-        
-    if month:  # format: YYYY-MM
-        year, month = map(int, month.split('-'))
+        month_query = month_query.filter_by(employee_id=emp.id)
+
+    month_rows = month_query.filter(
+        PayStub.period_start.isnot(None)
+    ).with_entities(
+        extract('year', PayStub.period_start).label('year'),
+        extract('month', PayStub.period_start).label('month')
+    ).distinct().all()
+    month_options = [
+        {
+            'value': f'{int(year):04d}-{int(month_number):02d}',
+            'label': date(int(year), int(month_number), 1).strftime('%B %Y')
+        }
+        for year, month_number in month_rows
+    ]
+    month_options.sort(key=lambda option: option['value'], reverse=True)
+    if parsed_month and not any(option['value'] == month for option in month_options):
+        month_options.append({
+            'value': month,
+            'label': parsed_month.strftime('%B %Y')
+        })
+        month_options.sort(key=lambda option: option['value'], reverse=True)
+
+    if parsed_month:
         query = query.filter(
-            extract('year', PayStub.period_start) == year,
-            extract('month', PayStub.period_start) == month
+            extract('year', PayStub.period_start) == parsed_month.year,
+            extract('month', PayStub.period_start) == parsed_month.month
         )
         
     # Get results with pagination
@@ -56,15 +87,25 @@ def list_paystubs():
     paystubs = pagination.items
     
     # Get employee list for filter (only for admin/super)
-    if current_user.user_type in ['admin', 'super']:
-        employee_ids = set(ps.employee_id for ps in paystubs)
+    if is_admin:
+        employee_ids = select(PayStub.employee_id).distinct()
         employees = Employee.query.filter(
             (Employee.is_active == True) | (Employee.id.in_(employee_ids))
         ).order_by(Employee.firstname, Employee.lastname).all()
     else:
         employees = None
     
-    return render_template('list_paystubs.html', paystubs=paystubs, employees=employees, pagination=pagination, per_page=per_page)
+    return render_template(
+        'list_paystubs.html',
+        paystubs=paystubs,
+        employees=employees,
+        pagination=pagination,
+        per_page=per_page,
+        is_admin=is_admin,
+        selected_employee_id=employee_id,
+        selected_month=month,
+        month_options=month_options
+    )
 
 
 @payroll_bp.route('/payrates')
@@ -73,7 +114,19 @@ def list_payrates():
     if not (current_user.is_authenticated and current_user.user_type in ['admin', 'super']):
         flash('Unauthorized', 'danger')
         return redirect(url_for('home'))
-    payrates = PayRate.query.order_by(PayRate.employee_id, PayRate.client_id).all()
+    q = request.args.get('q', '').strip()
+    query = PayRate.query
+    if q:
+        search_pattern = f"%{q}%"
+        full_name = Employee.firstname + ' ' + db.func.coalesce(Employee.lastname, '')
+        query = query.join(PayRate.employee).filter(
+            db.or_(
+                full_name.ilike(search_pattern),
+                Employee.firstname.ilike(search_pattern),
+                Employee.lastname.ilike(search_pattern)
+            )
+        )
+    payrates = query.order_by(PayRate.employee_id, PayRate.client_id).all()
     return render_template('list_payrates.html', payrates=payrates)
 
 
@@ -347,6 +400,10 @@ def delete_paystub(id):
         # Unmark the intervention as paid
         if item.intervention:
             item.intervention.is_paid = False
+
+    for mileage in paystub.mileage_entries:
+        mileage.is_paid = False
+        mileage.paystub_id = None
     
     # deleting paystub will cascade to PayStubItem because of relationship cascade
     db.session.delete(paystub)
@@ -495,8 +552,9 @@ def create_paystub():
                     # Mark intervention as paid
                     ln['intervention'].is_paid = True
                 elif ln['type'] == 'mileage':
-                    # Mark mileage as paid
+                    # Associate mileage with this paystub and mark it as paid
                     ln['mileage'].is_paid = True
+                    ln['mileage'].paystub_id = ps.id
             
             db.session.commit()
             flash('Paystub saved successfully with interventions and mileage. Use the "Email" button to send it to the employee.', 'success')

@@ -1,74 +1,83 @@
 {% extends "base.html" %}
+{% block body_class %} employee-record-form-page{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=11) }}">
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-    <div class="container-fluid">
-        <div class="col-12">
-            <h2>Edit Mileage Entry</h2>
-            <form method="POST" id="editMileageForm">
-                {{ form.hidden_tag() }}
-                {% if form.errors %}
-                    <div class="alert alert-danger">
-                        <ul class="mb-0">
-                        {% for field, errors in form.errors.items() %}
-                            {% for error in errors %}
-                                <li><strong>{{ getattr(form, field).label.text if getattr(form, field) else field }}:</strong> {{ error }}</li>
-                            {% endfor %}
-                        {% endfor %}
-                        </ul>
-                    </div>
-                {% endif %}
-
-                <div class="card mb-4">
-                    <div class="card-header bg-light">
-                        <h5 class="mb-0">Client & Employee Information</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                {{ form.client.label(class="col-form-label") }}
-                                {{ form.client(class="form-select") }}
-                            </div>
-                            <div class="col-md-6">
-                                {{ form.employee.label(class="col-form-label") }}
-                                {{ form.employee(class="form-select", id="employee_id") }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card mb-4">
-                    <div class="card-header bg-light">
-                        <h5 class="mb-0">Mileage Details</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                {{ form.date.label(class="col-form-label") }}
-                                {{ form.date(class="form-control datepicker") }}
-                            </div>
-                            <div class="col-md-6">
-                                {{ form.distance.label(class="col-form-label") }}
-                                {{ form.distance(class="form-control", placeholder="e.g., 25.00", step="0.01") }}
-                            </div>
-                            <div class="col-md-6">
-                                {{ form.description.label(class="col-form-label") }}
-                                {{ form.description(class="form-control", placeholder="e.g., Therapy session - travel") }}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-auto mb-4">
-                    {{ form.submit(class="btn btn-primary", value="Update Mileage Entry") }}
-                    <a href="{{ url_for('mileage.list_mileages') }}" class="btn btn-secondary ms-2">Cancel</a>
-                </div>
-            </form>
+<div class="employee-form-page">
+    <header class="employee-form-header">
+        <div class="employee-form-heading">
+            <a class="employee-form-back-link" href="{{ url_for('mileage.list_mileages') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                Mileage
+            </a>
+            <h1 class="employee-form-title">Edit Mileage</h1>
         </div>
-    </div>
+        <div class="employee-form-header-actions">
+            <a href="{{ url_for('mileage.list_mileages') }}" class="employee-form-button employee-form-button-outline">Cancel</a>
+            {{ form.submit(class="employee-form-button employee-form-button-primary", value="Update Mileage", form="editMileageForm") }}
+        </div>
+    </header>
 
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            flatpickr('.datepicker', { dateFormat: 'Y-m-d', allowInput: true });
-        });
-    </script>
+    <form method="POST" id="editMileageForm" class="employee-record-form">
+        {{ form.hidden_tag() }}
+        {% if form.errors %}
+        <div class="mileage-form-errors" role="alert">
+            <ul class="mb-0">
+                {% for field, errors in form.errors.items() %}
+                    {% for error in errors %}
+                    <li><strong>{{ getattr(form, field).label.text if getattr(form, field) else field }}:</strong> {{ error }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <section class="employee-form-card">
+            <header class="employee-form-card-header">
+                <h2 class="employee-form-card-title">Client &amp; Employee Information</h2>
+                <p class="employee-form-card-description">Choose who this mileage entry is for</p>
+            </header>
+            <div class="employee-form-grid">
+                <div class="employee-form-field">
+                    {{ form.client.label(class="employee-form-label") }}
+                    {{ form.client(class="employee-form-control") }}
+                </div>
+                <div class="employee-form-field">
+                    {{ form.employee.label(class="employee-form-label") }}
+                    {{ form.employee(class="employee-form-control", id="employee_id") }}
+                </div>
+            </div>
+        </section>
+
+        <section class="employee-form-card">
+            <header class="employee-form-card-header">
+                <h2 class="employee-form-card-title">Mileage Details</h2>
+                <p class="employee-form-card-description">Date, distance, and optional trip description</p>
+            </header>
+            <div class="employee-form-grid">
+                <div class="employee-form-field">
+                    {{ form.date.label(class="employee-form-label") }}
+                    {{ form.date(class="employee-form-control datepicker") }}
+                </div>
+                <div class="employee-form-field">
+                    {{ form.distance.label(class="employee-form-label") }}
+                    {{ form.distance(class="employee-form-control", placeholder="e.g., 25.00", step="0.01") }}
+                </div>
+                <div class="employee-form-field employee-form-field-wide">
+                    {{ form.description.label(class="employee-form-label") }}
+                    {{ form.description(class="employee-form-control", placeholder="e.g., Therapy session - travel") }}
+                </div>
+            </div>
+        </section>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        flatpickr('.datepicker', { dateFormat: 'Y-m-d', allowInput: true });
+    });
+</script>
 {% endblock %}

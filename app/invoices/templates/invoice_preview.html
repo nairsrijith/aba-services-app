@@ -1,8 +1,129 @@
 {% extends "base.html" %}
+{% block body_class %} invoice-preview-page{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=12) }}">
+{% endblock %}
+{% block page_banner %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <header class="invoice-preview-banner" role="banner">
+                <h1 class="employee-form-title">Invoice Preview</h1>
+                <div class="employee-form-header-actions">
+                    {% if total_cost is defined %}
+                    <a href="{{ url_for('invoices.download_invoice_pdf_by_number', invoice_number=invoice_number) }}" target="_blank" rel="noopener" class="employee-form-button employee-form-button-primary">Download PDF</a>
+                    {% if invoice.status == 'Draft' %}
+                    <button type="button" class="employee-form-button employee-form-button-outline invoice-preview-email-disabled" disabled aria-disabled="true" title="Draft invoices cannot be emailed">Email</button>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('invoices.email_invoice', invoice_number=invoice_number) }}" class="invoice-preview-email-form">
+                        {%- if csrf_token is defined -%}
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        {%- endif -%}
+                        <button type="submit" class="employee-form-button employee-form-button-outline">Email</button>
+                    </form>
+                    {% endif %}
+                    {% else %}
+                    <button type="submit" form="invoice-select-form" class="employee-form-button employee-form-button-primary">Save Invoice</button>
+                    {% endif %}
+                    <a href="{{ url_for('invoices.list_invoices') }}" class="employee-form-button employee-form-button-outline">Back to List</a>
+                </div>
+            </header>
+        </div>
+    </div>
+</div>
+<hr />
+{% endblock %}
+
 {% block content %}
 <style>
     /* Reuse the PDF visual styling (sans @page and PDF-only features) so preview matches PDF output */
-    body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11pt; }
+    .invoice-preview-shell {
+        display: flex;
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 20px;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        border: 1px solid var(--app-shell-border);
+        border-radius: 8px;
+        background: var(--app-shell-surface);
+        box-shadow: 0 3px 14px rgba(15, 23, 42, 0.06);
+    }
+    body.invoice-preview-page {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+    body.invoice-preview-page .app-page-wrapper {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+    }
+    body.invoice-preview-page .app-main {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    body.invoice-preview-page .app-main > .container-fluid,
+    body.invoice-preview-page .app-main > hr {
+        flex: 0 0 auto;
+    }
+    .invoice-preview-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+    }
+    .invoice-preview-email-form {
+        display: inline-flex;
+        margin: 0;
+    }
+    .invoice-preview-email-disabled:disabled {
+        border-color: var(--app-shell-border);
+        background: var(--app-shell-page);
+        color: var(--app-shell-muted) !important;
+        cursor: not-allowed;
+        opacity: 0.65;
+    }
+    .invoice-preview-form {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+        margin: 0;
+    }
+    .invoice-preview-frame {
+        min-height: 0;
+        flex: 1;
+        overflow-x: hidden;
+        overflow-y: auto;
+        padding: 10px;
+        border: 1px solid var(--app-shell-border);
+        border-radius: 6px;
+        background: var(--app-shell-page);
+        overscroll-behavior: contain;
+    }
+    .invoice-preview-paper {
+        width: 210mm;
+        max-width: 100%;
+        min-height: 297mm;
+        margin: 0 auto;
+        padding: 12mm;
+        box-sizing: border-box;
+        background: #fff;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.14);
+        color: #000;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 11pt;
+        line-height: 1.4;
+    }
     .pdf-container { margin: 0 auto; width: calc(100% - 16px); box-sizing: border-box; padding: 0; }
     .pdf-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 0 8px; box-sizing: border-box; }
     .pdf-header img { height: 48px; margin-right: 10px; }
@@ -14,8 +135,7 @@
     .pdf-info-section h3, .pdf-info-section h4 { color: #1b85b8; margin: 0 0 8px 0; font-size: 13pt; }
     .pdf-info-section p { margin: 4px 0; }
     .pdf-info-section.right { text-align: right; }
-    /* slightly larger font for preview so screen rendering matches PDF readability */
-    .pdf-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 0; font-size: 15px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-radius: 8px; overflow: hidden; border: 0.5px solid #e0e0e0; }
+    .pdf-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 0; font-size: 11px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border-radius: 8px; overflow: hidden; border: 0.5px solid #e0e0e0; }
     .pdf-table th { background: #1b85b8; color: #fff; font-weight: 600; padding: 10px 8px; border: none; text-align: left; }
     .pdf-table td { color: #000000; border: 0.5px solid #e0e0e0; padding: 8px 8px; text-align: left; vertical-align: middle; }
     .pdf-table tr:nth-child(even) td { background: #f8f9fa; }
@@ -34,9 +154,27 @@
     .text-end { text-align: right; }
     /* Compact info spacing for preview */
     .billing-info p, .billing-info h4, .invoice-details p, .invoice-details h4 { margin: 4px 0; line-height: 1.2; }
+    @media (max-width: 760px) {
+        .invoice-preview-shell { padding: 12px; }
+        .invoice-preview-frame { padding: 8px; }
+        .invoice-preview-paper { width: 100%; min-height: 0; padding: 16px; }
+        .pdf-header { gap: 8px; }
+        .pdf-header h2 { font-size: 1.25rem; }
+        .pdf-row { flex-direction: column; gap: 0; }
+        .pdf-info-section { margin-bottom: 10px; }
+        .pdf-table th, .pdf-table td { padding: 6px 4px; }
+        .invoice-preview-banner { align-items: flex-start; }
+        .invoice-preview-banner .employee-form-header-actions { flex-wrap: wrap; }
+    }
 </style>
 
-<div class="pdf-container mt-3">
+<div class="invoice-preview-shell">
+    {% if not total_cost is defined %}
+    <form method="POST" id="invoice-select-form" class="invoice-preview-form">
+    {% endif %}
+    <div class="invoice-preview-frame">
+    <div class="invoice-preview-paper">
+    <div class="pdf-container">
     <div class="pdf-header">
         <div>
             {% if logo_b64 %}
@@ -56,6 +194,7 @@
             <small>{{ org_address }}<br><small>Phone: {{ org_phone }} &emsp; Email: {{ org_email }}</small></small>
         </div>
     </div>
+    <hr>
 
     <div class="pdf-row">
         <div class="pdf-col-6 pdf-info-section">
@@ -79,7 +218,7 @@
 
     {% if total_cost is defined %}
     <!-- Read-only invoice preview for already generated invoices -->
-    <table class="pdf-table mt-3">
+    <table class="pdf-table">
         <thead>
             <tr>
                 <th>#</th>
@@ -97,7 +236,7 @@
                 <td style="text-align: left;">
                     <strong>{{ i.intervention_type }}</strong><br>
                     Provider: {{ supervisor_name }}, R.B.A. Ont. ({{ supervisor_rba_number }}){% if i.employee and i.employee.position in ['Therapist', 'Senior Therapist'] %}, {{ i.employee.firstname }} {{ i.employee.lastname }} (Supervised Instructor {{ i.employee.position }}){% endif %}<br>
-                    <small style="font-size: 12px;">{{ i.date }}{% if i.start_time and i.end_time %} ({{ i.start_time.strftime('%H:%M') }} - {{ i.end_time.strftime('%H:%M') }}){% endif %}</small>
+                    <small style="font-size: 10px;">{{ i.date }}{% if i.start_time and i.end_time %} ({{ i.start_time.strftime('%H:%M') }} - {{ i.end_time.strftime('%H:%M') }}){% endif %}</small>
                 </td>
                 <td style="text-align: right;">{{ "%.2f"|format(i.duration|float) }} hr(s)</td>
                 <td style="text-align: right;">${{ "%.2f"|format(i.rate|float) }}/hr</td>
@@ -111,7 +250,7 @@
                 <td style="text-align: left;">
                     <strong>Travel - Mileage</strong><br>
                     {{ m.description or 'Mileage' }}<br>
-                    <small style="font-size: 12px;">{{ m.date }}</small>
+                    <small style="font-size: 10px;">{{ m.date }}</small>
                 </td>
                 <td style="text-align: right;">{{ "%.2f"|format(m.distance|float) }} km</td>
                 <td style="text-align: right;">${{ "%.2f"|format((m.mileage_rate.rate if m.mileage_rate else m.rate)|float) }}/km</td>
@@ -125,12 +264,8 @@
             </tr>
         </tbody>
     </table>
-    <div class="py-4">
-        <a href="{{ url_for('invoices.list_invoices') }}" class="btn btn-secondary">Back to Invoice List</a>
-    </div>
     {% else %}
-    <form method="POST" id="invoice-select-form">
-    <table class="pdf-table mt-3">
+    <table class="pdf-table">
         <thead>
             <tr>
                 <th style="width:38px;"><input type="checkbox" id="select_all" title="Select all sessions and mileage" checked></th>
@@ -181,11 +316,6 @@
         </tbody>
     </table>
 
-    <div class="py-4">
-        <button type="submit" class="btn btn-success">Confirm and Save Invoice</button>
-        <a href="{{ url_for('invoices.list_invoices') }}" class="btn btn-secondary ms-2">Back to Invoice List</a>
-    </div>
-    </form>
     {% endif %}
 
     {% if invoice is defined and invoice.payments %}
@@ -235,8 +365,12 @@
         For feedback or queries write to us at <strong><em>{{ org_email }}</em></strong>.
     </div>
 
-    {# Buttons above handle form submit/back; do not duplicate here. #}
-
+</div>
+    </div>
+    </div>
+    {% if not total_cost is defined %}
+    </form>
+    {% endif %}
 </div>
 
 {% endblock %}

@@ -1,65 +1,80 @@
 {% extends "base.html" %}
+{% block body_class %} employee-record-form-page{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=11) }}">
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-<div class="container-fluid">
-    <div class="col-12">
-        <h2>Add Mileage Entry</h2>
-        <form method="POST" id="mileageForm">
-            {{ form.hidden_tag() }}
+<div class="employee-form-page">
+    <header class="employee-form-header">
+        <div class="employee-form-heading">
+            <a class="employee-form-back-link" href="{{ url_for('mileage.list_mileages') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                Mileage
+            </a>
+            <h1 class="employee-form-title">Add Mileage</h1>
+        </div>
+        <div class="employee-form-header-actions">
+            <a href="{{ url_for('mileage.list_mileages') }}" class="employee-form-button employee-form-button-outline">Cancel</a>
+            {{ form.submit(class="employee-form-button employee-form-button-primary", form="mileageForm") }}
+        </div>
+    </header>
 
-            <!-- row count hidden, controls are placed elsewhere -->
-            <input type="hidden" name="mileage_row_count" id="mileage_row_count" value="1">
+    <form method="POST" id="mileageForm" class="employee-record-form">
+        {{ form.hidden_tag() }}
 
+        <input type="hidden" name="mileage_row_count" id="mileage_row_count" value="1">
 
-            <div class="card mb-4">
-                <div class="card-header bg-light d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">Mileage Entries</h5>
-                    <button type="button" id="addRowBtn" class="btn btn-sm btn-primary">+ Add Row</button>
+        <section class="employee-form-card mileage-entry-card">
+            <header class="employee-form-card-header intervention-form-card-header">
+                <div>
+                    <h2 class="employee-form-card-title">Mileage</h2>
+                    <p class="employee-form-card-description">Add one or more travel entries</p>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered" id="mileageTable">
-                            <thead class="table-light">
-                                <tr>
-                                    <th style="width: 14%">Date</th>
-                                    <th style="width: 14%">Distance (km)</th>
-                                    <th style="width: 40%">Description</th>
-                                    <th style="width: 16%">Employee</th>
-                                    <th style="width: 16%">Client</th>
-                                    <th style="width: 5%">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="mileageTableBody">
-                                <tr data-row-index="0">
-                                    <td><input type="text" name="date_0" class="form-control datepicker" required></td>
-                                    <td><input type="number" name="distance_0" class="form-control" step="0.01" required></td>
-                                    <td><input type="text" name="description_0" class="form-control" placeholder="Optional"></td>
-                                    <td>
-                                        <select name="employee_0" class="form-select">
-                                            {% for val,label in form.employee.choices %}
-                                                <option value="{{ val }}" {% if form.employee.data == val %}selected{% endif %}>{{ label }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </td>
-                                    <td>
-                                        <select name="client_0" class="form-select">
-                                            {% for val,label in form.client.choices %}
-                                                <option value="{{ val }}" {% if form.client.data == val %}selected{% endif %}>{{ label }}</option>
-                                            {% endfor %}
-                                        </select>
-                                    </td>
-                                    <td><button type="button" class="btn btn-sm btn-danger deleteRowBtn">-</button></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <button type="button" id="addRowBtn" class="employee-form-button employee-form-button-primary mileage-add-row-button">+ Add Row</button>
+            </header>
+            <div class="mileage-entry-table-scroll">
+                <table class="mileage-entry-table" id="mileageTable">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Distance (km)</th>
+                            <th>Description</th>
+                            <th>Employee</th>
+                            <th>Client</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="mileageTableBody">
+                        <tr class="mileage-entry-row" data-row-index="0">
+                            <td data-label="Date"><input type="text" name="date_0" class="employee-form-control datepicker" required></td>
+                            <td data-label="Distance (km)"><input type="number" name="distance_0" class="employee-form-control" step="0.01" required></td>
+                            <td data-label="Description"><input type="text" name="description_0" class="employee-form-control" placeholder="Optional"></td>
+                            <td data-label="Employee">
+                                <select name="employee_0" class="employee-form-control">
+                                    {% for val,label in form.employee.choices %}
+                                        <option value="{{ val }}" {% if form.employee.data == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td data-label="Client">
+                                <select name="client_0" class="employee-form-control">
+                                    {% for val,label in form.client.choices %}
+                                        <option value="{{ val }}" {% if form.client.data == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td class="mileage-row-action-cell">
+                                <button type="button" class="mileage-row-delete deleteRowBtn" aria-label="Remove mileage" title="Remove row">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
-            <div class="col-auto mb-4 d-flex gap-2">
-                {{ form.submit(class="btn btn-primary") }}
-                <a href="{{ url_for('mileage.list_mileages') }}" class="btn btn-secondary ms-2">Cancel</a>
-            </div>
-        </form>
-    </div>
+        </section>
+    </form>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
@@ -73,22 +88,27 @@
             const tbody = document.getElementById('mileageTableBody');
             const rowIndex = tbody.querySelectorAll('tr').length;
             const tr = document.createElement('tr');
+            tr.className = 'mileage-entry-row';
             tr.setAttribute('data-row-index', rowIndex);
             tr.innerHTML = `
-                <td><input type="text" name="date_${rowIndex}" class="form-control datepicker" required></td>
-                <td><input type="number" name="distance_${rowIndex}" class="form-control" step="0.01" required></td>
-                <td><input type="text" name="description_${rowIndex}" class="form-control" placeholder="Optional"></td>
-                <td>
-                    <select name="employee_${rowIndex}" class="form-select">
+                <td data-label="Date"><input type="text" name="date_${rowIndex}" class="employee-form-control datepicker" required></td>
+                <td data-label="Distance (km)"><input type="number" name="distance_${rowIndex}" class="employee-form-control" step="0.01" required></td>
+                <td data-label="Description"><input type="text" name="description_${rowIndex}" class="employee-form-control" placeholder="Optional"></td>
+                <td data-label="Employee">
+                    <select name="employee_${rowIndex}" class="employee-form-control">
                         ${employeeOptionsHtml}
                     </select>
                 </td>
-                <td>
-                    <select name="client_${rowIndex}" class="form-select">
+                <td data-label="Client">
+                    <select name="client_${rowIndex}" class="employee-form-control">
                         ${clientOptionsHtml}
                     </select>
                 </td>
-                <td><button type="button" class="btn btn-sm btn-danger deleteRowBtn">-</button></td>
+                <td class="mileage-row-action-cell">
+                    <button type="button" class="mileage-row-delete deleteRowBtn" aria-label="Remove mileage" title="Remove row">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>
+                    </button>
+                </td>
             `;
             tbody.appendChild(tr);
             initDatepickers(tr);

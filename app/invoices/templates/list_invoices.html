@@ -1,70 +1,65 @@
 {% extends "base.html" %}
+{% block body_class %} directory-list-shell{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=27) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
+<script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-<style>
-  .due-date-badge {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    margin-right: 8px;
-    vertical-align: middle;
-  }
-  .due-date-badge.overdue {
-    background-color: #b7410e; /* Red */
-  }
-  .due-date-badge.warning {
-    background-color: #d48717; /* Amber */
-  }
-  .due-date-badge.ok {
-    background-color: #606e30; /* Green */
-  }
-
-  .actions-dropdown {
-    position: relative;
-  }
-
-  .actions-dropdown .dropdown-menu {
-    max-width: 200px;
-    z-index: 9999 !important;
-    position: fixed !important;
-  }
-
-  .table-wrapper {
-    overflow: visible !important;
-  }
-
-  table {
-    overflow: visible !important;
-  }
-
-  .actions-dropdown .dropdown-menu .dropdown-item {
-    padding: 0.5rem 1rem;
-    font-size: 0.875rem;
-  }
-
-  .actions-dropdown form {
-    display: contents;
-  }
-</style>
-<div class="container-fluid">
-    <div class="col-12">
-        <h2>Invoices</h2>
-        <a href="{{ url_for('invoices.invoice_client_select') }}" title="Create New Invoice" class="btn btn-primary mb-3">Create</a>
-        
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <form method="get" class="d-flex align-items-center">
-                <label for="per_page" class="me-2">Rows per page:</label>
-                <select name="per_page" id="per_page" class="form-select w-auto me-2" onchange="this.form.submit()">
-                    <option value="5" {% if per_page == 5 %}selected{% endif %}>5</option>
-                    <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
-                    <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
-                </select>
-                <input type="hidden" name="page" value="{{ pagination.page }}">
-            </form>
+<div class="directory-page invoice-directory-page">
+    <header class="directory-page-header">
+        <h1 class="directory-page-title">Invoices</h1>
+        <div class="directory-page-actions">
+            {% if current_user.position == 'Administrator' %}
+            <a href="{{ url_for('reports.invoices_report') }}" class="directory-page-action directory-page-action-icon" title="Invoice Report" aria-label="Invoice Report">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18M8 16v-5m4 5V7m4 9v-8m4 8V5"/></svg>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('invoices.invoice_client_select') }}" class="directory-add-btn" title="Create New Invoice" aria-label="Create New Invoice">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+            </a>
         </div>
-        
-        <div class="table-wrapper">
-        <table class="table table-hover">
+    </header>
+
+    <section class="directory-card invoice-directory-card">
+        <details class="mobile-list-controls" open>
+            <summary class="mobile-list-controls-toggle">List options</summary>
+            <div class="mobile-list-controls-content">
+                <div class="directory-header">
+                    <form method="get" class="invoice-filter-form">
+                        <label class="invoice-filter-field" for="client">
+                            Client Name
+                            <select name="client" id="client" class="directory-select">
+                                <option value="">All Clients</option>
+                                {% for client in clients %}
+                                <option value="{{ client.id }}" {% if selected_client_id == client.id %}selected{% endif %}>
+                                    {{ client.firstname }} {{ client.lastname }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </label>
+                        <label class="invoice-filter-field" for="per_page">
+                            Rows per page
+                            <select name="per_page" id="per_page" class="directory-select" onchange="this.form.submit()">
+                                <option value="5" {% if per_page == 5 %}selected{% endif %}>5</option>
+                                <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
+                                <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="directory-search-button" aria-label="Filter invoices by client" title="Apply client filter">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <path d="M4 5h16l-6.5 7.5v6l-3 1.5v-7.5L4 5Z"></path>
+                            </svg>
+                        </button>
+                        <input type="hidden" name="page" value="1">
+                    </form>
+                </div>
+            </div>
+        </details>
+
+        <div class="directory-table-wrapper invoice-table-wrapper">
+        <table class="directory-table invoice-directory-table">
             <thead>
                 <tr>
                     <th>Invoice Number</th>
@@ -72,48 +67,66 @@
                     <th class="text-end">Due Date</th>
                     <th>Status</th>
                     <th>Client</th>
-                    <th class="text-end">Amount</th>
+                    <th class="text-end">Amount (in CAD)</th>
+                    <th class="text-end invoice-paid-amount-desktop">Paid Amount</th>
                     <th>Last Reminder</th>
-                    <th>Actions</th>
+                    <th class="directory-actions-cell">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for invoice in invoices %}
+                {% set st = invoice.status or 'Pending' %}
+                {% if st == 'Paid' %}
+                    {% set invoice_status_class = 'invoice-status-paid' %}
+                {% elif st == 'Sent' %}
+                    {% set invoice_status_class = 'directory-invoice-status-sent' %}
+                {% elif st in ['Draft', 'Pending'] %}
+                    {% set invoice_status_class = 'invoice-status-draft' %}
+                {% else %}
+                    {% set invoice_status_class = 'invoice-status-other' %}
+                {% endif %}
                 <tr>
-                    <td>{{ invoice.invoice_number }}</td>
-                    <td class="text-end">{{ invoice.invoiced_date.strftime('%Y-%m-%d') }}</td>
-                    <td class="text-end due-date-cell" data-due-date="{{ invoice.payby_date.strftime('%Y-%m-%d') }}" data-paid-date="{% if invoice.paid_date %}{{ invoice.paid_date.strftime('%Y-%m-%d') }}{% endif %}" data-status="{{ invoice.status }}">
-                        <span class="due-date-badge"></span>
-                        {{ invoice.payby_date.strftime('%Y-%m-%d') }}
+                    <td class="invoice-number-cell">
+                        <span class="directory-primary-text">{{ invoice.invoice_number }}</span>
+                        <span class="invoice-client-mobile">{{ invoice.client.firstname }} {{ invoice.client.lastname }}</span>
                     </td>
-                    <td>
-                        {%- set st = invoice.payment_status -%}
-                        {%- if st == 'Paid' -%}
-                            <span class="badge bg-success" title="{{ st }}">{{ st }}</span>
-                        {%- elif st == 'Partially Paid' -%}
-                            <span class="badge bg-warning text-dark" title="{{ st }}">{{ st }}</span>
-                        {%- elif st == 'Pending' -%}
-                            <span class="badge bg-secondary" title="{{ st }}">{{ st }}</span>
-                        {%- else -%}
-                            <span class="badge bg-info" title="{{ st }}">{{ st }}</span>
-                        {%- endif -%}
+                    <td class="text-end" data-label="Invoice Date">{{ invoice.invoiced_date.strftime('%Y-%m-%d') }}</td>
+                    <td class="text-end due-date-cell" data-label="Due Date" data-due-date="{{ invoice.payby_date.strftime('%Y-%m-%d') }}" data-paid-date="{% if invoice.paid_date %}{{ invoice.paid_date.strftime('%Y-%m-%d') }}{% endif %}" data-status="{{ invoice.status }}">
+                        <span class="invoice-due-date-value">
+                            <span class="due-date-badge"></span>
+                            <span>{{ invoice.payby_date.strftime('%Y-%m-%d') }}</span>
+                        </span>
                     </td>
-                    <td>{{ invoice.client.firstname }} {{ invoice.client.lastname }}</td>
-                    <td class="text-end">{{ "%.2f"|format(invoice.total_cost|float) }}</td>
-                    <td>
+                    <td class="invoice-status-desktop" data-label="Status">
+                        <span class="directory-status-badge {{ invoice_status_class }}" title="{{ st }}">{{ st }}</span>
+                    </td>
+                    <td class="invoice-client-desktop" data-label="Client"><span class="directory-primary-text">{{ invoice.client.firstname }} {{ invoice.client.lastname }}</span></td>
+                    <td class="text-end invoice-amount-cell" data-label="Amount (in CAD)">
+                        <span class="invoice-amount-mobile-content">
+                            <span class="directory-status-badge invoice-status-mobile {{ invoice_status_class }}" title="{{ st }}">{{ st }}</span>
+                            <span class="invoice-paid-summary">
+                                <span>Paid {{ "%.2f"|format(invoice.paid_amount|float) }} of</span>
+                                <strong class="invoice-paid-summary-total">{{ "%.2f"|format(invoice.total_cost|float) }}</strong>
+                            </span>
+                        </span>
+                        <span class="invoice-amount-value invoice-amount-desktop">{{ "%.2f"|format(invoice.total_cost|float) }}</span>
+                    </td>
+                    <td class="text-end invoice-paid-amount-desktop" data-label="Paid Amount">{{ "%.2f"|format(invoice.paid_amount|float) }}</td>
+                    <td data-label="Last Reminder">
                         {%- if invoice.last_reminder_sent_date -%}
-                            {{ invoice.last_reminder_sent_date.strftime('%Y-%m-%d') }}
-                            <small class="text-muted">({{ invoice.reminder_count }} sent)</small>
+                            <span class="invoice-last-reminder">
+                                {{ invoice.last_reminder_sent_date.strftime('%Y-%m-%d') }}
+                                <small class="invoice-reminder-count">({{ invoice.reminder_count }} sent)</small>
+                            </span>
                         {%- else -%}
-                            <span class="text-muted">—</span>
+                            <span class="invoice-no-reminder">—</span>
                         {%- endif -%}
                     </td>
-                    <td>
-                        <!-- Actions dropdown menu -->
+                    <td class="directory-actions-cell actions-column">
                         <div class="actions-dropdown">
                             <div class="dropdown">
-                                <button class="btn btn-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    Actions
+                                <button class="directory-table-action dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Actions for invoice {{ invoice.invoice_number }}" title="Actions">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
                                 </button>
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" href="{{ url_for('invoices.preview_invoice_by_number', invoice_number=invoice.invoice_number) }}" title="Preview Invoice">View</a></li>
@@ -146,7 +159,7 @@
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         {% if invoice.status == 'Draft' %}
-                                            <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#deleteInvoiceModal"
+                                            <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#deleteInvoiceModal"
                                                     data-invoice-number="{{ invoice.invoice_number }}"
                                                     data-client-name="{{ invoice.client.firstname }} {{ invoice.client.lastname }}"
                                                     data-invoice-date="{{ invoice.invoiced_date.strftime('%Y-%m-%d') }}"
@@ -191,16 +204,16 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="8" class="text-center">No invoices found.</td>
+                    <td colspan="9" class="directory-empty-state">No invoices found.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
         </div>
 
-        <!-- Pagination -->
-        <nav>
-            <ul class="pagination justify-content-end">
+        <footer class="directory-footer">
+        <nav class="directory-pagination" aria-label="Invoice pages">
+            <ul class="pagination">
         {# Previous #}
         {% set prev_args = request.args.to_dict() %}
         {% set _ = prev_args.update({'page': pagination.prev_num, 'per_page': per_page}) %}
@@ -239,10 +252,11 @@
         {% endif %}
             </ul>
         </nav>
-    </div>
+        </footer>
+    </section>
 </div>
 
-<div class="modal fade" id="deleteInvoiceModal" tabindex="-1" aria-labelledby="deleteInvoiceModalLabel" aria-hidden="true">
+<div class="modal fade directory-confirm-modal" id="deleteInvoiceModal" tabindex="-1" aria-labelledby="deleteInvoiceModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -275,7 +289,7 @@
     </div>
 </div>
 
-<div class="modal fade" id="markPaidModal" tabindex="-1" aria-labelledby="markPaidModalLabel" aria-hidden="true">
+<div class="modal fade directory-confirm-modal" id="markPaidModal" tabindex="-1" aria-labelledby="markPaidModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <form method="POST" id="markPaidForm">
       <div class="modal-content">

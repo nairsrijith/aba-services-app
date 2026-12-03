@@ -1,67 +1,96 @@
 {% extends "base.html" %}
+{% block body_class %} directory-list-shell{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=33) }}">
+{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
+<div class="directory-page manage-directory-page">
+    <header class="directory-page-header">
+        <h1 class="directory-page-title">Activities</h1>
+    </header>
 
-<div class="container-fluid col-12">
-    <h2>Activities</h2>
-    <form method="POST">
-        {{ form.hidden_tag() }}
-        <div class="row mb-3">
-            <div>{{ form.name.label(class="col-form-label") }}{{ form.name(class="form-control", placeholder="Activity Name") }}</div>
-            <div>{{ form.category.label(class="col-form-label") }}{{ form.category(class="form-select", placeholder="Activity Category") }}</div> <!-- Select not showing correctly -->
+    <section class="directory-card">
+        <form method="POST" class="manage-directory-form">
+            {{ form.hidden_tag() }}
+            <div class="manage-directory-field">
+                {{ form.name.label }}
+                {{ form.name(class="form-control", placeholder="Activity Name") }}
+                {% for error in form.name.errors %}
+                    <span class="manage-directory-field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+            <div class="manage-directory-field">
+                {{ form.category.label }}
+                {{ form.category(class="form-select") }}
+                {% for error in form.category.errors %}
+                    <span class="manage-directory-field-error">{{ error }}</span>
+                {% endfor %}
+            </div>
+            <div class="manage-directory-form-actions">
+                {{ form.submit(class="directory-page-action manage-directory-submit") }}
+                <a href="{{ url_for('manage.activities') }}" class="directory-page-action">Clear</a>
+            </div>
+        </form>
+
+        <div class="directory-table-wrapper">
+            <table class="directory-table manage-activity-table">
+                <thead>
+                    <tr>
+                        <th>Activity</th>
+                        <th>Category</th>
+                        <th class="directory-actions-cell">Delete</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if not activities %}
+                        <tr><td colspan="3" class="directory-empty-state">No activities found.</td></tr>
+                    {% else %}
+                        {% for activity in activities %}
+                            <tr>
+                                <td>
+                                    <span class="directory-primary-text manage-activity-name-desktop">{{ activity.activity_name }}</span>
+                                    <span class="manage-activity-mobile-summary">
+                                        <span class="manage-activity-mobile-category">{{ activity.activity_category }}</span>
+                                        <span class="manage-activity-mobile-separator" aria-hidden="true">&gt;</span>
+                                        <span class="directory-primary-text manage-activity-mobile-name">{{ activity.activity_name }}</span>
+                                    </span>
+                                </td>
+                                <td class="manage-activity-category-cell" data-label="Category">{{ activity.activity_category }}</td>
+                                <td class="directory-actions-cell">
+                                    {% if activity.activity_name in allocated_activities %}
+                                        <button class="directory-table-action manage-delete-action" type="button" title="Cannot delete activity with associated interventions" aria-label="Cannot delete activity with associated interventions" disabled>
+                                            <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                        </button>
+                                    {% else %}
+                                        <button class="directory-table-action manage-delete-action" type="button" data-bs-toggle="modal" data-bs-target="#deleteModal" data-activity-name="{{ activity.activity_name }}" data-activity-category="{{ activity.activity_category }}" aria-label="Delete activity {{ activity.activity_name }}" title="Delete Activity">
+                                            <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                                        </button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
         </div>
-        {{ form.submit(class="btn btn-primary") }} <a href="{{ url_for('manage.activities') }}" class="btn btn-secondary ms-2">Clear</a>
-    </form>
+    </section>
 </div>
-<table class="table table-hover">
-    <thead>
-        <tr>
-            <th>Activity</th>
-            <th>Category</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% if not activities %}
-            <tr><td colspan="3" class="text-center">No activities found.</td></tr>
-        {% else %}
-            {% for activity in activities %}
-                <tr>
-                    <td>{{ activity.activity_name }}</td>
-                    <td>{{ activity.activity_category }}</td>
-                    <td>
-                        <!-- The intention is to disable the delete button if the activity is associated with any interventions -->
-                        {% if activity.activity_name in allocated_activities %}
-                            <button class="btn btn-secondary btn-sm" title="Cannot delete activity with associated interventions" disabled>
-                                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
-                            </button>
-                        {% else %}
-                            <div class="btn-group" role="group" aria-label="Action buttons">
-                                <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal" data-activity-name="{{ activity.activity_name }}" data-activity-category="{{ activity.activity_category }}" title="Delete Activity">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
-                                </button>
-                            </div>
-                        {% endif %}
-                    </td>
-                </tr>
-            {% endfor %}
-        {% endif %}
-    </tbody>
-</table>
 
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <form id="deleteForm" method="POST">
                 <div class="modal-header">
-                <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                Are you sure you want to delete activity <strong><span id="activityDelete"></span></strong>?
+                    Are you sure you want to delete activity <strong><span id="activityDelete"></span></strong>?
                 </div>
                 <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-danger">Delete</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
                 </div>
             </form>
         </div>
@@ -82,7 +111,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function submitRoleForm(actionUrl) {
-    // Create a temporary form or use the hidden one
     var form = document.createElement('form');
     form.method = 'POST';
     form.action = actionUrl;
@@ -90,5 +118,4 @@ function submitRoleForm(actionUrl) {
     form.submit();
 }
 </script>
-
 {% endblock %}

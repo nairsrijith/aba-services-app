@@ -1,482 +1,215 @@
 {% extends "base.html" %}
-{% block content %}
-    <div class="container-fluid">
-        {% if current_user.is_authenticated %}
-            <h2 class="mb-4">Home</h2>
-            <div class="row g-4">
-                {% if current_user.user_type in ["admin", "super"] %}
-                <div class="col-12 col-lg-4">
-                    <div class="card custom-card-shadow m-2">
-                        <div class="card-body">
-                            <div class="flex-container">
-                                <div class="flex-item flex-item-large">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h168q14-36 44-58t68-22q38 0 68 22t44 58h168q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm280-670q13 0 21.5-8.5T510-820q0-13-8.5-21.5T480-850q-13 0-21.5 8.5T450-820q0 13 8.5 21.5T480-790ZM200-246q54-53 125.5-83.5T480-360q83 0 154.5 30.5T760-246v-514H200v514Zm280-194q58 0 99-41t41-99q0-58-41-99t-99-41q-58 0-99 41t-41 99q0 58 41 99t99 41ZM280-200h400v-10q-42-35-93-52.5T480-280q-56 0-107 17.5T280-210v10Zm200-320q-25 0-42.5-17.5T420-580q0-25 17.5-42.5T480-640q25 0 42.5 17.5T540-580q0 25-17.5 42.5T480-520Zm0 17Z"/></svg>
-                                </div>
-                                <div class="flex-item flex-item-right">{{ total_employees }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-lg-4">
-                    <div class="card custom-card-shadow m-2">
-                        <div class="card-body">
-                            <div class="flex-container">
-                                <div class="flex-item flex-item-large">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M480-880q50 0 85 35t35 85q0 50-35 85t-85 35q-50 0-85-35t-35-85q0-50 35-85t85-35Zm0 280q47 0 93 11t83 31q38 19 61 45t23 57v232q0 17-8 33.5T710-160q-14 14-32.5 26T636-112v-90q0-38-52.5-62T480-288q-50 0-96.5 20.5T326-214q38 15 78 21t82 7h34v104q-7 2-14.5 2H490q-36 0-82.5-8T319-113q-42-17-70.5-44.5T220-224v-232q0-31 23-57t60-45q38-20 84-31t93-11Zm0 240q33 0 56.5-23.5T560-440q0-33-23.5-56.5T480-520q-33 0-56.5 23.5T400-440q0 33 23.5 56.5T480-360Z"/></svg>
-                                </div>
-                                <div class="flex-item flex-item-right">{{ total_clients }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
-                <div class="col-12 col-lg-4">
-                    <div class="card custom-card-shadow m-2">
-                        <div class="card-body">
-                            <div class="flex-container flex-container-center">
-                                <div class="flex-item flex-item-center">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Zm280 240q-17 0-28.5-11.5T440-440q0-17 11.5-28.5T480-480q17 0 28.5 11.5T520-440q0 17-11.5 28.5T480-400Zm-160 0q-17 0-28.5-11.5T280-440q0-17 11.5-28.5T320-480q17 0 28.5 11.5T360-440q0 17-11.5 28.5T320-400Zm320 0q-17 0-28.5-11.5T600-440q0-17 11.5-28.5T640-480q17 0 28.5 11.5T680-440q0 17-11.5 28.5T640-400ZM480-240q-17 0-28.5-11.5T440-280q0-17 11.5-28.5T480-320q17 0 28.5 11.5T520-280q0 17-11.5 28.5T480-240Zm-160 0q-17 0-28.5-11.5T280-280q0-17 11.5-28.5T320-320q17 0 28.5 11.5T360-280q0 17-11.5 28.5T320-240Zm320 0q-17 0-28.5-11.5T600-280q0-17 11.5-28.5T640-320q17 0 28.5 11.5T680-280q0 17-11.5 28.5T640-240Z"/></svg>
-                                </div>
-                                <div class="flex-item flex-item-center">{{ total_interventions }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-home.css', v=9) }}">
+{% endblock %}
+
+{% block page_banner %}{% endblock %}
+
+{% macro session_stats_section(title, stats) %}
+  <section class="dashboard-section" aria-label="{{ title }}">
+    <header class="section-header">
+      <h2>{{ title }}</h2>
+    </header>
+    <div class="session-grid">
+      {% for period, values in stats.items() %}
+        <article class="dashboard-card session-card">
+          <h3 class="stat-card-title">{{ period|replace('_', ' ')|title }}</h3>
+          <div class="stat-metrics">
+            <div class="metric-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span class="metric-value" data-count="{{ values.sessions }}" data-decimals="0">{{ values.sessions }}</span>
+              <span class="metric-label">Sessions</span>
             </div>
-
-            {% if current_user.user_type in ["admin", "super"] and current_user.position not in ['Therapist', 'Senior Therapist'] %}
-                
-                <!-- Monthly Earnings Graph -->
-                <div class="row mt-4">
-                    <div class="col-12">
-                        <div class="card custom-card-shadow m-2">
-                            <div class="card-body">
-                                <div style="height: 400px;">
-                                    <canvas id="earningsChart"></canvas>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-                <script>
-                        document.addEventListener('DOMContentLoaded', function() {
-                            const ctx = document.getElementById('earningsChart').getContext('2d');
-                            
-                            function updateChartColors() {
-                                // Get theme from body class
-                                const bodyElement = document.body;
-                                const htmlElement = document.documentElement;
-                                
-                                // Check for dark mode in multiple ways
-                                const isDarkMode = bodyElement.classList.contains('dark-mode') ||
-                                                 htmlElement.classList.contains('dark-mode') ||
-                                                 htmlElement.getAttribute('data-bs-theme') === 'dark';
-                                
-                                console.log('Theme detection:', {
-                                    'body-classes': Array.from(bodyElement.classList),
-                                    'html-classes': Array.from(htmlElement.classList),
-                                    'data-bs-theme': htmlElement.getAttribute('data-bs-theme'),
-                                    'is-dark-mode': isDarkMode
-                                });
-                                
-                                // Define colors based on theme
-                                const colors = {
-                                    light: {
-                                        text: '#000000',
-                                        grid: 'rgba(0, 0, 0, 0.1)',
-                                        background: '#ffffff',
-                                        border: 'rgba(0, 0, 0, 0.1)'
-                                    },
-                                    dark: {
-                                        text: '#ffffff',
-                                        grid: 'rgba(255, 255, 255, 0.1)',
-                                        background: '#333333',
-                                        border: 'rgba(255, 255, 255, 0.2)'
-                                    }
-                                };
-                                
-                                const theme = isDarkMode ? colors.dark : colors.light;
-                                
-                                return {
-                                    color: theme.text,
-                                    borderColor: theme.border,
-                                    gridColor: theme.grid,
-                                    backgroundColor: theme.background
-                                };
-                            }                        function createChart() {
-                            const themeColors = updateChartColors();
-                            console.log('Creating chart with colors:', themeColors);
-                            Chart.defaults.color = themeColors.color;
-                            Chart.defaults.borderColor = themeColors.borderColor;
-                            const chart = new Chart(ctx, {
-                            type: 'line',
-                            data: {
-                                labels: JSON.parse('{{ monthly_labels | tojson | safe }}'),
-                                datasets: [
-                                    {
-                                        label: 'Receivable',
-                                        data: JSON.parse('{{ monthly_total_invoices | tojson | safe }}'),
-                                        borderColor: '#17a2b8',
-                                        backgroundColor: 'rgba(23, 162, 184, 0.25)',
-                                        fill: true,
-                                        tension: 0.4,
-                                        order: 4
-                                    },
-                                    {
-                                        label: 'Received',
-                                        data: JSON.parse('{{ monthly_paid_invoices | tojson | safe }}'),
-                                        borderColor: '#606e30',
-                                        backgroundColor: 'rgba(40, 167, 69, 0.25)',
-                                        fill: true,
-                                        tension: 0.4,
-                                        order: 3
-                                    },
-                                    {
-                                        label: 'Paid',
-                                        data: JSON.parse('{{ monthly_paystubs | tojson | safe }}'),
-                                        borderColor: '#b7410e',
-                                        backgroundColor: 'rgba(220, 53, 69, 0.25)',
-                                        fill: true,
-                                        tension: 0.4,
-                                        order: 2
-                                    },
-                                    {
-                                        label: 'Earning',
-                                        data: JSON.parse('{{ monthly_earnings | tojson | safe }}'),
-                                        borderColor: '#d48717',
-                                        backgroundColor: 'rgba(255, 193, 7, 0.25)',
-                                        fill: true,
-                                        tension: 0.4,
-                                        order: 1
-                                    }
-                                ]
-                            },
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: false,
-                                color: themeColors.color,
-                                plugins: {
-                                    tooltip: {
-                                        backgroundColor: themeColors.backgroundColor,
-                                        titleColor: themeColors.color,
-                                        bodyColor: themeColors.color,
-                                        titleFont: {
-                                            size: 14,
-                                            weight: 'bold'
-                                        },
-                                        bodyFont: {
-                                            size: 13
-                                        },
-                                        padding: 12,
-                                        borderColor: themeColors.borderColor,
-                                        borderWidth: 1,
-                                        displayColors: true
-                                    },
-                                    title: {
-                                        display: true,
-                                        text: 'Financial Overview',
-                                        color: themeColors.color,
-                                        font: {
-                                            size: 18,
-                                            weight: 'bold'
-                                        },
-                                        padding: {
-                                            top: 10,
-                                            bottom: 20
-                                        }
-                                    },
-                                    legend: {
-                                        labels: {
-                                            usePointStyle: true,
-                                            pointStyle: 'line',
-                                            color: themeColors.color,
-                                            font: {
-                                                size: 14
-                                            },
-                                            padding: 15
-                                        }
-                                    },
-                                    tooltip: {
-                                        backgroundColor: themeColors.backgroundColor,
-                                        titleColor: themeColors.color,
-                                        titleFont: {
-                                            size: 14,
-                                            weight: 'bold'
-                                        },
-                                        bodyColor: themeColors.color,
-                                        bodyFont: {
-                                            size: 13
-                                        },
-                                        padding: 12,
-                                        borderColor: themeColors.borderColor,
-                                        borderWidth: 1,
-                                        callbacks: {
-                                            label: function(context) {
-                                                return ' ' +context.dataset.label + ': CAD ' + context.raw.toLocaleString('en-US', {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                });
-                                            }
-                                        }
-                                    }
-                                },
-                                scales: {
-                                    x: {
-                                        title: {
-                                            display: true,
-                                            text: 'Month',
-                                            color: themeColors.color,
-                                            font: {
-                                                size: 14,
-                                                weight: 'bold'
-                                            },
-                                            padding: {
-                                                top: 10
-                                            }
-                                        },
-                                        ticks: {
-                                            color: themeColors.color,
-                                            font: {
-                                                size: 12
-                                            }
-                                        },
-                                        grid: {
-                                            color: themeColors.gridColor
-                                        }
-                                    },
-                                    y: {
-                                        beginAtZero: true,
-                                        title: {
-                                            display: true,
-                                            text: 'Amount (CAD)',
-                                            color: themeColors.color,
-                                            font: {
-                                                size: 14,
-                                                weight: 'bold'
-                                            },
-                                            padding: {
-                                                bottom: 10
-                                            }
-                                        },
-                                        ticks: {
-                                            color: themeColors.color,
-                                            font: {
-                                                size: 12
-                                            },
-                                            callback: function(value) {
-                                                return value.toLocaleString('en-US', {
-                                                    minimumFractionDigits: 2,
-                                                    maximumFractionDigits: 2
-                                                });
-                                            }
-                                        },
-                                        grid: {
-                                            color: themeColors.gridColor
-                                        }
-                                    }
-                                }
-                            }
-                        });
-
-                            return chart;
-                        }
-
-                        let earningsChart = createChart();
-
-                        // Handle theme changes
-                        const themeObserver = new MutationObserver(() => {
-                            console.log('Theme change detected');
-                            const themeColors = updateChartColors();
-                            
-                            // Update chart options
-                            earningsChart.options.plugins.title.color = themeColors.color;
-                            earningsChart.options.plugins.legend.labels.color = themeColors.color;
-                            
-                            // Update scales
-                            earningsChart.options.scales.x.grid.color = themeColors.gridColor;
-                            earningsChart.options.scales.y.grid.color = themeColors.gridColor;
-                            earningsChart.options.scales.x.ticks.color = themeColors.color;
-                            earningsChart.options.scales.y.ticks.color = themeColors.color;
-                            earningsChart.options.scales.x.title.color = themeColors.color;
-                            earningsChart.options.scales.y.title.color = themeColors.color;
-                            
-                            // Update tooltip
-                            earningsChart.options.plugins.tooltip.backgroundColor = themeColors.backgroundColor;
-                            earningsChart.options.plugins.tooltip.titleColor = themeColors.color;
-                            earningsChart.options.plugins.tooltip.bodyColor = themeColors.color;
-                            earningsChart.options.plugins.tooltip.borderColor = themeColors.borderColor;
-                            
-                            // Force chart update
-                            earningsChart.update('none');
-                        });
-
-                        // Watch for theme changes in multiple ways
-                        const updateOnThemeChange = () => {
-                            console.log('Theme change detected');
-                            const themeColors = updateChartColors();
-                            if (earningsChart) {
-                                updateChartTheme(themeColors);
-                            }
-                        };
-
-                        // Observe HTML element
-                        themeObserver.observe(document.documentElement, {
-                            attributes: true,
-                            attributeFilter: ['data-bs-theme', 'class'],
-                            subtree: true
-                        });
-
-                        // Observe body element
-                        const bodyObserver = new MutationObserver(updateOnThemeChange);
-                        bodyObserver.observe(document.body, {
-                            attributes: true,
-                            attributeFilter: ['class'],
-                            subtree: true
-                        });
-
-                        // Listen for Bootstrap's theme change event
-                        document.addEventListener('ThemeChanged', updateOnThemeChange);
-                        
-                        // Listen for color scheme changes
-                        window.matchMedia('(prefers-color-scheme: dark)').addListener(updateOnThemeChange);
-
-                        // Function to update chart theme
-                        function updateChartTheme(themeColors) {
-                            console.log('Updating chart with colors:', themeColors);
-                            
-                            // Update global defaults
-                            Chart.defaults.color = themeColors.color;
-                            Chart.defaults.borderColor = themeColors.borderColor;
-                            
-                            // Update specific chart options
-                            earningsChart.options.color = themeColors.color;
-                            earningsChart.options.borderColor = themeColors.borderColor;
-                            
-                            // Update plugins
-                            earningsChart.options.plugins.title.color = themeColors.color;
-                            earningsChart.options.plugins.legend.labels.color = themeColors.color;
-                            
-                            // Update scales
-                            ['x', 'y'].forEach(axis => {
-                                earningsChart.options.scales[axis].grid.color = themeColors.gridColor;
-                                earningsChart.options.scales[axis].ticks.color = themeColors.color;
-                                earningsChart.options.scales[axis].title.color = themeColors.color;
-                            });
-                            
-                            // Update tooltip
-                            earningsChart.options.plugins.tooltip = {
-                                ...earningsChart.options.plugins.tooltip,
-                                backgroundColor: themeColors.backgroundColor,
-                                titleColor: themeColors.color,
-                                bodyColor: themeColors.color,
-                                borderColor: themeColors.borderColor
-                            };
-                            
-                            // Force a full chart redraw
-                            earningsChart.update('default');
-                        }
-
-                        // Log initial state
-                        console.log('Initial theme state:', {
-                            'data-bs-theme': document.documentElement.getAttribute('data-bs-theme'),
-                            'html-classes': document.documentElement.className,
-                            'body-classes': document.body.className
-                        });
-                    });
-                </script>
-            {% endif %}
-
-            {% if show_org_stats or show_user_stats %}
-            <div class="row g-4">
-                {% if show_org_stats %}
-                <!-- Organization Stats -->
-                <div class="col-12">
-                    <div class="card custom-card-shadow m-2">
-                        <div class="card-body">
-                            <h3 class="card-title card-title-centered">Organization Session Statistics</h3>
-                            <div class="row">
-                                {% for period, stats in org_stats.items() %}
-                                <div class="col-md-4 col-sm-6 mb-3">
-                                    <div class="card">
-                                        <div class="card-body">
-                                            <h5 class="card-title card-title-centered">{{ period|replace('_', ' ')|title }}</h5>
-                                            <div class="d-flex justify-content-around align-items-center mt-3">
-                                                <div class="text-center">
-                                                    <div class="d-flex align-items-center mb-1">
-                                                        <svg class="me-1" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Zm280 240q-17 0-28.5-11.5T440-440q0-17 11.5-28.5T480-480q17 0 28.5 11.5T520-440q0 17-11.5 28.5T480-400Z"/></svg>
-                                                        <span class="h5 mb-0">{{ stats.sessions }}</span>
-                                                    </div>
-                                                </div>
-                                                <div class="text-center">
-                                                    <div class="d-flex align-items-center mb-1">
-                                                        <svg class="me-1" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M360-840v-80h240v80H360Zm80 440h80v-240h-80v240Zm40 320q-74 0-139.5-28.5T226-186q-49-49-77.5-114.5T120-440q0-74 28.5-139.5T226-694q49-49 114.5-77.5T480-800q62 0 119 20t107 58l56-56 56 56-56 56q38 50 58 107t20 119q0 74-28.5 139.5T734-186q-49 49-114.5 77.5T480-80Zm0-80q116 0 198-82t82-198q0-116-82-198t-198-82q-116 0-198 82t-82 198q0 116 82 198t198 82Zm0-280Z"/></svg>
-                                                        <span class="h5 mb-0">{{ "%.2f"|format(stats.hours) }}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
-
-                {% if show_user_stats %}
-                <!-- User Stats -->
-                <div class="col-12">
-                    <div class="card custom-card-shadow m-2">
-                        <div class="card-body">
-                            <h3 class="card-title card-title-centered">Your Session Statistics</h3>
-                            <div class="row">
-                                {% for period, stats in user_stats.items() %}
-                                <div class="col-md-4 col-sm-6 mb-3">
-                                    <div class="card">
-                                        <div class="card-body">
-                                            <h5 class="card-title card-title-centered">{{ period|replace('_', ' ')|title }}</h5>
-                                            <div class="d-flex justify-content-around align-items-center mt-3">
-                                                <div class="text-center">
-                                                    <div class="d-flex align-items-center mb-1">
-                                                        <svg class="me-1" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Zm280 240q-17 0-28.5-11.5T440-440q0-17 11.5-28.5T480-480q17 0 28.5 11.5T520-440q0 17-11.5 28.5T480-400Z"/></svg>
-                                                        <span class="h5 mb-0">{{ stats.sessions }}</span>
-                                                    </div>
-                                                </div>
-                                                <div class="text-center">
-                                                    <div class="d-flex align-items-center mb-1">
-                                                        <svg class="me-1" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M360-840v-80h240v80H360Zm80 440h80v-240h-80v240Zm40 320q-74 0-139.5-28.5T226-186q-49-49-77.5-114.5T120-440q0-74 28.5-139.5T226-694q49-49 114.5-77.5T480-800q62 0 119 20t107 58l56-56 56 56-56 56q38 50 58 107t20 119q0 74-28.5 139.5T734-186q-49 49-114.5 77.5T480-80Zm0-80q116 0 198-82t82-198q0-116-82-198t-198-82q-116 0-198 82t-82 198q0 116 82 198t198 82Zm0-280Z"/></svg>
-                                                        <span class="h5 mb-0">{{ "%.2f"|format(stats.hours) }}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
+            <div class="metric-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span class="metric-value" data-count="{{ values.hours }}" data-decimals="2">{{ "%.2f"|format(values.hours) }}</span>
+              <span class="metric-label">Hours</span>
             </div>
-            {% endif %}
-
-        {% else %}
-            <div class="container-fluid py-2">
-                <h2>ABA Record Management System</h2>
-                <h5>A comprehensive ABA Business Management tool for Employee management, Client management, Session recording, and Invoicing</h5>
-                <p>Quite useful suite of features!</p>
-                <div class="py-2">
-                    <p>You need to be logged in to use this web application.</p>
-                    <p>Please <a href="{{ url_for('auth') }}" class="action-link">login</a> or <a href="{{ url_for('auth') }}?tab=register" class="action-link">register</a> to continue.</p>
-                </div>
-            </div>
-        {% endif %}
+          </div>
+        </article>
+      {% endfor %}
     </div>
+  </section>
+{% endmacro %}
+
+{% block content %}
+  <div class="dashboard-home">
+    {% if current_user.is_authenticated %}
+      <header class="page-header">
+        <div>
+          <h1 class="page-title" id="dashboardGreeting" data-user-name="{{ current_user.firstname or current_user.email }}">
+            Hello, {{ current_user.firstname or current_user.email }}
+          </h1>
+        </div>
+        <div class="dashboard-actions">
+          <button class="dashboard-button dashboard-button-outline" type="button" onclick="window.print()" title="Print dashboard" aria-label="Print dashboard">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span class="dashboard-button-label">Print</span>
+          </button>
+          {% if current_user.user_type in ["admin", "super"] and current_user.position not in ['Therapist', 'Senior Therapist'] %}
+            <button class="dashboard-button dashboard-button-primary" id="downloadFinancialReport" type="button" title="Download financial report" aria-label="Download financial report">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span class="dashboard-button-label">Download Report</span>
+            </button>
+          {% endif %}
+        </div>
+      </header>
+
+      {% if current_user.user_type in ["admin", "super"] %}
+        <section class="dashboard-overview{% if current_user.position not in ['Therapist', 'Senior Therapist'] %} dashboard-overview-with-chart{% endif %}" aria-label="Organization overview">
+          <div class="organization-kpi-stack">
+            <article class="dashboard-card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Employees</span>
+                <span class="kpi-icon-box" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <polyline points="17 11 19 13 23 9"></polyline>
+                  </svg>
+                </span>
+              </div>
+              <div class="kpi-donut">
+                <p class="kpi-value" data-count="{{ total_employees }}">{{ total_employees }}</p>
+              </div>
+            </article>
+
+            <article class="dashboard-card kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Clients</span>
+                <span class="kpi-icon-box" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="kpi-donut">
+                <p class="kpi-value" data-count="{{ total_clients }}">{{ total_clients }}</p>
+              </div>
+            </article>
+          </div>
+
+          {% if current_user.position not in ['Therapist', 'Senior Therapist'] %}
+            <section class="dashboard-card financial-card" aria-labelledby="financialOverviewTitle">
+              <header class="financial-header">
+                <h2 id="financialOverviewTitle">Financial Overview (CAD)</h2>
+                <div class="chart-legend" aria-label="Chart series">
+                  <span class="legend-item"><i class="legend-dot dot-earning"></i>Earning</span>
+                  <span class="legend-item"><i class="legend-dot dot-paid"></i>Paid</span>
+                  <span class="legend-item"><i class="legend-dot dot-received"></i>Received</span>
+                  <span class="legend-item"><i class="legend-dot dot-receivable"></i>Receivable</span>
+                </div>
+              </header>
+              <div class="chart-wrapper">
+                <canvas id="earningsChart" aria-label="Monthly financial overview chart" role="img"></canvas>
+              </div>
+            </section>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      {% if show_org_stats %}
+        {{ session_stats_section('Organization Session Statistics', org_stats) }}
+      {% endif %}
+
+      {% if show_user_stats %}
+        {{ session_stats_section('Your Session Statistics', user_stats) }}
+      {% endif %}
+    {% else %}
+      <section class="dashboard-card dashboard-guest">
+        <h1>ABA Record Management System</h1>
+        <p>You need to be logged in to use this web application.</p>
+        <a href="{{ url_for('auth') }}">Sign in</a>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {% if current_user.is_authenticated %}
+    <script>
+      (function () {
+        var heading = document.getElementById('dashboardGreeting');
+        if (!heading) return;
+
+        var hour = new Date().getHours();
+        var greeting = hour >= 5 && hour < 12
+          ? 'Good morning'
+          : hour >= 12 && hour < 17
+            ? 'Good afternoon'
+            : 'Good evening';
+
+        heading.textContent = greeting + ', ' + heading.dataset.userName;
+      })();
+    </script>
+  {% endif %}
+  {% if current_user.is_authenticated %}
+    <script>
+      (function () {
+        var counters = document.querySelectorAll(".dashboard-home .kpi-value[data-count], .dashboard-home .metric-value[data-count]");
+        var duration = 1200;
+        var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        counters.forEach(function (counter) {
+          var target = Number(counter.dataset.count);
+          if (!Number.isFinite(target) || target < 0) return;
+          var decimals = Number(counter.dataset.decimals || 0);
+          var scale = Math.pow(10, decimals);
+          var donut = counter.closest(".kpi-donut");
+          if (reducedMotion) {
+            if (donut && target > 0) donut.style.setProperty("--count-progress", "100%");
+            return;
+          }
+
+          counter.textContent = "0";
+          if (donut) donut.style.setProperty("--count-progress", "0%");
+          var start = performance.now();
+
+          function updateCount(timestamp) {
+            var progress = Math.min((timestamp - start) / duration, 1);
+            var easedProgress = 1 - Math.pow(1 - progress, 3);
+            counter.textContent = (Math.round(target * easedProgress * scale) / scale).toFixed(decimals);
+            if (donut) {
+              donut.style.setProperty("--count-progress", (target > 0 ? easedProgress * 100 : 0) + "%");
+            }
+            if (progress < 1) requestAnimationFrame(updateCount);
+          }
+
+          requestAnimationFrame(updateCount);
+        });
+      })();
+    </script>
+  {% endif %}
+  {% if current_user.is_authenticated and current_user.user_type in ["admin", "super"] and current_user.position not in ['Therapist', 'Senior Therapist'] %}
+    <script id="financialChartData" type="application/json">
+      {{ {
+        "labels": monthly_labels,
+        "receivable": monthly_total_invoices,
+        "received": monthly_paid_invoices,
+        "paid": monthly_paystubs,
+        "earning": monthly_earnings
+      }|tojson }}
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/home-dashboard.js', v=3) }}" defer></script>
+  {% endif %}
 {% endblock %}

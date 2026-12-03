@@ -70,15 +70,28 @@ def list_invoices():
         # Get pagination parameters
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 10, type=int)
+        selected_client_id = request.args.get('client', type=int)
         
-        # Paginate invoices
-        pagination = Invoice.query.order_by(Invoice.invoiced_date.desc()).paginate(
+        query = Invoice.query
+        if selected_client_id:
+            query = query.filter(Invoice.client_id == selected_client_id)
+
+        pagination = query.order_by(Invoice.invoiced_date.desc()).paginate(
             page=page, per_page=per_page, error_out=False
         )
         invoices = pagination.items
+        clients = Client.query.order_by(Client.firstname, Client.lastname).all()
         
         settings = get_org_settings()
-        return render_template('list_invoices.html', invoices=invoices, pagination=pagination, per_page=per_page, org_name=settings['org_name'])
+        return render_template(
+            'list_invoices.html',
+            invoices=invoices,
+            pagination=pagination,
+            per_page=per_page,
+            clients=clients,
+            selected_client_id=selected_client_id,
+            org_name=settings['org_name']
+        )
     else:
         abort(403)
 

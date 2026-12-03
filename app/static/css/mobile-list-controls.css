@@ -1,0 +1,51 @@
+.mobile-list-controls {
+  flex: 0 0 auto;
+}
+
+.mobile-list-controls-toggle {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .mobile-list-controls {
+    border-bottom: 1px solid var(--app-shell-border, rgba(0, 0, 0, 0.15));
+  }
+
+  .mobile-list-controls-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    color: var(--app-shell-text, #212529);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .mobile-list-controls-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-list-controls-toggle::after {
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    content: "";
+    transform: rotate(45deg);
+    transition: transform 0.15s ease;
+  }
+
+  .mobile-list-controls[open] > .mobile-list-controls-toggle::after {
+    transform: rotate(225deg);
+  }
+
+  .mobile-list-controls:not([open]) > .mobile-list-controls-content {
+    display: none !important;
+  }
+
+  .mobile-list-controls[open] > .mobile-list-controls-content {
+    display: block !important;
+  }
+}
