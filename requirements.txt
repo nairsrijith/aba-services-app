@@ -1,6 +1,6 @@
 alembic==1.16.4
 blinker==1.9.0
-brotli==1.1.0
+brotli==1.2.1
 cffi==1.17.1
 click==8.1.8
 colorama==0.4.6
@@ -13,7 +13,7 @@ flask-login==0.6.3
 flask-migrate==4.1.0
 flask-sqlalchemy==3.1.1
 flask-wtf==1.2.2
-fonttools==4.59.0
+fonttools==4.60.2
 google-api-python-client
 google-auth
 google-auth-httplib2
@@ -32,13 +32,13 @@ pyphen==0.17.2
 psycopg2-binary>=2.9
 setuptools==78.1.1
 sqlalchemy==2.0.41
-tinycss2==1.4.0
+tinycss2>=1.5.0
 tinyhtml5==2.0.0
 tk
 typing-extensions==4.14.1
 tzdata
 vc
-weasyprint==66.0
+weasyprint==70.0
 webencodings==0.5.1
 werkzeug==3.1.3
 wheel==0.45.1
