@@ -8,14 +8,14 @@
   <div class="employee-form-page">
     <header class="employee-form-header">
       <div class="employee-form-heading">
-        <a class="employee-form-back-link" href="{{ url_for('clients.list_clients') }}">
+        <a class="employee-form-back-link" href="{{ url_for('clients.client_cards') }}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
           Clients
         </a>
         <h1 class="employee-form-title">Add Client</h1>
       </div>
       <div class="employee-form-header-actions">
-        <a class="employee-form-button employee-form-button-outline" href="{{ url_for('clients.list_clients') }}">Cancel</a>
+        <a class="employee-form-button employee-form-button-outline" href="{{ url_for('clients.client_cards') }}">Cancel</a>
         {{ form.submit(class="employee-form-button employee-form-button-primary", value="Save Client", form="clientForm") }}
       </div>
     </header>

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block body_class %} employee-record-form-page{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=11) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/client-info.css', v=1) }}">
+{% endblock %}
+{% block page_banner %}{% endblock %}
+{% block content %}
+{% macro disabled_field(name, label, value, input_type='text') %}
+<div class="employee-form-field">
+  <label class="employee-form-label" for="employee-{{ name }}">{{ label }}</label>
+  <input id="employee-{{ name }}" class="employee-form-control" type="{{ input_type }}" value="{{ value if value is not none else '' }}" disabled>
+</div>
+{% endmacro %}
+{% set state_names = {
+  'AB': 'Alberta', 'BC': 'British Columbia', 'MB': 'Manitoba',
+  'NB': 'New Brunswick', 'NL': 'Newfoundland and Labrador',
+  'NS': 'Nova Scotia', 'ON': 'Ontario', 'PE': 'Prince Edward Island',
+  'QC': 'Quebec', 'SK': 'Saskatchewan', 'NT': 'Northwest Territories',
+  'NU': 'Nunavut', 'YT': 'Yukon'
+} %}
+<div class="employee-form-page">
+  <header class="employee-form-header">
+    <div class="employee-form-heading">
+      <a class="employee-form-back-link" href="{{ url_for('employees.list_employees', **request.args.to_dict()) }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        Employees
+      </a>
+      <h1 class="employee-form-title">Employee Details</h1>
+    </div>
+    <div class="employee-form-header-actions">
+      <a class="employee-form-button employee-form-button-primary" href="{{ url_for('employees.update_employee', employee_id=employee.id) }}">Edit Employee</a>
+    </div>
+  </header>
+
+  <section class="client-info-dashboard" aria-label="Employee monthly charts">
+    <div class="client-info-chart-grid">
+      <article class="client-info-chart-card">
+        <h3>No. of Sessions</h3>
+        <div class="client-info-chart-wrap">
+          <canvas id="employeeSessionCountChart" role="img" aria-label="Number of sessions taken per month for the last 12 months"></canvas>
+        </div>
+      </article>
+      <article class="client-info-chart-card">
+        <h3>Session hours</h3>
+        <div class="client-info-chart-wrap">
+          <canvas id="employeeSessionHoursChart" role="img" aria-label="Session hours per month for the last 12 months"></canvas>
+        </div>
+      </article>
+      <article class="client-info-chart-card">
+        <h3>Invoice and Pay (CAD)</h3>
+        <div class="client-info-chart-wrap">
+          <canvas id="employeeIncomeChart" role="img" aria-label="Invoiced to client and employee pay per month for the last 12 months"></canvas>
+        </div>
+      </article>
+    </div>
+  </section>
+  <script type="application/json" id="employeeMonthlyChartData">{{ monthly_chart_data|tojson }}</script>
+
+  <div class="employee-record-form">
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Personal Information</h2>
+        <p class="employee-form-card-description">Identity and contact details</p>
+      </header>
+      <div class="employee-form-grid">
+        {{ disabled_field('firstname', 'First Name', employee.firstname) }}
+        {{ disabled_field('lastname', 'Last Name', employee.lastname) }}
+        {{ disabled_field('email', 'Email', employee.email, 'email') }}
+        {{ disabled_field('cell', 'Phone', employee.cell|format_phone, 'tel') }}
+      </div>
+    </section>
+
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Employment Details</h2>
+        <p class="employee-form-card-description">Designation and credentials</p>
+      </header>
+      <div class="employee-form-grid">
+        {{ disabled_field('position', 'Position', employee.position) }}
+        {{ disabled_field('rba_number', 'RBA Number', employee.rba_number or 'N/A') }}
+        {{ disabled_field('status', 'Employment Status', 'Active' if employee.is_active else 'Inactive') }}
+      </div>
+    </section>
+
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Address</h2>
+        <p class="employee-form-card-description">Primary residential address</p>
+      </header>
+      <div class="employee-form-grid">
+        {{ disabled_field('address1', 'Address', employee.address1, 'text') }}
+        {{ disabled_field('address2', 'Address 2', employee.address2, 'text') }}
+        {{ disabled_field('city', 'City', employee.city) }}
+        {{ disabled_field('state', 'State', state_names.get(employee.state, employee.state)) }}
+        {{ disabled_field('zipcode', 'Postal Code', employee.zipcode) }}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/employee-info-dashboard.js', v=2) }}"></script>
+{% endblock %}

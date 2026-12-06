@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, abort, flash, request
 from app import db
-from app.models import Client, Employee, Intervention, Invoice, PayRate, PayStubItem
+from app.models import Activity, Client, Employee, Intervention, Invoice, PayRate, PayStubItem
 from app.clients.forms import AddClientForm, UpdateClientForm
 from flask_login import login_required, current_user
 from app.utils.settings_utils import get_org_settings
@@ -67,7 +67,7 @@ def add_client():
             )
             db.session.add(new_client)
             db.session.commit()
-            return redirect(url_for('clients.list_clients'))
+            return redirect(url_for('clients.client_cards'))
         settings = get_org_settings()
         return render_template('add.html', form=form, org_name=settings['org_name'])
     else:
@@ -83,12 +83,12 @@ def deactivate_client(client_id):
         open_invoices = Invoice.query.filter_by(client_id=client.id).filter(Invoice.status != 'Paid').all()
         if open_invoices:
             flash('Cannot deactivate client with unpaid invoices. Please resolve all invoices first.', 'danger')
-            return redirect(url_for('clients.list_clients'))
+            return redirect(url_for('clients.client_cards'))
             
         client.is_active = False
         db.session.commit()
         flash('Client has been deactivated.', 'success')
-        return redirect(url_for('clients.list_clients'))
+        return redirect(url_for('clients.client_cards'))
     else:
         abort(403)
 
@@ -106,7 +106,7 @@ def reactivate_client(client_id):
         client.is_active = True
         db.session.commit()
         flash('Client has been reactivated.', 'success')
-        return redirect(url_for('clients.list_clients'))
+        return redirect(url_for('clients.client_cards'))
     else:
         abort(403)
 
@@ -115,8 +115,6 @@ def reactivate_client(client_id):
 @login_required
 def list_clients():
     if current_user.is_authenticated and current_user.user_type in ["admin", "super"]:
-        page = request.args.get('page', 1, type=int)
-        per_page = request.args.get('per_page', 10, type=int)  # default to 10
         # Search query (client name or parent name/email)
         q = request.args.get('q', '').strip()
         # Respect the `show_inactive` toggle: when not set, only show active clients.
@@ -146,9 +144,9 @@ def list_clients():
                 )
             )
 
-        # Always order results for consistent pagination
+        # Always order results consistently
         query = query.order_by(Client.is_active.desc(), Client.firstname, Client.lastname)
-        clients_pagination = query.paginate(page=page, per_page=per_page, error_out=False)
+        clients = query.all()
         settings = get_org_settings()
         
         # Fetch selected client info if available
@@ -256,12 +254,8 @@ def list_clients():
                 }
         
         return render_template(
-            'client_list_info.html',
-            clients=clients_pagination.items,
-            pagination=clients_pagination,
-            per_page=per_page,
-            selected_client_id=selected_client_id,
-            selected_client_data=selected_client_data,
+            'client_cards.html',
+            clients=clients,
             org_name=settings['org_name']
         )
     else:
@@ -351,6 +345,58 @@ def client_info(client_id):
         invoiced_year, paid_year, pending_year = compute_stats(invoices_year)
         invoiced_month, paid_month, pending_month = compute_stats(invoices_month)
 
+        month_starts = []
+        current_month_index = today.year * 12 + today.month - 1
+        for months_ago in range(11, -1, -1):
+            year, month_index = divmod(current_month_index - months_ago, 12)
+            month_starts.append(date(year, month_index + 1, 1))
+
+        monthly_stats = {
+            (month.year, month.month): {
+                'sessions': 0,
+                'therapist_sessions': 0,
+                'supervisory_sessions': 0,
+                'hours': 0.0,
+                'therapist_hours': 0.0,
+                'supervisory_hours': 0.0,
+                'invoice_amount': 0.0
+            }
+            for month in month_starts
+        }
+
+        activity_categories = {
+            activity.activity_name: activity.activity_category
+            for activity in Activity.query.all()
+        }
+        for intervention in all_sessions:
+            if intervention.date:
+                month_stat = monthly_stats.get((intervention.date.year, intervention.date.month))
+                if month_stat:
+                    month_stat['sessions'] += 1
+                    month_stat['hours'] += intervention.duration or 0.0
+                    category = activity_categories.get(intervention.intervention_type)
+                    if category == 'Therapy':
+                        month_stat['therapist_sessions'] += 1
+                        month_stat['therapist_hours'] += intervention.duration or 0.0
+                    elif category == 'Supervision':
+                        month_stat['supervisory_sessions'] += 1
+                        month_stat['supervisory_hours'] += intervention.duration or 0.0
+
+        for invoice in invoices:
+            if invoice.invoiced_date:
+                month_stat = monthly_stats.get((invoice.invoiced_date.year, invoice.invoiced_date.month))
+                if month_stat:
+                    month_stat['invoice_amount'] += invoice.total_cost or 0.0
+
+        monthly_chart_data = {
+            'labels': [month.strftime('%b') for month in month_starts],
+            'therapist_session_counts': [monthly_stats[(month.year, month.month)]['therapist_sessions'] for month in month_starts],
+            'supervisory_session_counts': [monthly_stats[(month.year, month.month)]['supervisory_sessions'] for month in month_starts],
+            'therapist_session_hours': [round(monthly_stats[(month.year, month.month)]['therapist_hours'], 2) for month in month_starts],
+            'supervisory_session_hours': [round(monthly_stats[(month.year, month.month)]['supervisory_hours'], 2) for month in month_starts],
+            'invoice_amounts': [round(monthly_stats[(month.year, month.month)]['invoice_amount'], 2) for month in month_starts]
+        }
+
         return render_template(
             'client_info.html',
             client=client,
@@ -370,6 +416,44 @@ def client_info(client_id):
                 'year': {'sessions': sessions_year_count, 'hours': sessions_year_hours},
                 'month': {'sessions': sessions_month_count, 'hours': sessions_month_hours}
             },
+            monthly_chart_data=monthly_chart_data,
+            org_name=get_org_settings()['org_name']
+        )
+    else:
+        abort(403)
+
+
+@clients_bp.route('/cards', methods=['GET'])
+@login_required
+def client_cards():
+    if current_user.is_authenticated and current_user.user_type in ["admin", "super"]:
+        q = request.args.get('q', '').strip()
+        show_inactive = request.args.get('show_inactive', '0')
+
+        query = Client.query
+        if show_inactive != '1':
+            query = query.filter_by(is_active=True)
+
+        if q:
+            like_q = f"%{q}%"
+            query = query.filter(
+                db.or_(
+                    Client.firstname.ilike(like_q),
+                    Client.lastname.ilike(like_q),
+                    Client.parentname.ilike(like_q),
+                    Client.parentemail.ilike(like_q),
+                    Client.parentemail2.ilike(like_q),
+                    Client.city.ilike(like_q)
+                )
+            )
+
+        clients = query.order_by(
+            Client.is_active.desc(), Client.firstname, Client.lastname
+        ).all()
+
+        return render_template(
+            'client_cards.html',
+            clients=clients,
             org_name=get_org_settings()['org_name']
         )
     else:
@@ -386,25 +470,25 @@ def delete_client(client_id):
         interventions = Intervention.query.filter_by(client_id=client.id).all()
         if interventions:
             flash('Cannot delete client with associated interventions. Please delete interventions first.', 'danger')
-            return redirect(url_for('clients.list_clients'))
+            return redirect(url_for('clients.client_cards'))
         
         # Check for invoices
         invoices = Invoice.query.filter_by(client_id=client.id).all()
         if invoices:
             flash('Cannot delete client with associated invoices. Please delete invoices first.', 'danger')
-            return redirect(url_for('clients.list_clients'))
+            return redirect(url_for('clients.client_cards'))
             
         # Check for pay rates
         pay_rates = PayRate.query.filter_by(client_id=client.id).all()
         if pay_rates:
             flash('Cannot delete client with associated pay rates. Please delete pay rates first.', 'danger')
-            return redirect(url_for('clients.list_clients'))
+            return redirect(url_for('clients.client_cards'))
             
         # Check for pay stub items
         pay_stub_items = PayStubItem.query.filter_by(client_id=client.id).all()
         if pay_stub_items:
             flash('Cannot delete client with associated pay stubs. Please delete pay stubs first.', 'danger')
-            return redirect(url_for('clients.list_clients'))
+            return redirect(url_for('clients.client_cards'))
 
         # If no dependencies found, proceed with deletion
         try:
@@ -415,7 +499,7 @@ def delete_client(client_id):
             db.session.rollback()
             flash('Error deleting client. Please try again.', 'danger')
             
-        return redirect(url_for('clients.list_clients'))
+        return redirect(url_for('clients.client_cards'))
     else:
         abort(403)
 
@@ -499,7 +583,7 @@ def update_client(client_id):
             client.cost_therapy = form.cost_therapy.data or 0
             db.session.commit()
             flash('Client record updated successfully.', 'success')
-            return redirect(url_for('clients.list_clients'))
+            return redirect(url_for('clients.client_cards'))
         settings = get_org_settings()
         return render_template('update.html', form=form, client=client, org_name=settings['org_name'])
     else:

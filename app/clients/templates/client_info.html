@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block body_class %} client-record-form-page{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=11) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/client-info.css', v=1) }}">
+{% endblock %}
+{% block page_banner %}{% endblock %}
+{% block content %}
+{% macro disabled_field(name, label, value, input_type='text', field_class='') %}
+<div class="employee-form-field {{ field_class }}">
+  <label class="employee-form-label" for="client-{{ name }}">{{ label }}</label>
+  <input id="client-{{ name }}" class="employee-form-control" type="{{ input_type }}" value="{{ value if value is not none else '' }}" {% if input_type == 'number' %}step="0.01"{% endif %} disabled>
+</div>
+{% endmacro %}
+{% set legacy_parent_parts = (client.parentname or '').split() %}
+{% set parent1_firstname = client.parent_firstname or (legacy_parent_parts[0] if legacy_parent_parts else '') %}
+{% set parent1_lastname = client.parent_lastname or (legacy_parent_parts[1:]|join(' ') if legacy_parent_parts|length > 1 else '') %}
+{% set state_names = {
+  'AB': 'Alberta', 'BC': 'British Columbia', 'MB': 'Manitoba',
+  'NB': 'New Brunswick', 'NL': 'Newfoundland and Labrador',
+  'NS': 'Nova Scotia', 'ON': 'Ontario', 'PE': 'Prince Edward Island',
+  'QC': 'Quebec', 'SK': 'Saskatchewan', 'NT': 'Northwest Territories',
+  'NU': 'Nunavut', 'YT': 'Yukon'
+} %}
+<div class="employee-form-page">
+  <header class="employee-form-header">
+    <div class="employee-form-heading">
+      <a class="employee-form-back-link" href="{{ url_for('clients.client_cards', **request.args.to_dict()) }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        Clients
+      </a>
+      <h1 class="employee-form-title">Client Details</h1>
+    </div>
+    <div class="employee-form-header-actions">
+      <a class="employee-form-button employee-form-button-primary" href="{{ url_for('clients.update_client', client_id=client.id) }}">Edit Client</a>
+    </div>
+  </header>
+
+  <section class="client-info-dashboard" aria-label="Client charts">
+    <div class="client-info-chart-grid">
+      <article class="client-info-chart-card">
+        <h3>No. of Sessions</h3>
+        <div class="client-info-chart-wrap">
+          <canvas id="clientSessionCountChart" role="img" aria-label="Number of sessions per month for the last 12 months"></canvas>
+        </div>
+      </article>
+      <article class="client-info-chart-card">
+        <h3>Session hours</h3>
+        <div class="client-info-chart-wrap">
+          <canvas id="clientSessionHoursChart" role="img" aria-label="Session hours per month for the last 12 months"></canvas>
+        </div>
+      </article>
+      <article class="client-info-chart-card">
+        <h3>Invoice amount (CAD)</h3>
+        <div class="client-info-chart-wrap">
+          <canvas id="clientInvoiceAmountChart" role="img" aria-label="Invoice amount per month for the last 12 months"></canvas>
+        </div>
+      </article>
+    </div>
+  </section>
+  <script type="application/json" id="clientMonthlyChartData">{{ monthly_chart_data|tojson }}</script>
+
+  <div class="employee-record-form">
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Personal Information</h2>
+        <p class="employee-form-card-description">Basic identity and client details</p>
+      </header>
+      <div class="employee-form-grid">
+        {{ disabled_field('firstname', 'First Name', client.firstname) }}
+        {{ disabled_field('lastname', 'Last Name', client.lastname) }}
+        {{ disabled_field('dob', 'Date of Birth', client.dob.isoformat() if client.dob else '', 'date') }}
+        {{ disabled_field('gender', 'Gender', client.gender) }}
+      </div>
+    </section>
+
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Contact Information</h2>
+        <p class="employee-form-card-description">Parent and guardian contact details</p>
+      </header>
+      <div class="employee-form-grid">
+        <h3 class="client-form-subsection-title">Parent/Guardian 1 <span class="client-form-subsection-badge">Billing</span></h3>
+        {{ disabled_field('parent_firstname', 'Parent First Name', parent1_firstname) }}
+        {{ disabled_field('parent_lastname', 'Parent Last Name', parent1_lastname) }}
+        {{ disabled_field('parent_email', 'Parent Email', client.get_parent1_email(), 'email') }}
+        {{ disabled_field('parent_cell', 'Parent Phone', client.get_parent1_phone()|format_phone, 'tel') }}
+
+        <h3 class="client-form-subsection-title">Parent/Guardian 2 <span class="client-form-subsection-badge client-form-subsection-badge-muted">Optional</span></h3>
+        {{ disabled_field('parent2_firstname', 'Second Parent First Name', client.parent2_firstname) }}
+        {{ disabled_field('parent2_lastname', 'Second Parent Last Name', client.parent2_lastname) }}
+        {{ disabled_field('parent2_email', 'Second Parent Email', client.parent2_email, 'email') }}
+        {{ disabled_field('parent2_cell', 'Second Parent Phone', client.parent2_cell|format_phone, 'tel') }}
+      </div>
+    </section>
+
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Address</h2>
+        <p class="employee-form-card-description">Primary residential address</p>
+      </header>
+      <div class="employee-form-grid">
+        {{ disabled_field('address1', 'Address', client.address1, 'text', 'employee-form-field-wide') }}
+        {{ disabled_field('address2', 'Address 2', client.address2, 'text', 'employee-form-field-wide') }}
+        {{ disabled_field('city', 'City', client.city) }}
+        {{ disabled_field('state', 'State', state_names.get(client.state, client.state)) }}
+        {{ disabled_field('zipcode', 'Zipcode', client.zipcode) }}
+      </div>
+    </section>
+
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Engagement &amp; Care</h2>
+        <p class="employee-form-card-description">Assigned supervisor and service costs</p>
+      </header>
+      <div class="employee-form-grid">
+        {{ disabled_field('supervisor', 'Supervisor', (client.supervisor.firstname ~ ' ' ~ client.supervisor.lastname ~ (' (Inactive)' if not client.supervisor.is_active else '')) if client.supervisor else 'N/A') }}
+        {{ disabled_field('cost_supervision', 'Supervision Cost', '%.2f'|format(client.cost_supervision or 0), 'number') }}
+        {{ disabled_field('cost_therapy', 'Therapy Cost', '%.2f'|format(client.cost_therapy or 0), 'number') }}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/client-info-dashboard.js', v=1) }}"></script>
+{% endblock %}
