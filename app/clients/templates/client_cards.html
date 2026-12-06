@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block body_class %} directory-list-shell{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=46) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
+<script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
+{% endblock %}
+{% block page_banner %}{% endblock %}
+{% block content %}
+<div class="directory-page client-directory-page client-cards-page">
+  <header class="directory-page-header">
+    <h1 class="directory-page-title">Clients</h1>
+    <div class="directory-page-actions">
+      {% if current_user.position == 'Administrator' %}
+      <a href="{{ url_for('reports.clients_report') }}" class="directory-page-action directory-page-action-icon" title="Client Report" aria-label="Client Report">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3v18h18M8 16v-5m4 5V7m4 9v-8m4 8V5"/></svg>
+      </a>
+      {% endif %}
+      <a href="{{ url_for('clients.add_client') }}" class="directory-add-btn" title="Add Client" aria-label="Add Client">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <section class="directory-card">
+    <details class="mobile-list-controls" open>
+      <summary class="mobile-list-controls-toggle">List options</summary>
+      <div class="mobile-list-controls-content">
+        <div class="directory-header">
+          <form method="get" class="directory-filter-form">
+            <input type="hidden" name="q" value="{{ request.args.get('q', '') }}">
+            <div class="directory-inactive-toggle">
+              <input type="checkbox" class="directory-inactive-checkbox" id="show_inactive" name="show_inactive" value="1"
+                {% if request.args.get('show_inactive') == '1' %}checked{% endif %}
+                onchange="this.form.submit()">
+              <label class="directory-inactive-label" for="show_inactive" title="Toggle inactive clients">
+                <svg class="directory-eye-hidden" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="m3 3 18 18"/></svg>
+                <svg class="directory-eye-visible" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                <span>Inactive</span>
+              </label>
+            </div>
+          </form>
+          <form method="get" class="directory-search-form">
+            <label class="directory-search-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              <input type="search" class="directory-search-input" name="q" placeholder="Search clients (name, parent, city)" value="{{ request.args.get('q','') }}" aria-label="Search clients">
+            </label>
+            <button class="directory-search-button" type="submit" aria-label="Search clients" title="Search clients">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            </button>
+            <input type="hidden" name="show_inactive" value="{{ request.args.get('show_inactive', '0') }}">
+          </form>
+        </div>
+      </div>
+    </details>
+
+    {% if clients %}
+    <div class="client-card-grid">
+      {% for client in clients %}
+      {% set has_second_parent = client.parent2_firstname or client.parent2_lastname or client.parent2_email or client.parent2_cell or client.parentemail2 %}
+      <article class="client-directory-card{% if not client.is_active %} is-inactive{% endif %}"
+        tabindex="0" role="group" aria-label="Client card for {{ client.firstname }} {{ client.lastname or '' }}. Press Enter or Space to flip.">
+        <div class="client-directory-card-inner">
+          <div class="client-directory-card-face client-directory-card-front">
+            <div class="client-directory-card-heading">
+              <span class="directory-person-avatar">
+                {{ (client.firstname[:1] ~ (client.lastname[:1] if client.lastname else ''))|upper }}
+                <span class="directory-status-dot {% if client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" role="img" aria-label="{{ 'Active' if client.is_active else 'Inactive' }}"></span>
+              </span>
+              <div>
+                <h2>{{ client.firstname }} {{ client.lastname or '' }}</h2>
+                <span class="client-directory-card-location">{{ [client.city, client.state] | select | join(', ') or 'N/A' }}</span>
+              </div>
+            </div>
+            <section class="client-directory-parent-card" aria-label="Parent details">
+              <header class="client-directory-parent-card-header">
+                <h3 class="client-directory-parent-card-title">Primary contact</h3>
+                <div class="client-directory-parent-navigation">
+                  <button type="button" class="client-directory-parent-previous" aria-label="Show primary contact" title="Previous contact" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+                  </button>
+                  <button type="button" class="client-directory-parent-next" aria-label="Show secondary contact" title="Next contact" {% if not has_second_parent %}disabled{% endif %}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="client-directory-parent-panel" data-parent-panel="primary" aria-live="polite">
+                <strong>{{ client.get_parent1_name() or 'N/A' }}</strong>
+                <span>{{ client.get_parent1_email() or 'N/A' }}</span>
+                <span>{{ client.get_parent1_phone()|format_phone or 'N/A' }}</span>
+              </div>
+              {% if has_second_parent %}
+              <div class="client-directory-parent-panel" data-parent-panel="secondary" aria-live="polite" aria-hidden="true" hidden>
+                <strong>{{ (client.parent2_firstname ~ ' ' ~ client.parent2_lastname).strip() or 'N/A' }}</strong>
+                <span>{{ client.parent2_email or client.parentemail2 or 'N/A' }}</span>
+                <span>{{ client.parent2_cell|format_phone or 'N/A' }}</span>
+              </div>
+              {% endif %}
+            </section>
+            <dl class="client-directory-card-details">
+              <div>
+                <dt>Supervisor</dt>
+                <dd>{% if client.supervisor %}{{ client.supervisor.firstname }} {{ client.supervisor.lastname }}{% else %}N/A{% endif %}</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="client-directory-card-face client-directory-card-back" aria-hidden="true" inert>
+            <div class="client-directory-card-heading">
+              <span class="directory-person-avatar">
+                {{ (client.firstname[:1] ~ (client.lastname[:1] if client.lastname else ''))|upper }}
+                <span class="directory-status-dot {% if client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" role="img" aria-label="{{ 'Active' if client.is_active else 'Inactive' }}"></span>
+              </span>
+              <div>
+                <h2>{{ client.firstname }} {{ client.lastname or '' }}</h2>
+                <span class="client-directory-card-location">{{ [client.city, client.state] | select | join(', ') or 'N/A' }}</span>
+              </div>
+            </div>
+            <div class="client-directory-card-actions">
+              <a href="{{ url_for('clients.client_info', client_id=client.id, **request.args.to_dict()) }}" class="directory-page-action directory-page-action-icon" aria-label="View details for {{ client.firstname }} {{ client.lastname or '' }}" title="View details">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+              </a>
+              <a href="{{ url_for('clients.update_client', client_id=client.id) }}" class="directory-page-action directory-page-action-icon" aria-label="Edit {{ client.firstname }} {{ client.lastname or '' }}" title="Edit">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4 15.6 5 4.8 15.8 4 20Z"/></svg>
+              </a>
+              {% if client.is_active %}
+              <form method="post" action="{{ url_for('clients.deactivate_client', client_id=client.id) }}" class="client-directory-card-action-form">
+                {% if csrf_token is defined %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% endif %}
+                <button type="submit" class="directory-page-action directory-page-action-icon" aria-label="Deactivate {{ client.firstname }} {{ client.lastname or '' }}" title="Deactivate">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>
+                </button>
+              </form>
+              {% else %}
+              <form method="post" action="{{ url_for('clients.reactivate_client', client_id=client.id) }}" class="client-directory-card-action-form">
+                {% if csrf_token is defined %}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% endif %}
+                <button type="submit" class="directory-page-action directory-page-action-icon" aria-label="Activate {{ client.firstname }} {{ client.lastname or '' }}" title="Activate">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>
+                </button>
+              </form>
+              {% endif %}
+              <button type="button" class="directory-page-action directory-page-action-icon client-directory-card-delete" data-bs-toggle="modal" data-bs-target="#deleteClientModal"
+                data-delete-url="{{ url_for('clients.delete_client', client_id=client.id) }}" data-client-name="{{ client.firstname }} {{ client.lastname or '' }}"
+                aria-label="Delete {{ client.firstname }} {{ client.lastname or '' }}" title="Delete">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v6m4-6v6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="directory-empty-state">No clients found.</div>
+    {% endif %}
+
+    <footer class="directory-footer">
+      <span class="directory-count">{{ clients|length }} clients</span>
+    </footer>
+  </section>
+</div>
+<div class="modal fade directory-confirm-modal" id="deleteClientModal" tabindex="-1" aria-labelledby="deleteClientModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="deleteClientForm" method="POST">
+        {% if csrf_token is defined %}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% endif %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteClientModalLabel">Confirm Delete</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          You should only delete a client record if it was added by mistake, otherwise it's better to deactivate it.
+          <p>Are you sure you want to delete the record of <strong><span id="deleteCardClientName"></span></strong>?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+document.querySelectorAll('.client-directory-parent-card').forEach(parentCard => {
+  const primaryPanel = parentCard.querySelector('[data-parent-panel="primary"]');
+  const secondaryPanel = parentCard.querySelector('[data-parent-panel="secondary"]');
+  const parentTitle = parentCard.querySelector('.client-directory-parent-card-title');
+  const nextButton = parentCard.querySelector('.client-directory-parent-next');
+  const previousButton = parentCard.querySelector('.client-directory-parent-previous');
+  if (!secondaryPanel) return;
+
+  nextButton.addEventListener('click', () => {
+    primaryPanel.hidden = true;
+    primaryPanel.setAttribute('aria-hidden', 'true');
+    secondaryPanel.hidden = false;
+    secondaryPanel.setAttribute('aria-hidden', 'false');
+    parentTitle.textContent = 'Secondary contact';
+    nextButton.disabled = true;
+    previousButton.disabled = false;
+  });
+
+  previousButton.addEventListener('click', () => {
+    secondaryPanel.hidden = true;
+    secondaryPanel.setAttribute('aria-hidden', 'true');
+    primaryPanel.hidden = false;
+    primaryPanel.setAttribute('aria-hidden', 'false');
+    parentTitle.textContent = 'Primary contact';
+    previousButton.disabled = true;
+    nextButton.disabled = false;
+  });
+});
+
+const setClientCardFlipped = (card, flipped) => {
+  const front = card.querySelector('.client-directory-card-front');
+  const back = card.querySelector('.client-directory-card-back');
+
+  card.classList.toggle('is-flipped', flipped);
+  front.inert = flipped;
+  back.inert = !flipped;
+  front.setAttribute('aria-hidden', flipped);
+  back.setAttribute('aria-hidden', !flipped);
+};
+
+document.querySelectorAll('.client-directory-card').forEach(card => {
+  const flipCard = () => {
+    const flipped = !card.classList.contains('is-flipped');
+    if (flipped) {
+      document.querySelectorAll('.client-directory-card.is-flipped').forEach(otherCard => {
+        if (otherCard !== card) setClientCardFlipped(otherCard, false);
+      });
+    }
+
+    setClientCardFlipped(card, flipped);
+    card.focus();
+  };
+
+  card.addEventListener('click', event => {
+    if (event.target.closest('a, button, .client-directory-parent-card')) return;
+    flipCard();
+  });
+
+  card.addEventListener('keydown', event => {
+    if (event.target !== card || !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    flipCard();
+  });
+});
+
+document.getElementById('deleteClientModal').addEventListener('show.bs.modal', event => {
+  const button = event.relatedTarget;
+  document.getElementById('deleteClientForm').action = button.dataset.deleteUrl;
+  document.getElementById('deleteCardClientName').textContent = button.dataset.clientName;
+});
+</script>
+{% endblock %}

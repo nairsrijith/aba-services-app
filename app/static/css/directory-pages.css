@@ -157,6 +157,7 @@
 }
 
 .directory-per-page-form,
+.directory-filter-form,
 .directory-search-form {
   display: flex;
   flex-wrap: wrap;
@@ -170,6 +171,11 @@
 }
 
 .directory-per-page-form {
+  color: var(--app-shell-muted);
+  font-size: 13px;
+}
+
+.directory-filter-form {
   color: var(--app-shell-muted);
   font-size: 13px;
 }
@@ -378,6 +384,30 @@ body.directory-list-shell .clients-list-view {
 body.directory-list-shell .directory-table-wrapper {
   min-height: 0;
   flex: 1 1 auto;
+}
+
+body.directory-list-shell .client-cards-page .directory-card {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+body.directory-list-shell .client-cards-page .client-card-grid {
+  min-height: 0;
+  flex: 1 1 auto;
+  align-content: start;
+  overflow-y: auto;
+}
+
+body.directory-list-shell .employee-cards-page .directory-card {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+body.directory-list-shell .employee-cards-page .client-card-grid {
+  min-height: 0;
+  flex: 1 1 auto;
+  align-content: start;
+  overflow-y: auto;
 }
 
 .directory-table {
@@ -1344,6 +1374,285 @@ html.dark-mode .invoice-status-other {
   min-width: 0;
 }
 
+.client-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 16px;
+  padding: 20px;
+}
+
+.client-directory-card {
+  min-height: 290px;
+  min-width: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  perspective: 1000px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.client-directory-card:hover,
+.client-directory-card:focus-within {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+}
+
+.client-directory-card:focus-visible {
+  outline: 3px solid var(--app-shell-primary);
+  outline-offset: 3px;
+}
+
+.client-directory-card.is-inactive {
+  opacity: 0.75;
+}
+
+.client-directory-card-inner {
+  position: relative;
+  min-height: 290px;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.employee-cards-page .employee-directory-card,
+.employee-cards-page .employee-directory-card .client-directory-card-inner {
+  min-height: 230px;
+}
+
+.client-directory-card.is-flipped .client-directory-card-inner {
+  transform: rotateY(180deg);
+}
+
+.client-directory-card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 8px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--app-shell-surface);
+  color: var(--app-shell-text);
+}
+
+.client-directory-card-front {
+  transform: rotateY(0deg);
+}
+
+.client-directory-card-back {
+  align-items: center;
+  justify-content: center;
+  transform: rotateY(180deg);
+  text-align: center;
+  background: var(--app-shell-primary-soft);
+}
+
+.client-directory-card-back h2 {
+  margin: 0;
+  color: var(--app-shell-text);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.client-directory-card-heading {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.client-directory-card-heading > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.client-directory-card-heading h2 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--app-shell-text);
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.client-directory-card-location {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  margin-top: 3px;
+  color: var(--app-shell-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.client-directory-parent-card {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 8px;
+  background: var(--app-shell-primary-soft);
+}
+
+.client-directory-parent-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.client-directory-parent-card-header h3 {
+  margin: 0;
+  color: var(--app-shell-primary);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.client-directory-parent-navigation {
+  display: flex;
+  gap: 4px;
+}
+
+.client-directory-parent-navigation button {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 50%;
+  background: var(--app-shell-surface);
+  color: var(--app-shell-primary);
+  cursor: pointer;
+}
+
+.client-directory-parent-navigation button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.client-directory-parent-navigation button:not(:disabled):hover,
+.client-directory-parent-navigation button:not(:disabled):focus-visible {
+  border-color: var(--app-shell-primary);
+  outline: 2px solid var(--app-shell-primary-soft);
+}
+
+.client-directory-parent-navigation svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.client-directory-parent-panel {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  color: var(--app-shell-text);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.client-directory-parent-panel[hidden] {
+  display: none;
+}
+
+.client-directory-parent-panel strong {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.client-directory-parent-panel > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.client-directory-card-details {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 10px;
+  margin: 0;
+}
+
+.client-directory-card-details div {
+  min-width: 0;
+}
+
+.client-directory-card-details dt {
+  color: var(--app-shell-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.client-directory-card-details dd {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  margin: 2px 0 0;
+  color: var(--app-shell-text);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.client-directory-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.client-directory-card-action-form {
+  display: flex;
+  margin: 0;
+}
+
+.client-directory-card-actions .directory-page-action {
+  min-height: 34px;
+}
+
+.client-directory-card-back .client-directory-card-actions {
+  width: auto;
+}
+
+.client-directory-card-delete,
+.directory-page .client-directory-card-delete:hover,
+.directory-page .client-directory-card-delete:focus-visible {
+  color: var(--danger-clr, #b7410e) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .client-directory-card,
+  .client-directory-card-inner {
+    transition-duration: 0.01ms;
+  }
+
+  .client-directory-card:hover,
+  .client-directory-card:focus-within {
+    transform: none;
+  }
+}
+
 .client-directory-page .clients-split-view {
   display: grid;
   min-width: 0;
@@ -1526,11 +1835,13 @@ html.dark-mode .invoice-status-other {
   }
 
   .directory-per-page-form,
+  .directory-filter-form,
   .directory-search-form {
     width: 100%;
   }
 
-  .directory-per-page-form {
+  .directory-per-page-form,
+  .directory-filter-form {
     flex-wrap: nowrap;
     gap: 6px;
   }

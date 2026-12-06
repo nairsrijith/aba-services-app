@@ -1,8 +1,9 @@
 from flask import Blueprint, render_template, redirect, url_for, flash, request, abort
 from app import db
-from app.models import Employee, Designation, Intervention, Client, PayRate, PayStub
+from app.models import Activity, Employee, Designation, Intervention, Client, PayRate, PayStub, Invoice, PayStubItem
 from sqlalchemy import or_
 from datetime import date
+import json
 from app.employees.forms import AddEmployeeForm, UpdateEmployeeForm
 from flask_login import login_required, current_user
 from app.utils.email_utils import queue_email
@@ -236,8 +237,6 @@ def reactivate_employee(employee_id):
 @login_required
 def list_employees():
     if current_user.is_authenticated and current_user.user_type in ["admin","super"]:
-        page = request.args.get('page', 1, type=int)
-        per_page = request.args.get('per_page', 10, type=int)
         # Respect the `show_inactive` toggle: when not set, only show active employees.
         show_inactive = request.args.get('show_inactive', '0')
 
@@ -264,17 +263,144 @@ def list_employees():
                 )
             )
 
-        employees_pagination = query.paginate(page=page, per_page=per_page, error_out=False)
+        employees = query.all()
         settings = get_org_settings()
         return render_template(
-            'list_emp.html',
-            employees=employees_pagination.items,
-            pagination=employees_pagination,
-            per_page=per_page,
+            'employee_cards.html',
+            employees=employees,
             org_name=settings['org_name']
         )
     else:
         abort(403)
+
+
+@employees_bp.route('/info/<int:employee_id>', methods=['GET'])
+@login_required
+def employee_info(employee_id):
+    if not (current_user.is_authenticated and current_user.user_type in ["admin", "super"]):
+        abort(403)
+
+    employee = Employee.query.get_or_404(employee_id)
+    today = date.today()
+    current_month_index = today.year * 12 + today.month - 1
+    month_starts = []
+    for months_ago in range(11, -1, -1):
+        year, month_index = divmod(current_month_index - months_ago, 12)
+        month_starts.append(date(year, month_index + 1, 1))
+
+    sessions = Intervention.query.filter(
+        Intervention.employee_id == employee.id,
+        Intervention.date >= month_starts[0],
+        Intervention.date <= today
+    ).order_by(Intervention.date.asc()).all()
+
+    monthly_stats = {
+        (month.year, month.month): {
+            'sessions': 0,
+            'hours': 0.0,
+            'organization_income': 0.0,
+            'employee_paid': 0.0
+        }
+        for month in month_starts
+    }
+
+    invoice_numbers = {
+        intervention.invoice_number
+        for intervention in sessions
+        if intervention.invoiced and intervention.invoice_number
+    }
+    if invoice_numbers:
+        invoices_by_number = {
+            invoice.invoice_number: invoice
+            for invoice in Invoice.query.filter(Invoice.invoice_number.in_(invoice_numbers)).all()
+        }
+        invoiced_session_amounts = {}
+        for invoice in invoices_by_number.values():
+            if not invoice.invoice_items:
+                continue
+            for item in json.loads(invoice.invoice_items):
+                if item.get('type') == 'intervention' and item.get('intervention_id') is not None:
+                    invoiced_session_amounts[
+                        (invoice.invoice_number, int(item['intervention_id']))
+                    ] = float(item.get('cost') or 0.0)
+    else:
+        invoices_by_number = {}
+        invoiced_session_amounts = {}
+
+    session_ids = [intervention.id for intervention in sessions]
+    sessions_by_id = {intervention.id: intervention for intervention in sessions}
+    client_ids = {intervention.client_id for intervention in sessions if intervention.client_id}
+    clients_by_id = {
+        client.id: client
+        for client in Client.query.filter(Client.id.in_(client_ids)).all()
+    } if client_ids else {}
+    activity_categories = {
+        activity.activity_name: activity.activity_category.lower()
+        for activity in Activity.query.all()
+    }
+    if session_ids:
+        paystub_items = PayStubItem.query.filter(
+            PayStubItem.intervention_id.in_(session_ids)
+        ).all()
+    else:
+        paystub_items = []
+
+    for intervention in sessions:
+        month_stat = monthly_stats.get((intervention.date.year, intervention.date.month))
+        if not month_stat:
+            continue
+
+        duration = intervention.duration or 0.0
+        month_stat['sessions'] += 1
+        month_stat['hours'] += duration
+
+        if intervention.invoiced and intervention.invoice_number:
+            invoice_key = (intervention.invoice_number, intervention.id)
+            if intervention.invoice_number not in invoices_by_number:
+                continue
+            if invoice_key in invoiced_session_amounts:
+                session_income = invoiced_session_amounts[invoice_key]
+            else:
+                client = clients_by_id.get(intervention.client_id)
+                category = activity_categories.get(intervention.intervention_type)
+                if not client or category not in ('therapy', 'supervision'):
+                    continue
+                rate = client.cost_therapy if category == 'therapy' else client.cost_supervision
+                session_income = duration * (rate or 0.0)
+            month_stat['organization_income'] += session_income
+
+    for item in paystub_items:
+        intervention = sessions_by_id.get(item.intervention_id)
+        if intervention:
+            month_stat = monthly_stats.get((intervention.date.year, intervention.date.month))
+            if month_stat:
+                month_stat['employee_paid'] += item.amount or 0.0
+
+    monthly_chart_data = {
+        'labels': [month.strftime('%b') for month in month_starts],
+        'session_counts': [
+            monthly_stats[(month.year, month.month)]['sessions'] for month in month_starts
+        ],
+        'session_hours': [
+            round(monthly_stats[(month.year, month.month)]['hours'], 2)
+            for month in month_starts
+        ],
+        'organization_income': [
+            round(monthly_stats[(month.year, month.month)]['organization_income'], 2)
+            for month in month_starts
+        ],
+        'employee_paid': [
+            round(monthly_stats[(month.year, month.month)]['employee_paid'], 2)
+            for month in month_starts
+        ]
+    }
+
+    return render_template(
+        'employee_info.html',
+        employee=employee,
+        monthly_chart_data=monthly_chart_data,
+        org_name=get_org_settings()['org_name']
+    )
 
 
 @employees_bp.route('/delete/<int:employee_id>', methods=['GET', 'POST'])
