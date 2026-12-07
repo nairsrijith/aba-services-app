@@ -16,8 +16,9 @@ RUN ln -s /usr/bin/python3 /usr/bin/python
 
 # install python deps
 COPY requirements.txt requirements.txt
-RUN pip install --upgrade pip
-RUN pip install -r requirements.txt
+RUN pip install --upgrade pip==26.3 \
+    && pip install -r requirements.txt \
+    && pip uninstall --yes pip
 
 # copy project
 COPY . /myapp
