@@ -1,5 +1,5 @@
 import os
-from flask import Flask
+from flask import Flask, redirect, request, session, url_for
 import re
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
@@ -13,11 +13,72 @@ load_dotenv()
 login_manager = LoginManager()
 
 ALLOWED_EXTENSIONS = {'txt', 'pdf', 'docx', 'doc', 'docm', 'dotx', 'dotm', 'xlsx', 'xls', 'xlsm', 'csv', 'odt', 'ods', 'odp', 'rtf', 'ppt', 'pptx', 'zip', 'rar', 'webp'}
+
+_DIRECTORY_STATE_KEY = '_directory_list_state'
+_ACTIVE_SECTION_KEY = '_active_directory_section'
+_CLEAR_DIRECTORY_STATE_PARAM = '_clear_list_state'
+_PAGINATION_PARAMS = {'page', 'per_page'}
+_DIRECTORY_LIST_ENDPOINTS = {
+    'invoices.list_invoices',
+    'employees.list_employees',
+    'clients.list_clients',
+    'clients.client_cards',
+    'interventions.list_interventions',
+    'payroll.list_paystubs',
+    'payroll.list_payrates',
+    'mileage.list_mileages',
+    'mileage.list_mileage_rates',
+    'users.list_users',
+}
+
+
+def _install_directory_navigation_state(flask_app):
+    @flask_app.before_request
+    def preserve_directory_navigation_state():
+        if request.endpoint in {'static', 'profile_pic'} or request.blueprint == 'api':
+            return None
+
+        section = request.blueprint or 'main'
+        if session.get(_ACTIVE_SECTION_KEY) != section:
+            session[_ACTIVE_SECTION_KEY] = section
+            session.pop(_DIRECTORY_STATE_KEY, None)
+
+        if request.method != 'GET' or request.endpoint not in _DIRECTORY_LIST_ENDPOINTS:
+            return None
+
+        directory_states = session.get(_DIRECTORY_STATE_KEY, {})
+        if not isinstance(directory_states, dict):
+            directory_states = {}
+
+        if request.args.get(_CLEAR_DIRECTORY_STATE_PARAM) == '1':
+            directory_states.pop(request.endpoint, None)
+            session[_DIRECTORY_STATE_KEY] = directory_states
+            return redirect(url_for(request.endpoint))
+
+        incoming_args = request.args.to_dict(flat=False)
+        saved_args = directory_states.get(request.endpoint, {})
+        if not isinstance(saved_args, dict):
+            saved_args = {}
+
+        if not incoming_args and saved_args:
+            return redirect(url_for(request.endpoint, **saved_args))
+
+        if incoming_args and set(incoming_args).issubset(_PAGINATION_PARAMS) and saved_args:
+            restored_args = {**saved_args, **incoming_args}
+            if restored_args != incoming_args:
+                return redirect(url_for(request.endpoint, **restored_args))
+
+        directory_states[request.endpoint] = incoming_args
+        session[_DIRECTORY_STATE_KEY] = directory_states
+        return None
+
+
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'my_app_super_secret_key'
+_install_directory_navigation_state(app)
 
 
 def _get_org_name():
@@ -206,6 +267,7 @@ app.jinja_env.filters['format_time'] = _format_time
 def create_app():
     """Application factory used by Flask CLI and by the container entrypoint."""
     app = Flask(__name__)
+    _install_directory_navigation_state(app)
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'my_app_super_secret_key')
 
     basedir = os.path.abspath(os.path.dirname(__file__))

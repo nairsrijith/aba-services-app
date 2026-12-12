@@ -1106,7 +1106,7 @@ html.dark-mode .directory-invoice-status-sent {
 .invoice-filter-form {
   display: grid;
   width: 100%;
-  grid-template-columns: minmax(220px, 1fr) minmax(150px, 0.4fr) auto;
+  grid-template-columns: minmax(220px, 1fr) minmax(180px, 0.65fr) minmax(150px, 0.4fr) auto;
   align-items: end;
   gap: 12px;
   margin: 0;
@@ -1125,6 +1125,142 @@ html.dark-mode .directory-invoice-status-sent {
 .invoice-filter-form .directory-select {
   width: 100%;
   min-width: 0;
+}
+
+.invoice-filter-form .directory-search-button {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.invoice-status-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.invoice-status-dropdown-toggle {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+  cursor: pointer;
+  list-style: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invoice-status-dropdown-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.invoice-status-dropdown-toggle::after {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  margin-left: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: "";
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.invoice-status-dropdown[open] > .invoice-status-dropdown-toggle {
+  border-color: var(--app-shell-primary);
+}
+
+.invoice-status-dropdown[open] > .invoice-status-dropdown-toggle::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.invoice-status-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  padding: 10px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 8px;
+  background: var(--app-shell-surface);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+}
+
+.invoice-status-chips {
+  display: flex;
+  min-width: 180px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.invoice-status-close {
+  display: block;
+  min-height: 32px;
+  margin: 10px 0 0 auto;
+  padding: 5px 12px;
+  border: 1px solid var(--app-shell-primary);
+  border-radius: 6px;
+  background: var(--app-shell-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.invoice-status-close:hover,
+.invoice-status-close:focus-visible {
+  border-color: #525ce5;
+  background: #525ce5;
+  outline: 2px solid var(--app-shell-primary-soft);
+  outline-offset: 2px;
+}
+
+.invoice-status-chip {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+
+.invoice-status-chip input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.invoice-status-chip span {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 999px;
+  background: var(--app-shell-surface);
+  color: var(--app-shell-muted);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.invoice-status-chip:hover span {
+  border-color: var(--app-shell-primary);
+  color: var(--app-shell-primary);
+}
+
+.invoice-status-chip input:checked + span {
+  border-color: var(--app-shell-primary);
+  background: var(--app-shell-primary);
+  color: #fff;
+}
+
+.invoice-status-chip input:focus-visible + span {
+  outline: 2px solid var(--app-shell-primary);
+  outline-offset: 2px;
 }
 
 .invoice-client-mobile {
@@ -1246,7 +1382,17 @@ html.dark-mode .invoice-status-other {
   }
 
   .invoice-filter-form {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .invoice-filter-form .directory-search-button {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+  }
+
+  .invoice-status-menu {
+    min-width: min(100%, 280px);
   }
 
   .invoice-directory-table .invoice-number-cell {

@@ -6,7 +6,7 @@ import os
 from app.models import Invoice, Intervention, Client, Activity, Employee, PayStubItem, AppSettings, Mileage
 from app.invoices.forms import InvoiceClientSelectionForm
 from datetime import date, timedelta, datetime
-from sqlalchemy import and_
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import joinedload
 from flask_login import login_required, current_user
 from weasyprint import HTML
@@ -15,6 +15,7 @@ import os
 from app.utils.settings_utils import get_org_settings
 
 invoices_bp = Blueprint('invoices', __name__, template_folder='templates')
+INVOICE_STATUS_FILTERS = ("Draft", "Sent", "Paid", "Pending")
 
 
 ## note: org values are resolved per-request via get_org_settings() below
@@ -71,10 +72,26 @@ def list_invoices():
         page = request.args.get('page', 1, type=int)
         per_page = request.args.get('per_page', 10, type=int)
         selected_client_id = request.args.get('client', type=int)
+        requested_statuses = request.args.getlist('status')
+        selected_statuses = [
+            status for status in INVOICE_STATUS_FILTERS
+            if status in requested_statuses
+        ]
         
         query = Invoice.query
         if selected_client_id:
             query = query.filter(Invoice.client_id == selected_client_id)
+        if selected_statuses:
+            status_filters = [
+                Invoice.status == status
+                for status in selected_statuses
+                if status != "Pending"
+            ]
+            if "Pending" in selected_statuses:
+                status_filters.append(
+                    or_(Invoice.status == "Pending", Invoice.status.is_(None))
+                )
+            query = query.filter(or_(*status_filters))
 
         pagination = query.order_by(Invoice.invoiced_date.desc()).paginate(
             page=page, per_page=per_page, error_out=False
@@ -90,6 +107,8 @@ def list_invoices():
             per_page=per_page,
             clients=clients,
             selected_client_id=selected_client_id,
+            invoice_statuses=INVOICE_STATUS_FILTERS,
+            selected_statuses=selected_statuses,
             org_name=settings['org_name']
         )
     else:

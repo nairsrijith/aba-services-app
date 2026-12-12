@@ -51,7 +51,7 @@
                                     <path d="M4 5h16l-6.5 7.5v6l-3 1.5v-7.5L4 5Z"></path>
                                 </svg>
                             </button>
-                            <a href="{{ url_for('mileage.list_mileages') }}" class="intervention-page-action intervention-reset-action" aria-label="Clear filters" title="Clear filters">
+                            <a href="{{ url_for('mileage.list_mileages', _clear_list_state=1) }}" class="intervention-page-action intervention-reset-action" aria-label="Clear filters" title="Clear filters">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                                     <path d="M4 5h16l-6.2 7.2v5.3l-3.6 2v-7.3L4 5Z"></path>
                                     <path d="m3 3 18 18"></path>

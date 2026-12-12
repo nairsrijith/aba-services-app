@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 
 {% block styles %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-home.css', v=9) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-home.css', v=32) }}">
 {% endblock %}
 
 {% block page_banner %}{% endblock %}
 
-{% macro session_stats_section(title, stats) %}
+{% macro session_stats_section(title, stats, compact_numbers=false) %}
   <section class="dashboard-section" aria-label="{{ title }}">
     <header class="section-header">
       <h2>{{ title }}</h2>
@@ -23,7 +23,7 @@
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
-              <span class="metric-value" data-count="{{ values.sessions }}" data-decimals="0">{{ values.sessions }}</span>
+              <span class="metric-value" data-count="{{ values.sessions }}" data-decimals="0"{% if compact_numbers %} data-compact="true"{% endif %}>{{ values.sessions }}</span>
               <span class="metric-label">Sessions</span>
             </div>
             <div class="metric-item">
@@ -31,7 +31,7 @@
                 <circle cx="12" cy="12" r="10"></circle>
                 <polyline points="12 6 12 12 16 14"></polyline>
               </svg>
-              <span class="metric-value" data-count="{{ values.hours }}" data-decimals="2">{{ "%.2f"|format(values.hours) }}</span>
+              <span class="metric-value" data-count="{{ values.hours }}" data-decimals="2"{% if compact_numbers %} data-compact="true"{% endif %}>{{ "%.2f"|format(values.hours) }}</span>
               <span class="metric-label">Hours</span>
             </div>
           </div>
@@ -45,31 +45,9 @@
   <div class="dashboard-home">
     {% if current_user.is_authenticated %}
       <header class="page-header">
-        <div>
-          <h1 class="page-title" id="dashboardGreeting" data-user-name="{{ current_user.firstname or current_user.email }}">
-            Hello, {{ current_user.firstname or current_user.email }}
-          </h1>
-        </div>
-        <div class="dashboard-actions">
-          <button class="dashboard-button dashboard-button-outline" type="button" onclick="window.print()" title="Print dashboard" aria-label="Print dashboard">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 6 2 18 2 18 9"></polyline>
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-              <rect x="6" y="14" width="12" height="8"></rect>
-            </svg>
-            <span class="dashboard-button-label">Print</span>
-          </button>
-          {% if current_user.user_type in ["admin", "super"] and current_user.position not in ['Therapist', 'Senior Therapist'] %}
-            <button class="dashboard-button dashboard-button-primary" id="downloadFinancialReport" type="button" title="Download financial report" aria-label="Download financial report">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span class="dashboard-button-label">Download Report</span>
-            </button>
-          {% endif %}
-        </div>
+        <h1 class="page-title" id="dashboardGreeting" data-user-name="{{ current_user.firstname or current_user.email }}">
+          Hello, {{ current_user.firstname or current_user.email }}
+        </h1>
       </header>
 
       {% if current_user.user_type in ["admin", "super"] %}
@@ -127,12 +105,201 @@
         </section>
       {% endif %}
 
+      {% if current_user.user_type in ["admin", "super"] %}
+        <section class="dashboard-section monthly-dashboard-charts" aria-label="Monthly organization financial charts">
+          <header class="monthly-charts-header">
+            <div>
+              <h2>Monthly Performance</h2>
+            </div>
+            <div class="monthly-filter-controls">
+              <div class="chart-update-status is-loading" id="monthlyChartUpdateStatus"
+                   role="status" aria-live="polite" aria-atomic="true">
+                <span class="chart-update-icon">
+                  <span class="chart-update-spinner-shell" aria-hidden="true">
+                    <span class="chart-update-spinner"></span>
+                  </span>
+                  <button class="chart-update-refresh" type="button"
+                          aria-label="Refresh monthly charts" title="Refresh monthly charts">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                      <path d="M20 11a8.1 8.1 0 0 0-14.9-4L3 10m0-7v7h7m-6 3a8.1 8.1 0 0 0 14.9 4L21 14m0 7v-7h-7"></path>
+                    </svg>
+                  </button>
+                </span>
+                <span class="chart-update-status-message"></span>
+                <span class="chart-update-status-live-message"></span>
+              </div>
+              <form class="month-year-filter" method="get" action="{{ url_for('home') }}"
+                    data-current-month="{{ chart_current_month }}"
+                    data-current-year="{{ chart_current_year }}"
+                    data-min-year="{{ chart_min_year }}"
+                    data-chart-data-url="{{ url_for('dashboard_monthly_chart_data') }}">
+                <button class="month-period-arrow" type="submit" name="period_step" value="-1"
+                        aria-label="Previous month" title="Previous month"
+                        {% if selected_year == chart_min_year and selected_month == 1 %}disabled{% endif %}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="m15 18-6-6 6-6"></path>
+                  </svg>
+                </button>
+                <select id="dashboardMonth" name="month" aria-label="Month">
+                  {% for month_number in range(1, 13) %}
+                    <option value="{{ month_number }}"
+                            {% if month_number == selected_month %}selected{% endif %}
+                            {% if selected_year == chart_current_year and month_number > chart_current_month %}disabled{% endif %}>
+                      {{ ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][month_number - 1] }}
+                    </option>
+                  {% endfor %}
+                </select>
+                <select id="dashboardYear" name="year" aria-label="Year">
+                  {% for year in chart_years %}
+                    <option value="{{ year }}" {% if year == selected_year %}selected{% endif %}>{{ year }}</option>
+                  {% endfor %}
+                </select>
+                <button class="month-period-arrow" type="submit" name="period_step" value="1"
+                        aria-label="Next month" title="Next month"
+                        {% if selected_year == chart_current_year and selected_month == chart_current_month %}disabled{% endif %}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </header>
+          <div class="monthly-chart-grid">
+            <article class="dashboard-card monthly-chart-card collection-card">
+              <div class="collection-chart"
+                   id="collectionChart"
+                   role="img"
+                   aria-label="Amount received compared with total invoiced, and received amount split between paid and earnings">
+                <div class="collection-tank">
+                  <div class="collection-fill" id="collectionFill"></div>
+                  <div class="collection-total">
+                    <span>invoiced</span>
+                    <strong>${{ "%.2f"|format(chart_month_data.total_invoiced) }}</strong>
+                  </div>
+                  <div class="collection-values">
+                    <strong>${{ "%.2f"|format(chart_month_data.received) }}</strong>
+                    <span>received</span>
+                  </div>
+                </div>
+                <div class="collection-tank collection-composition-tank">
+                  <div class="collection-fill paid-earning-fill" id="paidEarningFill">
+                    <div class="collection-segment-legend paid-segment-legend"
+                         {% if chart_month_data.financial_paid <= 0 %}hidden{% endif %}>
+                      <span>Paid</span>
+                      <strong id="financialPaidValue">${{ "%.2f"|format(chart_month_data.financial_paid) }}</strong>
+                    </div>
+                    <div class="collection-segment-legend earning-segment-legend"
+                         {% if chart_month_data.financial_earning <= 0 %}hidden{% endif %}>
+                      <span>Earning</span>
+                      <strong id="financialEarningValue">${{ "%.2f"|format(chart_month_data.financial_earning) }}</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article class="dashboard-card monthly-chart-card analyst-earners-card">
+              <h3>Top 5 Analyst Earners</h3>
+              <div class="employee-ranking-list" id="topAnalystEarners">
+                {% for employee in chart_month_data.top_analyst_earners %}
+                  <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
+                    <span class="employee-ranking-avatar" aria-hidden="true">
+                      {{ employee.initials }}
+                      <span class="employee-ranking-status-dot {% if employee.is_active %}employee-ranking-status-active{% else %}employee-ranking-status-inactive{% endif %}"></span>
+                    </span>
+                    <div class="employee-ranking-details">
+                      <div class="employee-ranking-label">
+                        <span>{{ employee.name }}</span>
+                        <strong>${{ "%.2f"|format(employee.amount) }}</strong>
+                      </div>
+                      <div class="employee-bar-track"><div class="employee-bar-fill"></div></div>
+                    </div>
+                  </div>
+                {% else %}
+                  <p class="chart-empty-state">No invoiced analyst earnings for this month.</p>
+                {% endfor %}
+              </div>
+            </article>
+            <article class="dashboard-card monthly-chart-card analyst-payouts-card">
+              <h3>Top 5 Analyst Payouts</h3>
+              <div class="employee-ranking-list" id="topAnalystPayouts">
+                {% for employee in chart_month_data.top_analyst_payouts %}
+                  <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
+                    <span class="employee-ranking-avatar" aria-hidden="true">
+                      {{ employee.initials }}
+                      <span class="employee-ranking-status-dot {% if employee.is_active %}employee-ranking-status-active{% else %}employee-ranking-status-inactive{% endif %}"></span>
+                    </span>
+                    <div class="employee-ranking-details">
+                      <div class="employee-ranking-label">
+                        <span>{{ employee.name }}</span>
+                        <strong>${{ "%.2f"|format(employee.amount) }}</strong>
+                      </div>
+                      <div class="employee-bar-track"><div class="employee-bar-fill payout-bar-fill"></div></div>
+                    </div>
+                  </div>
+                {% else %}
+                  <p class="chart-empty-state">No analyst payouts for this month.</p>
+                {% endfor %}
+              </div>
+            </article>
+            <article class="dashboard-card monthly-chart-card therapist-earners-card">
+              <h3>Top 5 Therapist Earners</h3>
+              <p class="chart-description">Includes Senior Therapists</p>
+              <div class="employee-ranking-list" id="topTherapistEarners">
+                {% for employee in chart_month_data.top_therapist_earners %}
+                  <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
+                    <span class="employee-ranking-avatar" aria-hidden="true">
+                      {{ employee.initials }}
+                      <span class="employee-ranking-status-dot {% if employee.is_active %}employee-ranking-status-active{% else %}employee-ranking-status-inactive{% endif %}"></span>
+                    </span>
+                    <div class="employee-ranking-details">
+                      <div class="employee-ranking-label">
+                        <span>{{ employee.name }}</span>
+                        <strong>${{ "%.2f"|format(employee.amount) }}</strong>
+                      </div>
+                      <div class="employee-bar-track"><div class="employee-bar-fill"></div></div>
+                    </div>
+                  </div>
+                {% else %}
+                  <p class="chart-empty-state">No invoiced therapist earnings for this month.</p>
+                {% endfor %}
+              </div>
+            </article>
+            <article class="dashboard-card monthly-chart-card therapist-payouts-card">
+              <h3>Top 5 Therapist Payouts</h3>
+              <p class="chart-description">Includes Senior Therapists</p>
+              <div class="employee-ranking-list" id="topTherapistPayouts">
+                {% for employee in chart_month_data.top_therapist_payouts %}
+                  <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
+                    <span class="employee-ranking-avatar" aria-hidden="true">
+                      {{ employee.initials }}
+                      <span class="employee-ranking-status-dot {% if employee.is_active %}employee-ranking-status-active{% else %}employee-ranking-status-inactive{% endif %}"></span>
+                    </span>
+                    <div class="employee-ranking-details">
+                      <div class="employee-ranking-label">
+                        <span>{{ employee.name }}</span>
+                        <strong>${{ "%.2f"|format(employee.amount) }}</strong>
+                      </div>
+                      <div class="employee-bar-track"><div class="employee-bar-fill payout-bar-fill"></div></div>
+                    </div>
+                  </div>
+                {% else %}
+                  <p class="chart-empty-state">No therapist payouts for this month.</p>
+                {% endfor %}
+              </div>
+            </article>
+          </div>
+        </section>
+      {% endif %}
+
       {% if show_org_stats %}
-        {{ session_stats_section('Organization Session Statistics', org_stats) }}
+        {{ session_stats_section('Session Statistics', org_stats, true) }}
       {% endif %}
 
       {% if show_user_stats %}
-        {{ session_stats_section('Your Session Statistics', user_stats) }}
+        {{ session_stats_section('Session Statistics', user_stats) }}
       {% endif %}
     {% else %}
       <section class="dashboard-card dashboard-guest">
@@ -169,25 +336,47 @@
         var duration = 1200;
         var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+        function formatCount(value, decimals, compact) {
+          var roundedValue = Number(value.toFixed(decimals));
+          if (!compact || Math.abs(roundedValue) < 1000) {
+            return roundedValue.toFixed(decimals);
+          }
+
+          var suffixes = ["", "K", "M", "B", "T"];
+          var suffixIndex = 0;
+          var formatted = roundedValue.toFixed(2);
+          while (Math.abs(Number(formatted)) >= 1000 && suffixIndex < suffixes.length - 1) {
+            suffixIndex += 1;
+            formatted = (roundedValue / Math.pow(1000, suffixIndex)).toFixed(2);
+          }
+          return formatted + suffixes[suffixIndex];
+        }
+
         counters.forEach(function (counter) {
           var target = Number(counter.dataset.count);
           if (!Number.isFinite(target) || target < 0) return;
           var decimals = Number(counter.dataset.decimals || 0);
           var scale = Math.pow(10, decimals);
+          var compact = counter.dataset.compact === "true";
           var donut = counter.closest(".kpi-donut");
           if (reducedMotion) {
             if (donut && target > 0) donut.style.setProperty("--count-progress", "100%");
+            if (compact) counter.textContent = formatCount(target, decimals, compact);
             return;
           }
 
-          counter.textContent = "0";
+          counter.textContent = formatCount(0, decimals, compact);
           if (donut) donut.style.setProperty("--count-progress", "0%");
           var start = performance.now();
 
           function updateCount(timestamp) {
             var progress = Math.min((timestamp - start) / duration, 1);
             var easedProgress = 1 - Math.pow(1 - progress, 3);
-            counter.textContent = (Math.round(target * easedProgress * scale) / scale).toFixed(decimals);
+            counter.textContent = formatCount(
+              Math.round(target * easedProgress * scale) / scale,
+              decimals,
+              compact
+            );
             if (donut) {
               donut.style.setProperty("--count-progress", (target > 0 ? easedProgress * 100 : 0) + "%");
             }
@@ -210,6 +399,19 @@
       }|tojson }}
     </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="{{ url_for('static', filename='js/home-dashboard.js', v=3) }}" defer></script>
+    <script src="{{ url_for('static', filename='js/home-dashboard.js', v=6) }}" defer></script>
+  {% endif %}
+  {% if current_user.is_authenticated and current_user.user_type in ["admin", "super"] %}
+    <script id="monthlyDashboardChartData" type="application/json">
+      {{ {
+        "total_invoiced": chart_month_data.total_invoiced,
+        "received": chart_month_data.received,
+        "financial_total_invoiced": chart_month_data.financial_total_invoiced,
+        "financial_received": chart_month_data.financial_received,
+        "financial_paid": chart_month_data.financial_paid,
+        "financial_earning": chart_month_data.financial_earning
+      }|tojson }}
+    </script>
+    <script src="{{ url_for('static', filename='js/monthly-dashboard-charts.js', v=14) }}" defer></script>
   {% endif %}
 {% endblock %}
