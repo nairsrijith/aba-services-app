@@ -90,6 +90,67 @@
   <div class="employee-record-form">
     <section class="employee-form-card">
       <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Personal Information</h2>
+        <p class="employee-form-card-description">Update your contact details. Name, email, and designation cannot be changed here.</p>
+      </header>
+      <form method="POST">
+        {{ profile_form.hidden_tag() }}
+        <div class="employee-form-grid">
+          <div class="employee-form-field">
+            <label class="employee-form-label" for="profile-firstname">First Name</label>
+            <input id="profile-firstname" class="employee-form-control" type="text" value="{{ current_user.firstname }}" disabled>
+          </div>
+          <div class="employee-form-field">
+            <label class="employee-form-label" for="profile-lastname">Last Name</label>
+            <input id="profile-lastname" class="employee-form-control" type="text" value="{{ current_user.lastname or '' }}" disabled>
+          </div>
+          <div class="employee-form-field">
+            <label class="employee-form-label" for="profile-email">Email Address</label>
+            <input id="profile-email" class="employee-form-control" type="email" value="{{ current_user.email }}" disabled>
+          </div>
+          <div class="employee-form-field">
+            <label class="employee-form-label" for="profile-designation">Designation</label>
+            <input id="profile-designation" class="employee-form-control" type="text" value="{{ current_user.position }}" disabled>
+          </div>
+          <div class="employee-form-field">
+            {{ profile_form.cell.label(class_='employee-form-label') }}
+            {{ profile_form.cell(class_='employee-form-control', type='tel', value=profile_form.cell.data|format_phone, autocomplete='tel') }}
+            {% for error in profile_form.cell.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field employee-form-field-wide">
+            {{ profile_form.address1.label(class_='employee-form-label') }}
+            {{ profile_form.address1(class_='employee-form-control', autocomplete='address-line1', maxlength=120) }}
+            {% for error in profile_form.address1.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field employee-form-field-wide">
+            {{ profile_form.address2.label(class_='employee-form-label') }}
+            {{ profile_form.address2(class_='employee-form-control', autocomplete='address-line2', maxlength=120) }}
+            {% for error in profile_form.address2.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ profile_form.city.label(class_='employee-form-label') }}
+            {{ profile_form.city(class_='employee-form-control', autocomplete='address-level2', maxlength=51) }}
+            {% for error in profile_form.city.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ profile_form.state.label(class_='employee-form-label') }}
+            {{ profile_form.state(class_='employee-form-control', autocomplete='address-level1') }}
+            {% for error in profile_form.state.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+          <div class="employee-form-field">
+            {{ profile_form.zipcode.label(class_='employee-form-label') }}
+            {{ profile_form.zipcode(class_='employee-form-control', autocomplete='postal-code', maxlength=6) }}
+            {% for error in profile_form.zipcode.errors %}<span class="employee-form-error">{{ error }}</span>{% endfor %}
+          </div>
+        </div>
+        <div class="profile-form-actions">
+          <button type="submit" name="action" value="update_information" class="employee-form-button employee-form-button-primary">Update Information</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
         <h2 class="employee-form-card-title">Profile Picture</h2>
         <p class="employee-form-card-description">Upload a picture for your account</p>
       </header>

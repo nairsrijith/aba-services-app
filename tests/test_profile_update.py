@@ -1,0 +1,101 @@
+import os
+import unittest
+
+os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
+
+from jinja2 import ChoiceLoader, DictLoader
+
+from app import create_app, db
+from app.models import Designation, Employee
+from app.users.views import users_bp
+
+
+class ProfileUpdateTests(unittest.TestCase):
+    def setUp(self):
+        self.app = create_app()
+        self.app.config['TESTING'] = True
+        self.app.config['WTF_CSRF_ENABLED'] = False
+        self.app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
+        self.app.register_blueprint(users_bp, url_prefix='/users')
+        self.app.jinja_loader = ChoiceLoader([
+            DictLoader({
+                'base.html': (
+                    '{% block styles %}{% endblock %}'
+                    '{% block body_class %}{% endblock %}'
+                    '{% block page_banner %}{% endblock %}'
+                    '{% block content %}{% endblock %}'
+                    '{% block scripts %}{% endblock %}'
+                )
+            }),
+            self.app.jinja_loader,
+        ])
+        self.app_context = self.app.app_context()
+        self.app_context.push()
+        db.drop_all()
+        db.create_all()
+
+        db.session.add(Designation(designation='Therapist'))
+        self.employee = Employee(
+            firstname='Alex',
+            lastname='Smith',
+            position='Therapist',
+            rba_number=None,
+            email='alex@example.com',
+            cell='4165550100',
+            user_type='therapist',
+            login_enabled=True,
+        )
+        self.employee.two_factor_enabled = True
+        db.session.add(self.employee)
+        db.session.commit()
+
+        self.client = self.app.test_client()
+        with self.client.session_transaction() as session:
+            session['_user_id'] = str(self.employee.id)
+            session['_fresh'] = True
+
+    def tearDown(self):
+        db.session.remove()
+        db.drop_all()
+        self.app_context.pop()
+
+    def test_profile_information_cannot_change_name_email_or_designation(self):
+        response = self.client.get('/users/update_profile')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'id="profile-firstname"', response.data)
+        self.assertIn(b'id="profile-lastname"', response.data)
+        self.assertIn(b'id="profile-email"', response.data)
+        self.assertIn(b'id="profile-designation"', response.data)
+        self.assertNotIn(b'name="firstname"', response.data)
+        self.assertNotIn(b'name="lastname"', response.data)
+
+        response = self.client.post('/users/update_profile', data={
+            'action': 'update_information',
+            'firstname': 'alexandra',
+            'lastname': 'jones',
+            'cell': '416-555-0101',
+            'address1': '12 main street',
+            'address2': 'unit 4',
+            'city': 'toronto',
+            'state': 'ON',
+            'zipcode': 'm1m1m1',
+            'email': 'changed@example.com',
+            'position': 'Administrator',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        db.session.refresh(self.employee)
+        self.assertEqual(self.employee.firstname, 'Alex')
+        self.assertEqual(self.employee.lastname, 'Smith')
+        self.assertEqual(self.employee.cell, '4165550101')
+        self.assertEqual(self.employee.address1, '12 Main Street')
+        self.assertEqual(self.employee.address2, 'Unit 4')
+        self.assertEqual(self.employee.city, 'Toronto')
+        self.assertEqual(self.employee.state, 'ON')
+        self.assertEqual(self.employee.zipcode, 'M1M1M1')
+        self.assertEqual(self.employee.email, 'alex@example.com')
+        self.assertEqual(self.employee.position, 'Therapist')
+
+
+if __name__ == '__main__':
+    unittest.main()

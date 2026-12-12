@@ -2,17 +2,26 @@ from flask import Blueprint, render_template, redirect, url_for, request, flash,
 from app import db
 from flask_login import login_required, current_user
 from app.models import Employee
-from app.users.forms import UpdatePasswordForm
+from app.users.forms import UpdatePasswordForm, UpdateProfileInformationForm
 from datetime import datetime
 from app.utils.two_factor import build_otpauth_uri, verify_totp_code, generate_qr_code_base64
 from dateutil.relativedelta import relativedelta
-import os, string, secrets
+import os, string, secrets, re
 from app.utils.email_utils import queue_email
 from app.utils.settings_utils import get_org_settings
 from werkzeug.utils import secure_filename
 import time
 
 users_bp = Blueprint('users', __name__, template_folder='templates')
+
+PROFILE_STATE_CHOICES = [
+    ("", "Select province or territory"),
+    ("AB", "Alberta"), ("BC", "British Columbia"), ("MB", "Manitoba"),
+    ("NB", "New Brunswick"), ("NL", "Newfoundland and Labrador"),
+    ("NS", "Nova Scotia"), ("ON", "Ontario"), ("PE", "Prince Edward Island"),
+    ("QC", "Quebec"), ("SK", "Saskatchewan"), ("NT", "Northwest Territories"),
+    ("NU", "Nunavut"), ("YT", "Yukon")
+]
 
 
 
@@ -184,10 +193,22 @@ def reset_2fa(id):
 def update_profile():
     if current_user.is_authenticated:
         form = UpdatePasswordForm()
+        profile_form = UpdateProfileInformationForm(obj=current_user)
+        profile_form.state.choices = PROFILE_STATE_CHOICES
         if form.validate_on_submit():
             action = request.form.get('action')
-            # Update profile picture only
-            if action == 'update_picture':
+            if action == 'update_information':
+                if profile_form.validate_on_submit():
+                    current_user.cell = re.sub(r'\D', '', profile_form.cell.data or '')
+                    current_user.address1 = (profile_form.address1.data or '').strip().title()
+                    current_user.address2 = (profile_form.address2.data or '').strip().title()
+                    current_user.city = (profile_form.city.data or '').strip().title()
+                    current_user.state = profile_form.state.data or None
+                    current_user.zipcode = (profile_form.zipcode.data or '').strip().upper()
+                    db.session.commit()
+                    flash('Your profile information has been updated.', 'success')
+                    return redirect(url_for('users.update_profile'))
+            elif action == 'update_picture':
                 file_field = form.profile_pic.data
                 if file_field and getattr(file_field, 'filename', None):
                     try:
@@ -302,6 +323,7 @@ def update_profile():
         return render_template(
             'update_profile.html',
             form=form,
+            profile_form=profile_form,
             org_name=settings['org_name'],
             two_factor_secret=current_user.two_factor_secret,
             two_factor_enabled=current_user.two_factor_enabled,

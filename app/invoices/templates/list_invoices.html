@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body_class %} directory-list-shell{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=27) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=30) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
 <script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
 {% endblock %}
@@ -39,6 +39,32 @@
                                 {% endfor %}
                             </select>
                         </label>
+                        <div class="invoice-filter-field">
+                            <span>Invoice Status</span>
+                            <details class="invoice-status-dropdown">
+                                <summary
+                                    class="directory-select invoice-status-dropdown-toggle"
+                                    aria-label="Select invoice statuses"
+                                    title="{{ selected_statuses|join(', ') if selected_statuses else 'All statuses' }}">
+                                    {{ selected_statuses|join(', ') if selected_statuses else 'All statuses' }}
+                                </summary>
+                                <div class="invoice-status-menu">
+                                    <div class="invoice-status-chips">
+                                        {% for status in invoice_statuses %}
+                                        <label class="invoice-status-chip">
+                                            <input
+                                                type="checkbox"
+                                                name="status"
+                                                value="{{ status }}"
+                                                {% if status in selected_statuses %}checked{% endif %}>
+                                            <span>{{ status }}</span>
+                                        </label>
+                                        {% endfor %}
+                                    </div>
+                                    <button type="submit" class="invoice-status-close">Close</button>
+                                </div>
+                            </details>
+                        </div>
                         <label class="invoice-filter-field" for="per_page">
                             Rows per page
                             <select name="per_page" id="per_page" class="directory-select" onchange="this.form.submit()">
@@ -47,7 +73,7 @@
                                 <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
                             </select>
                         </label>
-                        <button type="submit" class="directory-search-button" aria-label="Filter invoices by client" title="Apply client filter">
+                        <button type="submit" class="directory-search-button" aria-label="Apply invoice filters" title="Apply invoice filters">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                                 <path d="M4 5h16l-6.5 7.5v6l-3 1.5v-7.5L4 5Z"></path>
                             </svg>
@@ -212,10 +238,11 @@
         </div>
 
         <footer class="directory-footer">
+        <span class="directory-count">Showing {{ invoices|length }} of {{ pagination.total }} invoices</span>
         <nav class="directory-pagination" aria-label="Invoice pages">
             <ul class="pagination">
         {# Previous #}
-        {% set prev_args = request.args.to_dict() %}
+        {% set prev_args = request.args.to_dict(flat=False) %}
         {% set _ = prev_args.update({'page': pagination.prev_num, 'per_page': per_page}) %}
         {% if pagination.has_prev %}
             <li class="page-item">
@@ -228,7 +255,7 @@
         {# Page numbers #}
         {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
             {% if p %}
-                {% set page_args = request.args.to_dict() %}
+                {% set page_args = request.args.to_dict(flat=False) %}
                 {% set _ = page_args.update({'page': p, 'per_page': per_page}) %}
                 {% if p == pagination.page %}
                     <li class="page-item active"><span class="page-link">{{ p }}</span></li>
@@ -241,7 +268,7 @@
         {% endfor %}
 
         {# Next #}
-        {% set next_args = request.args.to_dict() %}
+        {% set next_args = request.args.to_dict(flat=False) %}
         {% set _ = next_args.update({'page': pagination.next_num, 'per_page': per_page}) %}
         {% if pagination.has_next %}
             <li class="page-item">

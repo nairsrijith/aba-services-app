@@ -222,6 +222,181 @@ def get_monthly_totals():
     }
 
 
+def get_dashboard_monthly_charts(selected_year, selected_month):
+    month_start = date(selected_year, selected_month, 1)
+    if selected_month == 12:
+        next_month = date(selected_year + 1, 1, 1)
+    else:
+        next_month = date(selected_year, selected_month + 1, 1)
+    month_end = next_month - timedelta(days=1)
+    invoice_is_issued = db.or_(Invoice.status.is_(None), Invoice.status != 'Draft')
+
+    total_invoiced = db.session.query(
+        func.coalesce(func.sum(Invoice.total_cost), 0)
+    ).filter(
+        Invoice.invoiced_date.between(month_start, month_end),
+        invoice_is_issued
+    ).scalar()
+
+    payments_by_invoice = db.session.query(
+        InvoicePayment.invoice_id.label('invoice_id'),
+        func.sum(InvoicePayment.amount).label('amount_received')
+    ).group_by(InvoicePayment.invoice_id).subquery()
+
+    received_expression = func.coalesce(payments_by_invoice.c.amount_received, 0)
+    received = db.session.query(
+        func.coalesce(func.sum(
+            case(
+                (received_expression > Invoice.total_cost, Invoice.total_cost),
+                else_=received_expression
+            )
+        ), 0)
+    ).outerjoin(
+        payments_by_invoice, Invoice.id == payments_by_invoice.c.invoice_id
+    ).filter(
+        Invoice.invoiced_date.between(month_start, month_end),
+        invoice_is_issued
+    ).scalar()
+
+    invoice_duration = db.session.query(
+        Intervention.invoice_number.label('invoice_number'),
+        func.sum(Intervention._duration).label('total_duration')
+    ).filter(
+        Intervention.invoiced.is_(True),
+        Intervention.invoice_number.isnot(None)
+    ).group_by(Intervention.invoice_number).subquery()
+
+    financial_month_data = db.session.query(
+        func.coalesce(func.sum(
+            Intervention._duration / invoice_duration.c.total_duration * Invoice.total_cost
+        ), 0).label('total_invoiced'),
+        func.coalesce(func.sum(
+            Intervention._duration / invoice_duration.c.total_duration * received_expression
+        ), 0).label('total_received')
+    ).join(
+        Invoice, Intervention.invoice_number == Invoice.invoice_number
+    ).outerjoin(
+        payments_by_invoice, Invoice.id == payments_by_invoice.c.invoice_id
+    ).join(
+        invoice_duration, Intervention.invoice_number == invoice_duration.c.invoice_number
+    ).filter(
+        Intervention.invoiced.is_(True),
+        Intervention.date.between(month_start, month_end),
+        invoice_duration.c.total_duration > 0
+    ).first()
+
+    financial_paid = db.session.query(
+        func.coalesce(func.sum(PayStubItem.amount), 0)
+    ).join(
+        Intervention, Intervention.id == PayStubItem.intervention_id
+    ).filter(
+        Intervention.date.between(month_start, month_end)
+    ).scalar()
+    financial_received = round(float(financial_month_data.total_received or 0), 2)
+    financial_paid = round(float(financial_paid or 0), 2)
+    financial_earning = round(financial_received - financial_paid, 2)
+
+    analyst_positions = ('Behaviour Analyst',)
+    therapist_positions = ('Therapist', 'Senior Therapist')
+
+    def get_employee_earners(positions):
+        return db.session.query(
+            Employee.id,
+            Employee.firstname,
+            Employee.lastname,
+            Employee.is_active,
+            func.sum(
+                Intervention._duration / invoice_duration.c.total_duration * Invoice.total_cost
+            ).label('amount')
+        ).join(
+            Intervention, Intervention.employee_id == Employee.id
+        ).join(
+            Invoice, Intervention.invoice_number == Invoice.invoice_number
+        ).join(
+            invoice_duration, Intervention.invoice_number == invoice_duration.c.invoice_number
+        ).filter(
+            Intervention.invoiced.is_(True),
+            Intervention.date.between(month_start, month_end),
+            invoice_duration.c.total_duration > 0,
+            Employee.position.in_(positions),
+            invoice_is_issued
+        ).group_by(
+            Employee.id, Employee.firstname, Employee.lastname, Employee.is_active
+        ).order_by(
+            func.sum(
+                Intervention._duration / invoice_duration.c.total_duration * Invoice.total_cost
+            ).desc()
+        ).limit(5).all()
+
+    def get_employee_payouts(positions):
+        return db.session.query(
+            Employee.id,
+            Employee.firstname,
+            Employee.lastname,
+            Employee.is_active,
+            func.sum(PayStubItem.amount).label('amount')
+        ).join(
+            PayStub, PayStub.employee_id == Employee.id
+        ).join(
+            PayStubItem, PayStubItem.paystub_id == PayStub.id
+        ).join(
+            Intervention, PayStubItem.intervention_id == Intervention.id
+        ).filter(
+            Intervention.date.between(month_start, month_end),
+            Employee.position.in_(positions)
+        ).group_by(
+            Employee.id, Employee.firstname, Employee.lastname, Employee.is_active
+        ).order_by(
+            func.sum(PayStubItem.amount).desc()
+        ).limit(5).all()
+
+    analyst_earners = get_employee_earners(analyst_positions)
+    therapist_earners = get_employee_earners(therapist_positions)
+    analyst_payouts = get_employee_payouts(analyst_positions)
+    therapist_payouts = get_employee_payouts(therapist_positions)
+
+    def serialize_employees(rows):
+        return [
+            {
+                'id': employee.id,
+                'name': ' '.join(filter(None, [employee.firstname, employee.lastname])),
+                'initials': (employee.firstname[:1] + (employee.lastname[:1] if employee.lastname else '')).upper(),
+                'is_active': employee.is_active,
+                'amount': round(float(employee.amount or 0), 2)
+            }
+            for employee in rows
+        ]
+
+    return {
+        'total_invoiced': round(float(total_invoiced or 0), 2),
+        'received': round(float(received or 0), 2),
+        'financial_total_invoiced': round(float(financial_month_data.total_invoiced or 0), 2),
+        'financial_received': financial_received,
+        'financial_paid': financial_paid,
+        'financial_earning': financial_earning,
+        'top_analyst_earners': serialize_employees(analyst_earners),
+        'top_therapist_earners': serialize_employees(therapist_earners),
+        'top_analyst_payouts': serialize_employees(analyst_payouts),
+        'top_therapist_payouts': serialize_employees(therapist_payouts)
+    }
+
+
+def _shift_chart_period(year, month, offset):
+    month_index = year * 12 + month - 1 + offset
+    shifted_year, shifted_month = divmod(month_index, 12)
+    return shifted_year, shifted_month + 1
+
+
+def _get_earliest_dashboard_chart_date(today):
+    earliest_invoice_date = db.session.query(func.min(Invoice.invoiced_date)).scalar()
+    earliest_intervention_date = db.session.query(func.min(Intervention.date)).scalar()
+    earliest_chart_date = min(
+        (value for value in [earliest_invoice_date, earliest_intervention_date] if value),
+        default=today
+    )
+    return min(earliest_chart_date, today)
+
+
 @app.route('/')
 def home():
     if not current_user.is_authenticated:
@@ -262,8 +437,38 @@ def home():
     if show_user_stats:
         user_stats = get_session_stats(current_user.email)
 
-    # Get monthly statistics for the graph
+    # Keep the existing historical financial chart available for all admin dashboards.
     monthly_data = get_monthly_totals()
+
+    today = date.today()
+    selected_month = today.month
+    selected_year = today.year
+    earliest_chart_date = _get_earliest_dashboard_chart_date(today)
+    chart_years = range(today.year, earliest_chart_date.year - 1, -1)
+    if current_user.user_type in ['admin', 'super']:
+        try:
+            requested_year = int(request.args.get('year', today.year))
+            requested_month = int(request.args.get('month', today.month))
+            period_step = request.args.get('period_step', type=int)
+            if requested_month < 1 or requested_month > 12:
+                raise ValueError
+            if period_step not in (None, -1, 1):
+                raise ValueError
+            if period_step is not None:
+                requested_year, requested_month = _shift_chart_period(
+                    requested_year, requested_month, period_step
+                )
+            if requested_year < earliest_chart_date.year or requested_year > today.year:
+                raise ValueError
+            if (requested_year, requested_month) > (today.year, today.month):
+                raise ValueError
+            selected_year, selected_month = requested_year, requested_month
+        except (TypeError, ValueError):
+            flash('Invalid month or year selected. Showing the current month instead.', 'warning')
+            selected_year, selected_month = today.year, today.month
+        chart_month_data = get_dashboard_monthly_charts(selected_year, selected_month)
+    else:
+        chart_month_data = None
 
     settings = get_org_settings()
     return render_template('home.html',
@@ -283,7 +488,42 @@ def home():
                         monthly_paid_invoices=monthly_data['paid_invoices'],
                         monthly_total_invoices=monthly_data['total_invoices'],
                         monthly_paystubs=monthly_data['paystub_amounts'],
-                        monthly_earnings=monthly_data['earnings'])
+                        monthly_earnings=monthly_data['earnings'],
+                        selected_month=selected_month,
+                        selected_year=selected_year,
+                        chart_current_month=today.month,
+                        chart_current_year=today.year,
+                        chart_min_year=earliest_chart_date.year,
+                        chart_years=chart_years,
+                        chart_month_data=chart_month_data)
+
+
+@app.route('/dashboard/monthly-chart-data')
+@login_required
+def dashboard_monthly_chart_data():
+    if current_user.user_type not in ['admin', 'super']:
+        return jsonify({'error': 'You do not have permission to view these charts.'}), 403
+
+    today = date.today()
+    earliest_chart_date = _get_earliest_dashboard_chart_date(today)
+    try:
+        selected_year = int(request.args.get('year', today.year))
+        selected_month = int(request.args.get('month', today.month))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'A valid month and year are required.'}), 400
+
+    if (
+        selected_year < earliest_chart_date.year
+        or selected_year > today.year
+        or selected_month < 1
+        or selected_month > 12
+        or (selected_year, selected_month) > (today.year, today.month)
+    ):
+        return jsonify({'error': 'The selected month and year are outside the available range.'}), 400
+
+    response = jsonify(get_dashboard_monthly_charts(selected_year, selected_month))
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
 @app.route('/logout')

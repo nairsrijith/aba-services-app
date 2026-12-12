@@ -3,12 +3,15 @@
 
 {% block title %}Calendar View - {{ org_name }}{% endblock %}
 
-{% block head %}
+{% block body_class %} directory-list-shell{% endblock %}
+
+{% block styles %}
 {{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=10) }}">
 <!-- FullCalendar CSS -->
 <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet">
 <style>
-  /*** CRITICAL: FORCE FULLCALENDAR STYLING ***/
+  /* FullCalendar styles */
   
   /* Week view specific - fixed height for 8 hours */
   .fc-timegrid .fc-view-harness {
@@ -274,16 +277,6 @@
     font-weight: 700 !important;
   }
   
-  /* Filter section */
-  .filter-section {
-    background: #ffffff;
-    padding: 1rem;
-    border-radius: 8px;
-    margin-bottom: 2.5rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    border: 1px solid #dee2e6;
-  }
-
   #filterForm {
     display: flex;
     flex-wrap: wrap;
@@ -291,26 +284,6 @@
     gap: 1rem;
   }
 
-  .calendar-filter-field {
-    display: flex;
-    flex: 1 1 190px;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 0;
-  }
-
-  .calendar-filter-actions {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  
-  html.dark-mode .filter-section {
-    background: #272836;
-    border-color: #444;
-  }
-  
   .calendar-container {
     background: transparent;
     padding: 0;
@@ -407,86 +380,314 @@
     border-top-color: #444;
     background: #272836;
   }
+
+  .calendar-page {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    color: var(--app-shell-text);
+  }
+
+  .calendar-page-view-label {
+    margin-left: 6px;
+    color: var(--app-shell-muted);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .calendar-page .intervention-page-actions {
+    flex: 0 0 auto;
+  }
+
+  .calendar-page .calendar-container {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--app-shell-border);
+    border-radius: 8px;
+    background: var(--app-shell-surface);
+    box-shadow: 0 0 10px rgba(183, 192, 206, 0.12);
+  }
+
+  .calendar-page .calendar-filter-header {
+    justify-content: flex-start;
+  }
+
+  .calendar-page .calendar-filter-form {
+    align-items: flex-end;
+  }
+
+  .calendar-page .calendar-scroll-container {
+    min-height: 0;
+    flex: 1 1 auto;
+    max-height: 80vh !important;
+    overflow: auto !important;
+    padding: 16px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--app-shell-surface) !important;
+    box-shadow: none !important;
+  }
+
+  .calendar-page #calendar,
+  .calendar-page .fc {
+    color: var(--app-shell-text) !important;
+    font-family: inherit !important;
+  }
+
+  .calendar-page .fc-header-toolbar {
+    align-items: center !important;
+    margin: 0 0 16px !important;
+    padding: 0 !important;
+    color: var(--app-shell-text) !important;
+  }
+
+  .calendar-page .fc-toolbar-title {
+    color: var(--app-shell-text) !important;
+    font-size: 20px !important;
+    font-weight: 600 !important;
+  }
+
+  .calendar-page .fc-button {
+    border: 1px solid var(--app-shell-border) !important;
+    border-radius: 6px !important;
+    background: var(--app-shell-surface) !important;
+    color: var(--app-shell-nav) !important;
+    box-shadow: none !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    padding: 6px 10px !important;
+  }
+
+  .calendar-page .fc-button:hover:not(:disabled),
+  .calendar-page .fc-button:focus-visible {
+    border-color: var(--app-shell-primary) !important;
+    background: var(--app-shell-primary-soft) !important;
+    color: var(--app-shell-primary) !important;
+  }
+
+  .calendar-page .fc-button-primary:not(:disabled).fc-button-active,
+  .calendar-page .fc-button:not(:disabled).fc-button-active {
+    border-color: var(--app-shell-primary) !important;
+    background: var(--app-shell-primary) !important;
+    color: #fff !important;
+  }
+
+  .calendar-page .fc-theme-standard td,
+  .calendar-page .fc-theme-standard th {
+    border-color: var(--app-shell-border) !important;
+  }
+
+  .calendar-page .fc .fc-col-header-cell {
+    border-color: var(--app-shell-border) !important;
+    background: var(--app-shell-page) !important;
+    color: var(--app-shell-muted) !important;
+  }
+
+  .calendar-page .fc .fc-daygrid-day,
+  .calendar-page .fc .fc-timegrid-col,
+  .calendar-page .fc .fc-timegrid-slot {
+    background: var(--app-shell-surface) !important;
+  }
+
+  .calendar-page .fc .fc-day-today {
+    background: var(--app-shell-primary-soft) !important;
+  }
+
+  .calendar-page .fc .fc-daygrid-day-number,
+  .calendar-page .fc .fc-timegrid-axis,
+  .calendar-page .fc .fc-timegrid-slot-label {
+    color: var(--app-shell-muted) !important;
+  }
+
+  .calendar-page .fc .fc-timegrid-axis,
+  .calendar-page .fc .fc-timegrid-divider {
+    border-color: var(--app-shell-border) !important;
+  }
+
+  .calendar-page .fc .fc-event {
+    border: 0 !important;
+    border-radius: 5px !important;
+    padding: 2px 4px !important;
+    box-shadow: none !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+  }
+
+  .calendar-page .fc .fc-event-main {
+    padding: 2px 4px !important;
+    background: transparent !important;
+  }
+
+  .calendar-page .fc .fc-event-content {
+    overflow: hidden !important;
+    color: inherit !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1.3 !important;
+    text-overflow: ellipsis !important;
+    white-space: normal !important;
+    text-shadow: none !important;
+  }
+
+  .calendar-page .fc .fc-event.invoice-draft,
+  .calendar-page .fc .fc-event.invoice-sent {
+    color: #0f172a !important;
+  }
+
+  .calendar-page .fc .fc-event.invoice-paid,
+  .calendar-page .fc .fc-event.not-invoiced,
+  .calendar-page .fc .fc-event.invoice-other {
+    color: #fff !important;
+  }
+
+  #eventModal .modal-content,
+  #bulkUploadModal .modal-content {
+    border-color: var(--app-shell-border);
+    background: var(--app-shell-surface);
+    color: var(--app-shell-text);
+  }
+
+  #eventModal .modal-header,
+  #bulkUploadModal .modal-header,
+  #eventModal .modal-footer,
+  #bulkUploadModal .modal-footer {
+    border-color: var(--app-shell-border);
+    background: var(--app-shell-surface);
+  }
+
+  @media (max-width: 768px) {
+    .calendar-page-view-label {
+      display: none;
+    }
+
+    .calendar-page .calendar-scroll-container {
+      max-height: 70vh !important;
+      padding: 10px !important;
+    }
+
+    .calendar-page .fc-header-toolbar {
+      align-items: stretch !important;
+      flex-direction: column !important;
+      gap: 8px !important;
+    }
+
+    .calendar-page .fc-toolbar-title {
+      font-size: 17px !important;
+    }
+
+    .calendar-page .fc-toolbar-chunk {
+      justify-content: center !important;
+    }
+  }
 </style>
 {% endblock %}
 
+{% block page_banner %}{% endblock %}
+
 {% block content %}
-<div class="container-fluid">
-  <div class="row">
-    <div class="col-12">
-      <h2>Sessions <small>(Calendar View)</small></h2>
-      <a href="{{ url_for('interventions.add_intervention') }}" title="Add New Session" class="btn btn-primary mb-3">Add</a>
-      <button type="button" class="btn btn-secondary mb-3" data-bs-toggle="modal" data-bs-target="#bulkUploadModal" title="Bulk Upload Sessions">Bulk Upload</button>
-      <a href="{{ url_for('interventions.download_template') }}" class="btn btn-info mb-3" title="Download Template">Download Template</a>
-      <a href="{{ url_for('interventions.list_interventions') }}" class="btn btn-warning mb-3" title="Switch to List View">List View</a>
+<div class="directory-page intervention-directory-page calendar-page">
+  <header class="directory-page-header">
+    <h1 class="directory-page-title">
+      Sessions <span class="calendar-page-view-label">Calendar View</span>
+    </h1>
+    <div class="intervention-page-actions">
+      <a href="{{ url_for('interventions.add_intervention') }}"
+         class="directory-add-btn" title="Add New Session" aria-label="Add New Session">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 5v14m-7-7h14"/>
+        </svg>
+      </a>
+      <button type="button" class="intervention-page-action intervention-page-icon-action"
+              data-bs-toggle="modal" data-bs-target="#bulkUploadModal"
+              title="Bulk Upload Sessions" aria-label="Bulk Upload Sessions">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/>
+        </svg>
+      </button>
+      <a href="{{ url_for('interventions.download_template') }}"
+         class="intervention-page-action intervention-page-icon-action"
+         title="Download Template" aria-label="Download Template">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 4v12m-5-5 5 5 5-5M4 20h16"/>
+        </svg>
+      </a>
+      <a href="{{ url_for('interventions.list_interventions') }}"
+         class="intervention-page-action intervention-page-icon-action"
+         title="Switch to List View" aria-label="Switch to List View">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+        </svg>
+      </a>
     </div>
-  </div>
-      
-      <!-- Filter Section -->
-      <div class="filter-section">
-        <form id="filterForm">
-          <div class="calendar-filter-field">
-            <label for="view_type" class="form-label">View Type</label>
-            <select class="form-select" id="view_type" name="view_type">
-              <option value="client" {% if view_type == 'client' %}selected{% endif %}>Client View</option>
-              <option value="employee" {% if view_type == 'employee' %}selected{% endif %}>Employee View</option>
-            </select>
-          </div>
+  </header>
+
+  <section class="directory-card calendar-container">
+    <div class="directory-header calendar-filter-header">
+      <form id="filterForm" class="intervention-filter-form calendar-filter-form">
+        <label class="intervention-filter-field" for="view_type">
+          View Type
+          <select class="form-select" id="view_type" name="view_type">
+            <option value="client" {% if view_type == 'client' %}selected{% endif %}>Client View</option>
+            <option value="employee" {% if view_type == 'employee' %}selected{% endif %}>Employee View</option>
+          </select>
+        </label>
           
-          <div class="calendar-filter-field">
-            <label for="entity_id" class="form-label" id="entity_label">
-              {% if view_type == 'client' %}Select Client{% else %}Select Employee{% endif %}
-            </label>
-            <select class="form-select" id="entity_id" name="entity_id" required>
-              <option value="">Choose...</option>
-              {% if view_type == 'client' %}
-                {% for client in clients %}
-                  <option value="{{ client.id }}" {% if entity_id == client.id %}selected{% endif %}>
-                    {{ client.firstname }} {{ client.lastname }}
-                  </option>
-                {% endfor %}
-              {% else %}
-                {% for employee in employees %}
-                  <option value="{{ employee.id }}" {% if entity_id == employee.id %}selected{% endif %}>
-                    {{ employee.firstname }} {{ employee.lastname }}
-                  </option>
-                {% endfor %}
-              {% endif %}
-            </select>
-          </div>
+        <label class="intervention-filter-field" for="entity_id">
+          <span id="entity_label">
+            {% if view_type == 'client' %}Select Client{% else %}Select Employee{% endif %}
+          </span>
+          <select class="form-select" id="entity_id" name="entity_id" required>
+            <option value="">Choose...</option>
+            {% if view_type == 'client' %}
+              {% for client in clients %}
+                <option value="{{ client.id }}" {% if entity_id == client.id %}selected{% endif %}>
+                  {{ client.firstname }} {{ client.lastname }}
+                </option>
+              {% endfor %}
+            {% else %}
+              {% for employee in employees %}
+                <option value="{{ employee.id }}" {% if entity_id == employee.id %}selected{% endif %}>
+                  {{ employee.firstname }} {{ employee.lastname }}
+                </option>
+              {% endfor %}
+            {% endif %}
+          </select>
+        </label>
           
-          <div class="calendar-filter-field">
-            <label for="view_mode" class="form-label">Calendar View</label>
-            <select class="form-select" id="view_mode" name="view">
-              <option value="month" {% if view_mode == 'month' %}selected{% endif %}>Month View</option>
-              <option value="week" {% if view_mode == 'week' %}selected{% endif %}>Week View</option>
-            </select>
-          </div>
+        <label class="intervention-filter-field" for="view_mode">
+          Calendar View
+          <select class="form-select" id="view_mode" name="view">
+            <option value="month" {% if view_mode == 'month' %}selected{% endif %}>Month View</option>
+            <option value="week" {% if view_mode == 'week' %}selected{% endif %}>Week View</option>
+          </select>
+        </label>
           
-          <div class="calendar-filter-actions">
-            <button type="submit" class="btn btn-primary d-inline-flex align-items-center justify-content-center" aria-label="Apply filters" title="Apply filters">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-                <path d="M4 5h16l-6.5 7.5v6l-3 1.5v-7.5L4 5Z"></path>
-              </svg>
-            </button>
-            <button type="button" class="intervention-reset-action" onclick="resetFilters()" aria-label="Reset filters" title="Reset filters">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-                <path d="M16.95,6l-3.57,4.55l1.43,1.43c1.03-1.31,4.98-6.37,4.98-6.37C20.3,4.95,19.83,4,19,4H6.83l2,2H16.95z"/>
-                <path d="M2.81,2.81L1.39,4.22L10,13v6c0,0.55,0.45,1,1,1h2c0.55,0,1-0.45,1-1v-2.17l5.78,5.78l1.41-1.41L2.81,2.81z"/>
-              </svg>
-            </button>
-          </div>
-        </form>
-      </div>
-      <br>
-      <!-- Calendar Container -->
-      <div class="calendar-container">
-        <div class="calendar-scroll-container">
-          <div id="calendar"></div>
+        <div class="intervention-filter-actions">
+          <button type="submit" class="directory-search-button"
+                  aria-label="Apply filters" title="Apply filters">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 5h16l-6.5 7.5v6l-3 1.5v-7.5L4 5Z"/>
+            </svg>
+          </button>
+          <button type="button" class="intervention-page-action intervention-reset-action"
+                  onclick="resetFilters()" aria-label="Reset filters" title="Reset filters">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M16.95,6l-3.57,4.55l1.43,1.43c1.03-1.31,4.98-6.37,4.98-6.37C20.3,4.95,19.83,4,19,4H6.83l2,2H16.95z"/>
+              <path d="M2.81,2.81L1.39,4.22L10,13v6c0,0.55,0.45,1,1,1h2c0.55,0,1-0.45,1-1v-2.17l5.78,5.78l1.41-1.41L2.81,2.81z"/>
+            </svg>
+          </button>
         </div>
-      </div>
+      </form>
     </div>
-  </div>
+    <div class="calendar-scroll-container">
+      <div id="calendar"></div>
+    </div>
+  </section>
 </div>
 
 <!-- Event Details Modal -->
@@ -515,46 +716,6 @@
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 
 <script>
-// Force apply all calendar styles via JavaScript
-function applyCalendarStyles() {
-  const style = document.createElement('style');
-  style.textContent = `
-    .fc { background: transparent !important; color: #222533 !important; }
-    html.dark-mode .fc { color: #e6e6ef !important; }
-    .fc-header-toolbar { color: #222533 !important; }
-    html.dark-mode .fc-header-toolbar { color: #e6e6ef !important; }
-    .fc-toolbar-title { color: #222533 !important; font-weight: 700 !important; font-size: 1.75rem !important; }
-    html.dark-mode .fc-toolbar-title { color: #e6e6ef !important; }
-    .fc-button { background: #ffffff !important; color: #222533 !important; border: 1px solid #dee2e6 !important; }
-    html.dark-mode .fc-button { background: #272836 !important; color: #e6e6ef !important; border-color: #444 !important; }
-    .fc-button:hover { background: #e9ecef !important; }
-    html.dark-mode .fc-button:hover { background: #222533 !important; }
-    .fc-button-active { background: #1998a8 !important; border-color: #1998a8 !important; color: white !important; }
-    .fc-col-header-cell { background: #f8f9fa !important; color: #222533 !important; border: 1px solid #dee2e6 !important; font-weight: 700 !important; }
-    html.dark-mode .fc-col-header-cell { background: #1f2028 !important; color: #e6e6ef !important; border-color: #333 !important; }
-    .fc-event { cursor: pointer !important; border-radius: 6px !important; font-weight: 600 !important; box-shadow: 0 2px 6px rgba(0,0,0,0.15) !important; }
-    .fc-event.invoice-draft { background: #0dcaf0 !important; border: none !important; }
-    .fc-event.invoice-draft .fc-event-title { color: #000000 !important; font-weight: 600 !important; }
-    .fc-event.invoice-draft .fc-event-time { color: #000000 !important; font-weight: 600 !important; }
-    .fc-event.invoice-sent { background: #d48717 !important; border: none !important; }
-    .fc-event.invoice-sent .fc-event-title { color: #000000 !important; font-weight: 600 !important; }
-    .fc-event.invoice-sent .fc-event-time { color: #000000 !important; font-weight: 600 !important; }
-    .fc-event.invoice-paid { background: #606e30 !important; border: none !important; }
-    .fc-event.invoice-paid .fc-event-title { color: #ffffff !important; font-weight: 600 !important; }
-    .fc-event.invoice-paid .fc-event-time { color: white !important; font-weight: 600 !important; }
-    .fc-event.not-invoiced { background: #6c757d !important; border: none !important; }
-    .fc-event.not-invoiced .fc-event-title { color: #ffffff !important; font-weight: 600 !important; }
-    .fc-event.not-invoiced .fc-event-time { color: white !important; font-weight: 600 !important; }
-    .fc-event.invoice-other { background: #6c757d !important; border: none !important; }
-    .fc-event.invoice-other .fc-event-time { color: white !important; font-weight: 600 !important; }
-    .fc-event-content { line-height: 1.3 !important; white-space: normal !important; }
-    .fc-event-content br { display: block !important; margin-bottom: 2px !important; }
-  `;
-  document.head.appendChild(style);
-}
-
-applyCalendarStyles();
-
 document.addEventListener('DOMContentLoaded', function() {
   const calendarEl = document.getElementById('calendar');
   const filterForm = document.getElementById('filterForm');
@@ -562,21 +723,6 @@ document.addEventListener('DOMContentLoaded', function() {
   const entitySelect = document.getElementById('entity_id');
   const entityLabel = document.getElementById('entity_label');
   const viewModeSelect = document.getElementById('view_mode');
-  
-  // Watch for theme changes and update calendar styles
-  const observer = new MutationObserver(function(mutations) {
-    mutations.forEach(function(mutation) {
-      if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-        // Theme has changed, update calendar styles
-        setTimeout(applyInlineStyles, 10);
-      }
-    });
-  });
-  
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['class']
-  });
   
   // Available entities data
   const clientsData = [
@@ -592,111 +738,6 @@ document.addEventListener('DOMContentLoaded', function() {
   ];
   
   let calendar;
-  
-  // Function to apply inline styles to rendered elements
-  function applyInlineStyles() {
-    
-    // Apply to day numbers
-    document.querySelectorAll('.fc-daygrid-day-number').forEach(day => {
-      day.style.color = '#222533 !important';
-      if (document.documentElement.classList.contains('dark-mode')) {
-        day.style.color = '#e6e6ef !important';
-      }
-    });
-    
-    // Apply to day cells
-    document.querySelectorAll('.fc-daygrid-day').forEach(cell => {
-      cell.style.background = 'rgba(248, 249, 250, 0.5) !important';
-      cell.style.border = '1px solid #dee2e6 !important';
-      if (document.documentElement.classList.contains('dark-mode')) {
-        cell.style.background = 'rgba(26, 27, 34, 0.6) !important';
-        cell.style.borderColor = '#444 !important';
-      }
-    });
-    
-    // Apply to time grid slots
-    document.querySelectorAll('.fc-timegrid-slot').forEach(slot => {
-      slot.style.background = 'rgba(248, 249, 250, 0.5) !important';
-      slot.style.borderColor = '#dee2e6 !important';
-      if (document.documentElement.classList.contains('dark-mode')) {
-        slot.style.background = 'rgba(26, 27, 34, 0.6) !important';
-        slot.style.borderColor = '#444 !important';
-      }
-    });
-    
-    // Apply to time axis
-    document.querySelectorAll('.fc-timegrid-axis').forEach(axis => {
-      axis.style.cssText = 'background: transparent !important; color: #626986 !important; border-right: 1px solid #dee2e6 !important; font-weight: 500 !important;';
-      if (document.documentElement.classList.contains('dark-mode')) {
-        axis.style.color = '#999 !important';
-        axis.style.borderRightColor = '#444 !important';
-      }
-    });
-    
-    // Apply to events
-    document.querySelectorAll('.fc-event').forEach(event => {
-      event.style.cssText = 'cursor: pointer !important; border-radius: 6px !important; font-weight: 700 !important; box-shadow: 0 2px 6px rgba(0,0,0,0.15) !important; border: none !important; padding: 4px 6px !important; list-style: none !important;';
-      
-      if (event.classList.contains('invoice-draft')) {
-        event.style.background = '#0dcaf0 !important';
-        event.style.backgroundColor = '#0dcaf0 !important';
-        event.style.borderColor = '#0dcaf0 !important';
-        event.style.color = '#000000 !important';
-      } else if (event.classList.contains('invoice-sent')) {
-        event.style.background = '#d48717 !important';
-        event.style.backgroundColor = '#d48717 !important';
-        event.style.borderColor = '#d48717 !important';
-        event.style.color = '#000000 !important';
-      } else if (event.classList.contains('invoice-paid')) {
-        event.style.background = '#606e30 !important';
-        event.style.backgroundColor = '#606e30 !important';
-        event.style.borderColor = '#606e30 !important';
-        event.style.color = 'white !important';
-      } else if (event.classList.contains('not-invoiced')) {
-        event.style.background = '#6c757d !important';
-        event.style.backgroundColor = '#6c757d !important';
-        event.style.borderColor = '#6c757d !important';
-        event.style.color = 'white !important';
-      } else if (event.classList.contains('invoice-other')) {
-        event.style.background = '#6c757d !important';
-        event.style.backgroundColor = '#6c757d !important';
-        event.style.borderColor = '#6c757d !important';
-        event.style.color = 'white !important';
-      }
-      
-      const title = event.querySelector('.fc-event-title');
-      if (title) {
-        if (event.classList.contains('invoice-draft') || event.classList.contains('invoice-sent')) {
-          title.style.cssText = 'color: #000000 !important; font-weight: 700 !important; font-size: 1.05rem !important; text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5) !important;';
-        } else {
-          title.style.cssText = 'color: white !important; font-weight: 700 !important; font-size: 1.05rem !important; text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3) !important;';
-        }
-      }
-      
-      const timeEl = event.querySelector('.fc-event-time');
-      if (timeEl) {
-        if (event.classList.contains('invoice-draft') || event.classList.contains('invoice-sent')) {
-          timeEl.style.cssText = 'color: #000000 !important; font-weight: 700 !important;';
-        } else {
-          timeEl.style.cssText = 'color: white !important; font-weight: 700 !important;';
-        }
-      }
-      
-      const main = event.querySelector('.fc-event-main');
-      if (main) {
-        main.style.cssText = 'padding: 4px 6px !important; background: transparent !important;';
-      }
-      
-      const content = event.querySelector('.fc-event-content');
-      if (content) {
-        content.style.cssText = 'line-height: 1.3 !important; white-space: normal !important;';
-        const br = content.querySelector('br');
-        if (br) {
-          br.style.cssText = 'display: block !important; margin-bottom: 2px !important;';
-        }
-      }
-    });
-  }
   
   // Function to force date alignment in month view
   function forceDateAlignment() {
@@ -804,7 +845,6 @@ document.addEventListener('DOMContentLoaded', function() {
     
     calendar.render();
     
-    applyInlineStyles();
     forceDateAlignment();
   }
   
@@ -832,8 +872,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (calendar) {
       calendar.destroy();
       calendar = null;
-      const calendarEl = document.getElementById('calendar');
-      calendarEl.innerHTML = '<div class="alert alert-info">Please select a client or employee to view their calendar.</div>';
     }
   });
   
@@ -841,7 +879,6 @@ document.addEventListener('DOMContentLoaded', function() {
   filterForm.addEventListener('submit', function(e) {
     e.preventDefault();
     initializeCalendar();
-    setTimeout(applyInlineStyles, 100);
     
     // Update URL
     const formData = new FormData(this);
@@ -855,7 +892,6 @@ document.addEventListener('DOMContentLoaded', function() {
       const viewMode = this.value;
       const viewName = viewMode === 'week' ? 'timeGridWeek' : 'dayGridMonth';
       calendar.changeView(viewName);
-      setTimeout(applyInlineStyles, 100);
     }
   });
   
@@ -886,8 +922,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (calendar) {
       calendar.destroy();
       calendar = null;
-      const calendarEl = document.getElementById('calendar');
-      calendarEl.innerHTML = '<div class="alert alert-info">Please select a client or employee to view their calendar.</div>';
     }
     // Update URL
     window.history.replaceState({}, '', window.location.pathname);
@@ -896,10 +930,6 @@ document.addEventListener('DOMContentLoaded', function() {
   // Initialize on page load if entity is selected
   if (entitySelect.value) {
     initializeCalendar();
-  } else {
-    // Show message to select an entity
-    const calendarEl = document.getElementById('calendar');
-    calendarEl.innerHTML = '<div class="alert alert-info">Please select a client or employee to view their calendar.</div>';
   }
 });
 </script>

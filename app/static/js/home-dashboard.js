@@ -70,6 +70,15 @@
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
+      elements: {
+        line: {
+          borderWidth: 1.5
+        },
+        point: {
+          radius: 0,
+          hoverRadius: 4
+        }
+      },
       interaction: {
         intersect: false,
         mode: "index"
@@ -145,29 +154,4 @@
     attributeFilter: ["class"]
   });
   updateTheme();
-
-  const downloadButton = document.getElementById("downloadFinancialReport");
-  if (downloadButton) {
-    downloadButton.addEventListener("click", () => {
-      const rows = [
-        ["Month", "Receivable (CAD)", "Received (CAD)", "Paid (CAD)", "Earning (CAD)"],
-        ...data.labels.map((label, index) => [
-          label,
-          data.receivable[index],
-          data.received[index],
-          data.paid[index],
-          data.earning[index]
-        ])
-      ];
-      const csv = rows
-        .map((row) => row.map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`).join(","))
-        .join("\r\n");
-      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "financial-report.csv";
-      link.click();
-      URL.revokeObjectURL(url);
-    });
-  }
 })();
