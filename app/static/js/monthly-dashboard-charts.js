@@ -154,6 +154,14 @@
       avatar.className = "employee-ranking-avatar";
       avatar.setAttribute("aria-hidden", "true");
       avatar.append(document.createTextNode(employee.initials || ""));
+      if (employee.profile_pic_url) {
+        const photo = document.createElement("img");
+        photo.className = "avatar-photo";
+        photo.src = employee.profile_pic_url;
+        photo.alt = "";
+        photo.onerror = () => photo.remove();
+        avatar.append(photo);
+      }
 
       const statusDot = document.createElement("span");
       statusDot.classList.add(

@@ -107,6 +107,16 @@ class ClientCardSupervisorAvatarTests(unittest.TestCase):
         self.assertIn(b'directory-status-dot-inactive', response.data)
         self.assertIn(b'AN', response.data)
 
+    def test_employee_card_displays_available_profile_photo(self):
+        response = self.browser.get('/employees/list')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            b'<img class="avatar-photo" src="/profile_pic/supervisor.png" alt="" onerror="this.remove()">',
+            response.data,
+        )
+        self.assertIn(b'AN', response.data)
+
 
 if __name__ == '__main__':
     unittest.main()

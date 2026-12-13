@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% from "_person_avatar.html" import avatar_photo %}
 {% block body_class %} employee-record-form-page{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=13) }}">
@@ -64,6 +65,7 @@
         <p class="employee-form-card-description">
           <span class="directory-person-avatar">
             {{ (preview.employee.firstname[:1] ~ (preview.employee.lastname[:1] if preview.employee.lastname else ''))|upper }}
+            {{ avatar_photo(preview.employee) }}
             <span class="directory-status-dot {% if preview.employee.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if preview.employee.is_active else 'Inactive' }} Employee"></span>
           </span>
           <span class="directory-person-name">{{ preview.employee.firstname }} {{ preview.employee.lastname or '' }}</span>
@@ -90,6 +92,7 @@
               <td data-label="Client">
                 <span class="directory-person-avatar">
                   {{ (ln.client.firstname[:1] ~ (ln.client.lastname[:1] if ln.client.lastname else ''))|upper }}
+                  {{ avatar_photo(ln.client) }}
                   <span class="directory-status-dot {% if ln.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if ln.client.is_active else 'Inactive' }} Client"></span>
                 </span>
                 <span class="directory-person-name">{{ ln.client.firstname }} {{ ln.client.lastname or '' }}</span>
@@ -105,6 +108,7 @@
               <td data-label="Client">
                 <span class="directory-person-avatar">
                   {{ (ln.client.firstname[:1] ~ (ln.client.lastname[:1] if ln.client.lastname else ''))|upper }}
+                  {{ avatar_photo(ln.client) }}
                   <span class="directory-status-dot {% if ln.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if ln.client.is_active else 'Inactive' }} Client"></span>
                 </span>
                 <span class="directory-person-name">{{ ln.client.firstname }} {{ ln.client.lastname or '' }}</span>

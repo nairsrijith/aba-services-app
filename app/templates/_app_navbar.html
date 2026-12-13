@@ -1,3 +1,4 @@
+{% from "_person_avatar.html" import avatar_photo %}
 <header class="app-navbar">
   <div class="app-navbar-left">
     <button class="app-mobile-menu-btn" id="appMobileMenuBtn" type="button" aria-label="Open navigation menu" aria-controls="appSidebar" aria-expanded="false">
@@ -23,22 +24,19 @@
       {% set initials = (first_name[:1] ~ last_name[:1]) or (current_user.email or 'U')[:1] %}
       <div class="app-profile-menu" id="appProfileMenu">
         <button class="app-profile-chip" id="appProfileMenuButton" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="appProfileDropdown">
-          {% if current_user.profile_pic %}
-            {% set pic = current_user.profile_pic.split('/')[-1] %}
-            <img class="app-avatar" src="{{ url_for('profile_pic', filename=pic) }}" alt="" onerror="this.style.display='none'" />
-          {% else %}
-            <span class="app-avatar">{{ initials|upper }}</span>
-          {% endif %}
+          <span class="app-avatar">
+            {{ initials|upper }}
+            {{ avatar_photo(current_user) }}
+          </span>
           <span class="app-profile-name">{{ display_name }}</span>
           <svg class="app-profile-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="app-profile-dropdown" id="appProfileDropdown" role="menu" aria-label="Profile options">
           <div class="app-profile-dropdown-header">
-            {% if current_user.profile_pic %}
-              <img class="app-avatar" src="{{ url_for('profile_pic', filename=pic) }}" alt="" onerror="this.style.display='none'" />
-            {% else %}
-              <span class="app-avatar">{{ initials|upper }}</span>
-            {% endif %}
+            <span class="app-avatar">
+              {{ initials|upper }}
+              {{ avatar_photo(current_user) }}
+            </span>
             <div class="app-profile-details">
               <strong>{{ display_name }}</strong>
               <span>{{ current_user.email }}</span>

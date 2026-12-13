@@ -323,6 +323,7 @@ def get_dashboard_monthly_charts(selected_year, selected_month):
             Employee.firstname,
             Employee.lastname,
             Employee.is_active,
+            Employee.profile_pic,
             Intervention.id.label('intervention_id'),
             Intervention.invoice_number,
             Intervention._duration.label('duration'),
@@ -378,6 +379,7 @@ def get_dashboard_monthly_charts(selected_year, selected_month):
                     firstname=row.firstname,
                     lastname=row.lastname,
                     is_active=row.is_active,
+                    profile_pic=row.profile_pic,
                     amount=0.0
                 )
                 earners_by_id[row.employee_id] = earner
@@ -395,6 +397,7 @@ def get_dashboard_monthly_charts(selected_year, selected_month):
             Employee.firstname,
             Employee.lastname,
             Employee.is_active,
+            Employee.profile_pic,
             func.sum(PayStubItem.amount).label('amount')
         ).join(
             PayStub, PayStub.employee_id == Employee.id
@@ -406,7 +409,7 @@ def get_dashboard_monthly_charts(selected_year, selected_month):
             Intervention.date.between(month_start, month_end),
             Employee.position.in_(positions)
         ).group_by(
-            Employee.id, Employee.firstname, Employee.lastname, Employee.is_active
+            Employee.id, Employee.firstname, Employee.lastname, Employee.is_active, Employee.profile_pic
         ).order_by(
             func.sum(PayStubItem.amount).desc()
         ).limit(5).all()
@@ -423,6 +426,7 @@ def get_dashboard_monthly_charts(selected_year, selected_month):
                 'name': ' '.join(filter(None, [employee.firstname, employee.lastname])),
                 'initials': (employee.firstname[:1] + (employee.lastname[:1] if employee.lastname else '')).upper(),
                 'is_active': employee.is_active,
+                'profile_pic': employee.profile_pic,
                 'amount': round(float(employee.amount or 0), 2)
             }
             for employee in rows
@@ -582,7 +586,21 @@ def dashboard_monthly_chart_data():
     ):
         return jsonify({'error': 'The selected month and year are outside the available range.'}), 400
 
-    response = jsonify(get_dashboard_monthly_charts(selected_year, selected_month))
+    chart_data = get_dashboard_monthly_charts(selected_year, selected_month)
+    for ranking in (
+        'top_analyst_earners',
+        'top_therapist_earners',
+        'top_analyst_payouts',
+        'top_therapist_payouts',
+    ):
+        for employee in chart_data[ranking]:
+            profile_pic = employee.pop('profile_pic', None)
+            employee['profile_pic_url'] = (
+                url_for('profile_pic', filename=profile_pic.split('/')[-1])
+                if profile_pic else None
+            )
+
+    response = jsonify(chart_data)
     response.headers['Cache-Control'] = 'no-store'
     return response
 

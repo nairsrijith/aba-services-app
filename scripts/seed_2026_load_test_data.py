@@ -15,6 +15,8 @@ import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
+from flask import current_app
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -95,6 +97,50 @@ def employee_email(number):
     return f"loadtest-2026-employee-{number:02d}@example.invalid"
 
 
+def ensure_test_employee_avatar(number):
+    filename = f"loadtest-2026-employee-{number:02d}.svg"
+    avatar_path = Path(current_app.config["PROFILE_PIC_FOLDER"]) / filename
+    avatar_path.parent.mkdir(parents=True, exist_ok=True)
+    if not avatar_path.exists():
+        rng = random.Random(206000 + number)
+        background = rng.choice(("#dbeafe", "#fce7f3", "#dcfce7", "#fef3c7", "#ede9fe"))
+        skin = rng.choice(("#f2c6a0", "#d99b72", "#ac6a45", "#8d5524", "#f3d4b7", "#c68642"))
+        hair = rng.choice(("#30241c", "#47322c", "#1f2937", "#704b37", "#242038"))
+        shirt = rng.choice(("#2563eb", "#0f766e", "#7c3aed", "#be123c", "#c2410c"))
+        face_width = rng.randint(16, 19)
+        eye_y = rng.randint(40, 43)
+        svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+<rect width="96" height="96" rx="48" fill="{background}"/>
+<path d="M12 96c2-20 15-31 36-31s34 11 36 31" fill="{shirt}"/>
+<path d="M40 57h16v18H40z" fill="{skin}"/>
+<ellipse cx="48" cy="42" rx="{face_width}" ry="23" fill="{skin}"/>
+<path d="M29 39c0-17 8-27 19-27 13 0 20 10 20 25-6-4-10-9-12-15-6 8-15 12-27 13z" fill="{hair}"/>
+<ellipse cx="41" cy="{eye_y}" rx="2" ry="2.5" fill="#263238"/>
+<ellipse cx="55" cy="{eye_y}" rx="2" ry="2.5" fill="#263238"/>
+<path d="M44 52c2 2 6 2 8 0" fill="none" stroke="#8a4b3b" stroke-width="2" stroke-linecap="round"/>
+</svg>"""
+        avatar_path.write_text(svg, encoding="utf-8")
+    return (Path("data") / "profile_pic" / filename).as_posix()
+
+
+def add_test_employee_avatars():
+    updated = 0
+    for number in range(1, EMPLOYEE_COUNT + 1):
+        employee = Employee.query.filter_by(email=employee_email(number)).first()
+        if not employee:
+            continue
+        filename = f"loadtest-2026-employee-{number:02d}.svg"
+        avatar_path = (Path("data") / "profile_pic" / filename).as_posix()
+        if not employee.profile_pic or employee.profile_pic == avatar_path:
+            needs_update = not employee.profile_pic or not (
+                Path(current_app.config["PROFILE_PIC_FOLDER"]) / filename
+            ).exists()
+            employee.profile_pic = ensure_test_employee_avatar(number)
+            updated += int(needs_update)
+    db.session.commit()
+    return updated
+
+
 def build_employees():
     created = []
     added = 0
@@ -128,6 +174,11 @@ def build_employees():
             )
             db.session.add(employee)
             added += 1
+        avatar_path = (
+            Path("data") / "profile_pic" / f"loadtest-2026-employee-{number:02d}.svg"
+        ).as_posix()
+        if not employee.profile_pic or employee.profile_pic == avatar_path:
+            employee.profile_pic = ensure_test_employee_avatar(number)
         created.append(employee)
 
     db.session.flush()
@@ -459,12 +510,21 @@ def main():
         action="store_true",
         help="confirm that the configured localhost PostgreSQL database is for development",
     )
+    parser.add_argument(
+        "--avatars-only",
+        action="store_true",
+        help="add avatars to existing load-test employees without seeding other records",
+    )
     args = parser.parse_args()
 
     app = create_app()
     with app.app_context():
         ensure_seed_database(app, args.allow_local_postgres)
         try:
+            if args.avatars_only:
+                updated = add_test_employee_avatars()
+                print(f"Added avatars to {updated} existing load-test employees.")
+                return
             seed_data()
         except Exception:
             db.session.rollback()

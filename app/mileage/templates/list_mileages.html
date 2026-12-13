@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_person_avatar.html" import avatar_photo %}
 
 {% block body_class %} directory-list-shell{% endblock %}
 {% block styles %}
@@ -85,6 +86,7 @@
                             <div class="directory-person-cell">
                                 <span class="directory-person-avatar">
                                     {{ (mileage.employee.firstname[:1] ~ (mileage.employee.lastname[:1] if mileage.employee.lastname else ''))|upper }}
+                                    {{ avatar_photo(mileage.employee) }}
                                     <span class="directory-status-dot {% if mileage.employee.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if mileage.employee.is_active else 'Inactive' }} Employee"></span>
                                 </span>
                                 <span class="directory-person-name">{{ mileage.employee.firstname }} {{ mileage.employee.lastname }}</span>
@@ -94,6 +96,7 @@
                             <div class="directory-person-cell">
                                 <span class="directory-person-avatar">
                                     {{ (mileage.client.firstname[:1] ~ (mileage.client.lastname[:1] if mileage.client.lastname else ''))|upper }}
+                                    {{ avatar_photo(mileage.client) }}
                                     <span class="directory-status-dot {% if mileage.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if mileage.client.is_active else 'Inactive' }} Client"></span>
                                 </span>
                                 <span class="directory-person-name">{{ mileage.client.firstname }} {{ mileage.client.lastname or '' }}</span>
