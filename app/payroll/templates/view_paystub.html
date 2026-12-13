@@ -3,6 +3,7 @@
 {% block styles %}
 {{ super() }}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=13) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=56) }}">
 {% endblock %}
 {% block page_banner %}
 <div class="container-fluid">
@@ -338,7 +339,14 @@
       <div class="paystub-document-row">
         <section class="paystub-document-info">
           <h3>Employee Information</h3>
-          <p><strong>Name:</strong> {{ paystub.employee.firstname | title }} {{ paystub.employee.lastname | title }}</p>
+          <p>
+            <strong>Name:</strong>
+            <span class="directory-person-avatar">
+              {{ (paystub.employee.firstname[:1] ~ (paystub.employee.lastname[:1] if paystub.employee.lastname else ''))|upper }}
+              <span class="directory-status-dot {% if paystub.employee.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if paystub.employee.is_active else 'Inactive' }} Employee"></span>
+            </span>
+            <span class="directory-person-name">{{ paystub.employee.firstname | title }} {{ paystub.employee.lastname | title }}</span>
+          </p>
           <p><strong>Position:</strong> {{ paystub.employee.position | title }}</p>
           {% if paystub.employee.rba_number %}
           <p><strong>RBA Number:</strong> {{ paystub.employee.rba_number }}</p>
@@ -372,6 +380,10 @@
               <td>{{ loop.index }}</td>
               <td>
                 <strong>{{ item.intervention.intervention_type }}</strong> for
+                <span class="directory-person-avatar">
+                  {{ (item.client.firstname[:1] ~ (item.client.lastname[:1] if item.client.lastname else ''))|upper }}
+                  <span class="directory-status-dot {% if item.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if item.client.is_active else 'Inactive' }} Client"></span>
+                </span>
                 <strong>{{ item.client.firstname[:3] | upper }}{{ item.client.lastname[:3] | upper }}</strong>
                 <div class="paystub-document-item-detail">
                   {{ item.intervention.date.strftime('%Y-%m-%d') }}
@@ -388,6 +400,10 @@
               <td>{{ paystub.items|length + loop.index }}</td>
               <td>
                 <strong>{{ mileage.description or 'Mileage' }}</strong> for
+                <span class="directory-person-avatar">
+                  {{ (mileage.client.firstname[:1] ~ (mileage.client.lastname[:1] if mileage.client.lastname else ''))|upper }}
+                  <span class="directory-status-dot {% if mileage.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if mileage.client.is_active else 'Inactive' }} Client"></span>
+                </span>
                 <strong>{{ mileage.client.firstname[:3] | upper }}{{ mileage.client.lastname[:3] | upper }}</strong>
                 <div class="paystub-document-item-detail">{{ mileage.date.strftime('%Y-%m-%d') }}</div>
               </td>

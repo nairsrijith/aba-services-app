@@ -929,28 +929,6 @@ html.dark-mode .directory-status-active {
   accent-color: var(--app-shell-primary);
 }
 
-.intervention-directory-table .directory-person-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.intervention-directory-table .directory-status-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  flex: 0 0 8px;
-  border-radius: 50%;
-}
-
-.intervention-directory-table .directory-status-dot-active {
-  background: #22c55e;
-}
-
-.intervention-directory-table .directory-status-dot-inactive {
-  background: var(--app-shell-muted);
-}
-
 .directory-invoice-status-draft {
   background: var(--app-shell-primary-soft);
   color: var(--app-shell-primary);

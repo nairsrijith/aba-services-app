@@ -114,7 +114,15 @@
                 <tr>
                     <td class="invoice-number-cell">
                         <span class="directory-primary-text">{{ invoice.invoice_number }}</span>
-                        <span class="invoice-client-mobile">{{ invoice.client.firstname }} {{ invoice.client.lastname }}</span>
+                        <span class="invoice-client-mobile">
+                            <span class="directory-person-cell">
+                                <span class="directory-person-avatar">
+                                    {{ (invoice.client.firstname[:1] ~ (invoice.client.lastname[:1] if invoice.client.lastname else ''))|upper }}
+                                    <span class="directory-status-dot {% if invoice.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if invoice.client.is_active else 'Inactive' }} Client"></span>
+                                </span>
+                                <span class="directory-person-name">{{ invoice.client.firstname }} {{ invoice.client.lastname or '' }}</span>
+                            </span>
+                        </span>
                     </td>
                     <td class="text-end" data-label="Invoice Date">{{ invoice.invoiced_date.strftime('%Y-%m-%d') }}</td>
                     <td class="text-end due-date-cell" data-label="Due Date" data-due-date="{{ invoice.payby_date.strftime('%Y-%m-%d') }}" data-paid-date="{% if invoice.paid_date %}{{ invoice.paid_date.strftime('%Y-%m-%d') }}{% endif %}" data-status="{{ invoice.status }}">
@@ -126,7 +134,15 @@
                     <td class="invoice-status-desktop" data-label="Status">
                         <span class="directory-status-badge {{ invoice_status_class }}" title="{{ st }}">{{ st }}</span>
                     </td>
-                    <td class="invoice-client-desktop" data-label="Client"><span class="directory-primary-text">{{ invoice.client.firstname }} {{ invoice.client.lastname }}</span></td>
+                    <td class="invoice-client-desktop" data-label="Client">
+                        <div class="directory-person-cell">
+                            <span class="directory-person-avatar">
+                                {{ (invoice.client.firstname[:1] ~ (invoice.client.lastname[:1] if invoice.client.lastname else ''))|upper }}
+                                <span class="directory-status-dot {% if invoice.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if invoice.client.is_active else 'Inactive' }} Client"></span>
+                            </span>
+                            <span class="directory-person-name">{{ invoice.client.firstname }} {{ invoice.client.lastname or '' }}</span>
+                        </div>
+                    </td>
                     <td class="text-end invoice-amount-cell" data-label="Amount (in CAD)">
                         <span class="invoice-amount-mobile-content">
                             <span class="directory-status-badge invoice-status-mobile {{ invoice_status_class }}" title="{{ st }}">{{ st }}</span>

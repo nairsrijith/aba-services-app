@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body_class %} directory-list-shell{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=10) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=11) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
 <script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
 {% endblock %}
@@ -147,23 +147,23 @@
                   </td>
                   <td data-label="Client">
                     <div class="directory-person-cell">
-                      <span class="directory-person-avatar">{{ (intervention.client.firstname[:1] ~ (intervention.client.lastname[:1] if intervention.client.lastname else ''))|upper }}</span>
+                      <span class="directory-person-avatar">
+                        {{ (intervention.client.firstname[:1] ~ (intervention.client.lastname[:1] if intervention.client.lastname else ''))|upper }}
+                        <span class="directory-status-dot {% if intervention.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if intervention.client.is_active else 'Inactive' }} Client"></span>
+                      </span>
                       <span class="directory-person-details">
-                        <span class="directory-person-name">
-                          <span class="directory-status-dot {% if intervention.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if intervention.client.is_active else 'Inactive' }} Client"></span>
-                          {{ intervention.client.firstname }} {{ intervention.client.lastname or '' }}
-                        </span>
+                        <span class="directory-person-name">{{ intervention.client.firstname }} {{ intervention.client.lastname or '' }}</span>
                       </span>
                     </div>
                   </td>
                   <td data-label="Employee">
                     <div class="directory-person-cell">
-                      <span class="directory-person-avatar">{{ (intervention.employee.firstname[:1] ~ (intervention.employee.lastname[:1] if intervention.employee.lastname else ''))|upper }}</span>
+                      <span class="directory-person-avatar">
+                        {{ (intervention.employee.firstname[:1] ~ (intervention.employee.lastname[:1] if intervention.employee.lastname else ''))|upper }}
+                        <span class="directory-status-dot {% if intervention.employee.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if intervention.employee.is_active else 'Inactive' }} Employee"></span>
+                      </span>
                       <span class="directory-person-details">
-                        <span class="directory-person-name">
-                          <span class="directory-status-dot {% if intervention.employee.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if intervention.employee.is_active else 'Inactive' }} Employee"></span>
-                          {{ intervention.employee.firstname }} {{ intervention.employee.lastname or '' }}
-                        </span>
+                        <span class="directory-person-name">{{ intervention.employee.firstname }} {{ intervention.employee.lastname or '' }}</span>
                       </span>
                     </div>
                   </td>

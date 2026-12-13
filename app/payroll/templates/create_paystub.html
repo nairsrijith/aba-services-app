@@ -62,7 +62,11 @@
       <header class="employee-form-card-header">
         <h2 class="employee-form-card-title">Paystub Preview</h2>
         <p class="employee-form-card-description">
-          {{ preview.employee.firstname }} {{ preview.employee.lastname }}
+          <span class="directory-person-avatar">
+            {{ (preview.employee.firstname[:1] ~ (preview.employee.lastname[:1] if preview.employee.lastname else ''))|upper }}
+            <span class="directory-status-dot {% if preview.employee.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if preview.employee.is_active else 'Inactive' }} Employee"></span>
+          </span>
+          <span class="directory-person-name">{{ preview.employee.firstname }} {{ preview.employee.lastname or '' }}</span>
           · {{ preview.start.strftime('%Y-%m-%d') }} – {{ preview.end.strftime('%Y-%m-%d') }}
         </p>
       </header>
@@ -83,7 +87,13 @@
             {% if ln.type == 'mileage' %}
             <tr>
               <td data-label="Date">{{ ln.mileage.date.strftime('%Y-%m-%d') }}</td>
-              <td data-label="Client">{{ ln.client.firstname }} {{ ln.client.lastname }}</td>
+              <td data-label="Client">
+                <span class="directory-person-avatar">
+                  {{ (ln.client.firstname[:1] ~ (ln.client.lastname[:1] if ln.client.lastname else ''))|upper }}
+                  <span class="directory-status-dot {% if ln.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if ln.client.is_active else 'Inactive' }} Client"></span>
+                </span>
+                <span class="directory-person-name">{{ ln.client.firstname }} {{ ln.client.lastname or '' }}</span>
+              </td>
               <td data-label="Activity">{{ ln.description or 'Mileage' }}</td>
               <td class="text-end" data-label="Units">{{ "%.2f"|format(ln.distance|float) }} km</td>
               <td class="text-end" data-label="Rate">{{ "%.2f"|format(ln.rate|float) }}/km</td>
@@ -92,7 +102,13 @@
             {% else %}
             <tr>
               <td data-label="Date">{{ ln.intervention.date.strftime('%Y-%m-%d') }}</td>
-              <td data-label="Client">{{ ln.client.firstname }} {{ ln.client.lastname }}</td>
+              <td data-label="Client">
+                <span class="directory-person-avatar">
+                  {{ (ln.client.firstname[:1] ~ (ln.client.lastname[:1] if ln.client.lastname else ''))|upper }}
+                  <span class="directory-status-dot {% if ln.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if ln.client.is_active else 'Inactive' }} Client"></span>
+                </span>
+                <span class="directory-person-name">{{ ln.client.firstname }} {{ ln.client.lastname or '' }}</span>
+              </td>
               <td data-label="Activity">{{ ln.intervention.intervention_type }}</td>
               <td class="text-end" data-label="Units">{{ "%.2f"|format(ln.hours|float) }} hr(s)</td>
               <td class="text-end" data-label="Rate">{{ "%.2f"|format(ln.rate|float) }}/hr</td>
