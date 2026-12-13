@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_person_avatar.html" import avatar_photo %}
 
 {% block styles %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-home.css', v=32) }}">
@@ -207,6 +208,7 @@
                   <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
                     <span class="employee-ranking-avatar" aria-hidden="true">
                       {{ employee.initials }}
+                      {{ avatar_photo(employee) }}
                       <span class="employee-ranking-status-dot {% if employee.is_active %}employee-ranking-status-active{% else %}employee-ranking-status-inactive{% endif %}"></span>
                     </span>
                     <div class="employee-ranking-details">
@@ -229,6 +231,7 @@
                   <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
                     <span class="employee-ranking-avatar" aria-hidden="true">
                       {{ employee.initials }}
+                      {{ avatar_photo(employee) }}
                       <span class="employee-ranking-status-dot {% if employee.is_active %}employee-ranking-status-active{% else %}employee-ranking-status-inactive{% endif %}"></span>
                     </span>
                     <div class="employee-ranking-details">
@@ -252,6 +255,7 @@
                   <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
                     <span class="employee-ranking-avatar" aria-hidden="true">
                       {{ employee.initials }}
+                      {{ avatar_photo(employee) }}
                       <span class="employee-ranking-status-dot {% if employee.is_active %}employee-ranking-status-active{% else %}employee-ranking-status-inactive{% endif %}"></span>
                     </span>
                     <div class="employee-ranking-details">
@@ -275,6 +279,7 @@
                   <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
                     <span class="employee-ranking-avatar" aria-hidden="true">
                       {{ employee.initials }}
+                      {{ avatar_photo(employee) }}
                       <span class="employee-ranking-status-dot {% if employee.is_active %}employee-ranking-status-active{% else %}employee-ranking-status-inactive{% endif %}"></span>
                     </span>
                     <div class="employee-ranking-details">
@@ -412,6 +417,6 @@
         "financial_earning": chart_month_data.financial_earning
       }|tojson }}
     </script>
-    <script src="{{ url_for('static', filename='js/monthly-dashboard-charts.js', v=14) }}" defer></script>
+    <script src="{{ url_for('static', filename='js/monthly-dashboard-charts.js', v=15) }}" defer></script>
   {% endif %}
 {% endblock %}

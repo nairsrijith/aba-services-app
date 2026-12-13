@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_person_avatar.html" import avatar_photo %}
 {% block body_class %} directory-list-shell{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=56) }}">
@@ -64,6 +65,7 @@
             <div class="client-directory-card-heading">
               <span class="directory-person-avatar">
                 {{ (employee.firstname[:1] ~ (employee.lastname[:1] if employee.lastname else ''))|upper }}
+                {{ avatar_photo(employee) }}
                 <span class="directory-status-dot {% if employee.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" role="img" aria-label="{{ 'Active' if employee.is_active else 'Inactive' }}"></span>
               </span>
               <div>
@@ -86,6 +88,7 @@
             <div class="client-directory-card-heading">
               <span class="directory-person-avatar">
                 {{ (employee.firstname[:1] ~ (employee.lastname[:1] if employee.lastname else ''))|upper }}
+                {{ avatar_photo(employee) }}
                 <span class="directory-status-dot {% if employee.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" role="img" aria-label="{{ 'Active' if employee.is_active else 'Inactive' }}"></span>
               </span>
               <div>

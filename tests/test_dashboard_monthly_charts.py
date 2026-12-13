@@ -39,6 +39,7 @@ class DashboardMonthlyChartTests(unittest.TestCase):
             email='alex@example.com',
             cell='5555555555',
         )
+        self.employee.profile_pic = 'data/profile_pic/alex.png'
         self.therapist = Employee(
             firstname='Taylor',
             lastname='Therapist',
@@ -129,6 +130,10 @@ class DashboardMonthlyChartTests(unittest.TestCase):
         self.assertEqual(march_data['top_analyst_earners'][0]['amount'], 120.0)
         self.assertEqual(march_data['top_therapist_earners'][0]['amount'], 80.0)
         self.assertEqual(april_data['top_therapist_earners'][0]['amount'], 200.0)
+        self.assertEqual(
+            march_data['top_analyst_earners'][0]['profile_pic'],
+            'data/profile_pic/alex.png',
+        )
 
     def test_legacy_invoice_without_session_snapshots_uses_client_rate(self):
         self.invoice.invoice_items = None

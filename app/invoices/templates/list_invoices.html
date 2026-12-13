@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_person_avatar.html" import avatar_photo %}
 {% block body_class %} directory-list-shell{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=30) }}">
@@ -118,6 +119,7 @@
                             <span class="directory-person-cell">
                                 <span class="directory-person-avatar">
                                     {{ (invoice.client.firstname[:1] ~ (invoice.client.lastname[:1] if invoice.client.lastname else ''))|upper }}
+                                    {{ avatar_photo(invoice.client) }}
                                     <span class="directory-status-dot {% if invoice.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if invoice.client.is_active else 'Inactive' }} Client"></span>
                                 </span>
                                 <span class="directory-person-name">{{ invoice.client.firstname }} {{ invoice.client.lastname or '' }}</span>
@@ -138,6 +140,7 @@
                         <div class="directory-person-cell">
                             <span class="directory-person-avatar">
                                 {{ (invoice.client.firstname[:1] ~ (invoice.client.lastname[:1] if invoice.client.lastname else ''))|upper }}
+                                {{ avatar_photo(invoice.client) }}
                                 <span class="directory-status-dot {% if invoice.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if invoice.client.is_active else 'Inactive' }} Client"></span>
                             </span>
                             <span class="directory-person-name">{{ invoice.client.firstname }} {{ invoice.client.lastname or '' }}</span>
