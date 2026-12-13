@@ -83,13 +83,22 @@
                     <tr>
                         <td>
                             <div class="directory-person-cell">
-                                <span class="directory-person-avatar" aria-hidden="true">
+                                <span class="directory-person-avatar">
                                     {{ (mileage.employee.firstname[:1] ~ (mileage.employee.lastname[:1] if mileage.employee.lastname else ''))|upper }}
+                                    <span class="directory-status-dot {% if mileage.employee.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if mileage.employee.is_active else 'Inactive' }} Employee"></span>
                                 </span>
                                 <span class="directory-person-name">{{ mileage.employee.firstname }} {{ mileage.employee.lastname }}</span>
                             </div>
                         </td>
-                        <td data-label="Client">{{ mileage.client.firstname }} {{ mileage.client.lastname }}</td>
+                        <td data-label="Client">
+                            <div class="directory-person-cell">
+                                <span class="directory-person-avatar">
+                                    {{ (mileage.client.firstname[:1] ~ (mileage.client.lastname[:1] if mileage.client.lastname else ''))|upper }}
+                                    <span class="directory-status-dot {% if mileage.client.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if mileage.client.is_active else 'Inactive' }} Client"></span>
+                                </span>
+                                <span class="directory-person-name">{{ mileage.client.firstname }} {{ mileage.client.lastname or '' }}</span>
+                            </div>
+                        </td>
                         <td data-label="Date">{{ mileage.date.strftime('%Y-%m-%d') }}</td>
                         <td class="text-end mileage-desktop-only" data-label="Distance">{{ "%.2f"|format(mileage.distance|float) }} km</td>
                         <td class="text-end mileage-desktop-only" data-label="Rate">${{ "%.2f"|format(mileage.mileage_rate.rate|float) }}/km</td>

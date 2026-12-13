@@ -102,7 +102,15 @@
         <tbody>
           {% for ps in paystubs %}
           <tr>
-            <td><span class="directory-primary-text">{{ ps.employee.firstname }} {{ ps.employee.lastname }}</span></td>
+            <td>
+              <div class="directory-person-cell">
+                <span class="directory-person-avatar">
+                  {{ (ps.employee.firstname[:1] ~ (ps.employee.lastname[:1] if ps.employee.lastname else ''))|upper }}
+                  <span class="directory-status-dot {% if ps.employee.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if ps.employee.is_active else 'Inactive' }} Employee"></span>
+                </span>
+                <span class="directory-person-name">{{ ps.employee.firstname }} {{ ps.employee.lastname or '' }}</span>
+              </div>
+            </td>
             <td class="text-end" data-label="Period">{{ ps.period_start }} - {{ ps.period_end }}</td>
             <td class="text-end" data-label="Generated">{{ ps.generated_date }}</td>
             <td class="text-end" data-label="Hours">{{ "%.2f"|format(ps.total_hours|float) }}</td>
