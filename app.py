@@ -231,13 +231,6 @@ def get_dashboard_monthly_charts(selected_year, selected_month):
     month_end = next_month - timedelta(days=1)
     invoice_is_issued = db.or_(Invoice.status.is_(None), Invoice.status != 'Draft')
 
-    total_invoiced = db.session.query(
-        func.coalesce(func.sum(Invoice.total_cost), 0)
-    ).filter(
-        Invoice.invoiced_date.between(month_start, month_end),
-        invoice_is_issued
-    ).scalar()
-
     payments_by_invoice = db.session.query(
         InvoicePayment.invoice_id.label('invoice_id'),
         func.sum(InvoicePayment.amount).label('amount_received')
@@ -266,13 +259,31 @@ def get_dashboard_monthly_charts(selected_year, selected_month):
         Intervention.invoice_number.isnot(None)
     ).group_by(Intervention.invoice_number).subquery()
 
+    allocated_invoice_amount = (
+        Intervention._duration / invoice_duration.c.total_duration * Invoice.total_cost
+    )
+    allocated_received_amount = (
+        Intervention._duration / invoice_duration.c.total_duration * received_expression
+    )
+    capped_received_expression = case(
+        (received_expression > Invoice.total_cost, Invoice.total_cost),
+        else_=received_expression
+    )
+    allocated_capped_received_amount = (
+        Intervention._duration / invoice_duration.c.total_duration * capped_received_expression
+    )
+
     financial_month_data = db.session.query(
-        func.coalesce(func.sum(
-            Intervention._duration / invoice_duration.c.total_duration * Invoice.total_cost
-        ), 0).label('total_invoiced'),
-        func.coalesce(func.sum(
-            Intervention._duration / invoice_duration.c.total_duration * received_expression
-        ), 0).label('total_received')
+        func.coalesce(func.sum(allocated_invoice_amount), 0).label('total_invoiced'),
+        func.coalesce(func.sum(allocated_received_amount), 0).label('total_received'),
+        func.coalesce(func.sum(case(
+            (invoice_is_issued, allocated_invoice_amount),
+            else_=0
+        )), 0).label('issued_total_invoiced'),
+        func.coalesce(func.sum(case(
+            (invoice_is_issued, allocated_capped_received_amount),
+            else_=0
+        )), 0).label('issued_total_received')
     ).join(
         Invoice, Intervention.invoice_number == Invoice.invoice_number
     ).outerjoin(
@@ -284,6 +295,9 @@ def get_dashboard_monthly_charts(selected_year, selected_month):
         Intervention.date.between(month_start, month_end),
         invoice_duration.c.total_duration > 0
     ).first()
+
+    total_invoiced = round(float(financial_month_data.issued_total_invoiced or 0), 2)
+    received = round(float(financial_month_data.issued_total_received or 0), 2)
 
     financial_paid = db.session.query(
         func.coalesce(func.sum(PayStubItem.amount), 0)
