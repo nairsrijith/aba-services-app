@@ -1,5 +1,7 @@
 from app import app, db
-from app.models import Employee, Client, Intervention, Invoice, InvoicePayment, PayStub, PayStubItem
+from app.models import (
+    Activity, Client, Employee, Intervention, Invoice, InvoicePayment, PayStub, PayStubItem
+)
 from sqlalchemy import func, case, and_
 from flask import render_template, redirect, url_for, flash, request, session, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
@@ -7,7 +9,9 @@ from app.forms import LoginForm, RegistrationForm, PasswordResetRequestForm, Pas
 from app.utils.two_factor import verify_totp_code, build_otpauth_uri, generate_qr_code_base64
 from datetime import date, timedelta, datetime, time
 from sqlalchemy import and_, extract
+import json
 import os
+from types import SimpleNamespace
 
 from gevent.pywsgi import WSGIServer
 
@@ -314,33 +318,76 @@ def get_dashboard_monthly_charts(selected_year, selected_month):
     therapist_positions = ('Therapist', 'Senior Therapist')
 
     def get_employee_earners(positions):
-        return db.session.query(
-            Employee.id,
+        session_rows = db.session.query(
+            Employee.id.label('employee_id'),
             Employee.firstname,
             Employee.lastname,
             Employee.is_active,
-            func.sum(
-                Intervention._duration / invoice_duration.c.total_duration * Invoice.total_cost
-            ).label('amount')
+            Intervention.id.label('intervention_id'),
+            Intervention.invoice_number,
+            Intervention._duration.label('duration'),
+            Invoice.invoice_items,
+            Activity.activity_category,
+            Client.cost_therapy,
+            Client.cost_supervision
         ).join(
             Intervention, Intervention.employee_id == Employee.id
         ).join(
             Invoice, Intervention.invoice_number == Invoice.invoice_number
         ).join(
             invoice_duration, Intervention.invoice_number == invoice_duration.c.invoice_number
+        ).outerjoin(
+            Activity, Activity.activity_name == Intervention.intervention_type
+        ).outerjoin(
+            Client, Client.id == Intervention.client_id
         ).filter(
             Intervention.invoiced.is_(True),
             Intervention.date.between(month_start, month_end),
             invoice_duration.c.total_duration > 0,
             Employee.position.in_(positions),
             invoice_is_issued
-        ).group_by(
-            Employee.id, Employee.firstname, Employee.lastname, Employee.is_active
-        ).order_by(
-            func.sum(
-                Intervention._duration / invoice_duration.c.total_duration * Invoice.total_cost
-            ).desc()
-        ).limit(5).all()
+        ).all()
+
+        costs_by_invoice = {}
+        earners_by_id = {}
+        for row in session_rows:
+            if row.invoice_number not in costs_by_invoice:
+                costs_by_invoice[row.invoice_number] = {
+                    int(item['intervention_id']): float(item.get('cost') or 0)
+                    for item in (json.loads(row.invoice_items) if row.invoice_items else [])
+                    if item.get('type') == 'intervention' and item.get('intervention_id') is not None
+                }
+
+            invoice_costs = costs_by_invoice[row.invoice_number]
+            if row.intervention_id in invoice_costs:
+                session_amount = invoice_costs[row.intervention_id]
+            else:
+                category = (row.activity_category or '').lower()
+                if category == 'therapy':
+                    rate = row.cost_therapy
+                elif category == 'supervision':
+                    rate = row.cost_supervision
+                else:
+                    rate = 0
+                session_amount = float(row.duration or 0) * float(rate or 0)
+
+            earner = earners_by_id.get(row.employee_id)
+            if earner is None:
+                earner = SimpleNamespace(
+                    id=row.employee_id,
+                    firstname=row.firstname,
+                    lastname=row.lastname,
+                    is_active=row.is_active,
+                    amount=0.0
+                )
+                earners_by_id[row.employee_id] = earner
+            earner.amount += session_amount
+
+        return sorted(
+            earners_by_id.values(),
+            key=lambda employee: employee.amount,
+            reverse=True
+        )[:5]
 
     def get_employee_payouts(positions):
         return db.session.query(

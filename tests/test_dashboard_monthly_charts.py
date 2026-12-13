@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 import unittest
 from datetime import date, time
@@ -28,7 +29,8 @@ class DashboardMonthlyChartTests(unittest.TestCase):
         db.create_all()
 
         db.session.add(Designation(designation='Behaviour Analyst'))
-        db.session.add(Activity(activity_name='Session', activity_category='Direct'))
+        db.session.add(Designation(designation='Therapist'))
+        db.session.add(Activity(activity_name='Session', activity_category='Therapy'))
         self.employee = Employee(
             firstname='Alex',
             lastname='Analyst',
@@ -37,7 +39,16 @@ class DashboardMonthlyChartTests(unittest.TestCase):
             email='alex@example.com',
             cell='5555555555',
         )
+        self.therapist = Employee(
+            firstname='Taylor',
+            lastname='Therapist',
+            position='Therapist',
+            rba_number=None,
+            email='taylor@example.com',
+            cell='5555555556',
+        )
         db.session.add(self.employee)
+        db.session.add(self.therapist)
         self.client_record = Client(
             firstname='Jamie',
             lastname='Client',
@@ -49,6 +60,7 @@ class DashboardMonthlyChartTests(unittest.TestCase):
             state='ON',
             zipcode='M1M1M1',
             supervisor_id=None,
+            cost_therapy=100.0,
         )
         db.session.add(self.client_record)
         db.session.flush()
@@ -60,7 +72,7 @@ class DashboardMonthlyChartTests(unittest.TestCase):
             client_id=self.client_record.id,
             date_from=date(2026, 3, 1),
             date_to=date(2026, 4, 30),
-            total_cost=300.0,
+            total_cost=400.0,
             status='Sent',
             paid_date=None,
             payment_comments='',
@@ -68,15 +80,17 @@ class DashboardMonthlyChartTests(unittest.TestCase):
         )
         db.session.add(self.invoice)
         db.session.flush()
-        self.invoice.add_payment(amount=150.0, payment_date=date(2026, 5, 5))
+        self.invoice.add_payment(amount=200.0, payment_date=date(2026, 5, 5))
 
-        for session_date, duration in [
-            (date(2026, 3, 15), 2.0),
-            (date(2026, 4, 15), 1.0),
+        session_items = []
+        for employee, session_date, duration, cost in [
+            (self.employee, date(2026, 3, 15), 2.0, 120.0),
+            (self.therapist, date(2026, 3, 20), 1.0, 80.0),
+            (self.therapist, date(2026, 4, 15), 1.0, 200.0),
         ]:
-            db.session.add(Intervention(
+            intervention = Intervention(
                 client_id=self.client_record.id,
-                employee_id=self.employee.id,
+                employee_id=employee.id,
                 intervention_type='Session',
                 date=session_date,
                 start_time=time(9, 0),
@@ -85,7 +99,18 @@ class DashboardMonthlyChartTests(unittest.TestCase):
                 file_names='[]',
                 invoiced=True,
                 invoice_number=self.invoice.invoice_number,
-            ))
+            )
+            db.session.add(intervention)
+            session_items.append((intervention, cost))
+        db.session.flush()
+        self.invoice.invoice_items = json.dumps([
+            {
+                'type': 'intervention',
+                'intervention_id': intervention.id,
+                'cost': cost,
+            }
+            for intervention, cost in session_items
+        ])
         db.session.commit()
 
     def tearDown(self):
@@ -93,14 +118,26 @@ class DashboardMonthlyChartTests(unittest.TestCase):
         db.drop_all()
         self.app_context.pop()
 
-    def test_collection_amounts_follow_session_dates_not_invoice_or_payment_dates(self):
+    def test_collection_and_earner_amounts_follow_session_dates_and_invoice_items(self):
         march_data = _dashboard_routes.get_dashboard_monthly_charts(2026, 3)
         april_data = _dashboard_routes.get_dashboard_monthly_charts(2026, 4)
 
-        self.assertEqual(march_data['total_invoiced'], 200.0)
-        self.assertEqual(march_data['received'], 100.0)
+        self.assertEqual(march_data['total_invoiced'], 300.0)
+        self.assertEqual(march_data['received'], 150.0)
         self.assertEqual(april_data['total_invoiced'], 100.0)
         self.assertEqual(april_data['received'], 50.0)
+        self.assertEqual(march_data['top_analyst_earners'][0]['amount'], 120.0)
+        self.assertEqual(march_data['top_therapist_earners'][0]['amount'], 80.0)
+        self.assertEqual(april_data['top_therapist_earners'][0]['amount'], 200.0)
+
+    def test_legacy_invoice_without_session_snapshots_uses_client_rate(self):
+        self.invoice.invoice_items = None
+        db.session.commit()
+
+        march_data = _dashboard_routes.get_dashboard_monthly_charts(2026, 3)
+
+        self.assertEqual(march_data['top_analyst_earners'][0]['amount'], 200.0)
+        self.assertEqual(march_data['top_therapist_earners'][0]['amount'], 100.0)
 
 
 if __name__ == '__main__':
