@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_person_avatar.html" import avatar_photo %}
 {% block body_class %} directory-list-shell{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=30) }}">
@@ -85,7 +86,16 @@
           {% else %}
           {% for user in users %}
           <tr>
-            <td><span class="directory-primary-text">{{ user.firstname }} {{ user.lastname }}</span></td>
+            <td>
+              <div class="directory-person-cell">
+                <span class="directory-person-avatar">
+                  {{ (user.firstname[:1] ~ (user.lastname[:1] if user.lastname else ''))|upper }}
+                  {{ avatar_photo(user) }}
+                  <span class="directory-status-dot {% if user.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" title="{{ 'Active' if user.is_active else 'Inactive' }} Employee"></span>
+                </span>
+                <span class="directory-person-name">{{ user.firstname }} {{ user.lastname or '' }}</span>
+              </div>
+            </td>
             <td data-label="Position">{{ user.position }}</td>
             <td data-label="Role">{{ user.user_type | upper }}</td>
             <td class="text-center" data-label="Locked">
