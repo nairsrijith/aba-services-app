@@ -82,11 +82,20 @@ document.addEventListener('DOMContentLoaded', function () {
     const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
     localStorage.setItem('sidebar-closed', String(isCollapsed));
     if (isCollapsed) {
-      sidebar.querySelectorAll('.app-has-submenu.open').forEach(positionCollapsedSubmenu);
+      closeSubmenus();
     } else {
       clearSubmenuFlyoutPositions();
     }
+
+    const activeNavigationLink = sidebar.querySelector('.app-nav-item.active > .app-nav-link');
+    if (activeNavigationLink) positionSelectionIndicator(activeNavigationLink, true);
   }
+
+  sidebar?.addEventListener('transitionend', function (event) {
+    if (event.target !== sidebar || event.propertyName !== 'width') return;
+    const activeNavigationLink = sidebar.querySelector('.app-nav-item.active > .app-nav-link');
+    if (activeNavigationLink) positionSelectionIndicator(activeNavigationLink, false);
+  });
 
   sidebarToggle?.addEventListener('click', toggleSidebar);
   mobileMenuButton?.addEventListener('click', toggleSidebar);
