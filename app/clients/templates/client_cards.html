@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body_class %} directory-list-shell{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=46) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=54) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
 <script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
 {% endblock %}
@@ -97,12 +97,30 @@
               </div>
               {% endif %}
             </section>
-            <dl class="client-directory-card-details">
-              <div>
-                <dt>Supervisor</dt>
-                <dd>{% if client.supervisor %}{{ client.supervisor.firstname }} {{ client.supervisor.lastname }}{% else %}N/A{% endif %}</dd>
+            <div class="client-directory-card-details">
+              <div class="client-directory-supervisor">
+                {% if client.supervisor %}
+                  <span class="directory-person-avatar client-directory-supervisor-avatar" aria-hidden="true">
+                    {{ (client.supervisor.firstname[:1] ~ (client.supervisor.lastname[:1] if client.supervisor.lastname else ''))|upper }}
+                    {% if client.supervisor.profile_pic %}
+                      {% set supervisor_pic = client.supervisor.profile_pic.split('/')[-1] %}
+                      <img class="client-directory-supervisor-photo" src="{{ url_for('profile_pic', filename=supervisor_pic) }}" alt="" onerror="this.style.display='none'">
+                    {% endif %}
+                    <span class="directory-status-dot {% if client.supervisor.is_active %}directory-status-dot-active{% else %}directory-status-dot-inactive{% endif %}" aria-hidden="true"></span>
+                  </span>
+                {% endif %}
+                <div class="client-directory-supervisor-details">
+                  <span class="client-directory-supervisor-label">Supervisor</span>
+                  {% if client.supervisor %}
+                    <a class="client-directory-supervisor-name" href="{{ url_for('employees.employee_info', employee_id=client.supervisor.id, **request.args.to_dict()) }}">
+                      {{ client.supervisor.firstname }} {{ client.supervisor.lastname or '' }}
+                    </a>
+                  {% else %}
+                    <span class="client-directory-supervisor-name">N/A</span>
+                  {% endif %}
+                </div>
               </div>
-            </dl>
+            </div>
           </div>
           <div class="client-directory-card-face client-directory-card-back" aria-hidden="true" inert>
             <div class="client-directory-card-heading">

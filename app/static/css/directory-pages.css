@@ -504,6 +504,15 @@ body.directory-list-shell .employee-cards-page .client-card-grid {
   font-weight: 700;
 }
 
+.client-directory-supervisor-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
 .directory-person-details {
   display: flex;
   min-width: 0;
@@ -1533,13 +1542,12 @@ html.dark-mode .invoice-status-other {
   border-radius: 8px;
   cursor: pointer;
   perspective: 1000px;
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  transition: transform 0.22s ease;
 }
 
 .client-directory-card:hover,
 .client-directory-card:focus-within {
   transform: translateY(-5px);
-  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
 }
 
 .client-directory-card:focus-visible {
@@ -1738,26 +1746,51 @@ html.dark-mode .invoice-status-other {
   margin: 0;
 }
 
-.client-directory-card-details div {
+.client-directory-supervisor {
+  display: flex;
   min-width: 0;
+  align-items: center;
+  gap: 8px;
 }
 
-.client-directory-card-details dt {
+.client-directory-supervisor-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.client-directory-supervisor-label {
   color: var(--app-shell-muted);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
 }
 
-.client-directory-card-details dd {
-  min-width: 0;
-  max-width: 100%;
+.client-directory-supervisor-name {
+  display: block;
   overflow: hidden;
-  margin: 2px 0 0;
   color: var(--app-shell-text);
   font-size: 13px;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.client-directory-supervisor-name[href] {
+  color: var(--app-shell-text) !important;
+  opacity: 1;
+  text-decoration: none !important;
+}
+
+.client-directory-supervisor-name[href]:hover {
+  color: var(--app-shell-primary) !important;
+  opacity: 1;
+  text-decoration: none !important;
+}
+
+.client-directory-supervisor-details,
+.client-directory-supervisor-name {
+  min-width: 0;
 }
 
 .client-directory-card-actions {
