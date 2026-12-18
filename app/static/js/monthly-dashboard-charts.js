@@ -50,8 +50,11 @@
     const paidValue = document.getElementById("financialPaidValue");
     const earningValue = document.getElementById("financialEarningValue");
     const paidEarningFill = document.getElementById("paidEarningFill");
-    const paidLegend = paidEarningFill?.querySelector(".paid-segment-legend");
-    const earningLegend = paidEarningFill?.querySelector(".earning-segment-legend");
+    const paidEarningTank = paidEarningFill?.parentElement;
+    const paidLegend = paidEarningTank?.querySelector(".paid-segment-legend");
+    const earningLegend = paidEarningTank?.querySelector(".earning-segment-legend");
+    const hasUninvoicedAmount = financialInvoiced <= 0
+      && (financialPaid > 0 || financialEarning > 0);
 
     if (totalValue) totalValue.textContent = formatCurrency(totalInvoiced);
     if (receivedValue) receivedValue.textContent = formatCurrency(received);
@@ -59,13 +62,13 @@
     if (earningValue) earningValue.textContent = formatCurrency(financialEarning);
     if (paidLegend) paidLegend.hidden = financialPaid <= 0;
     if (earningLegend) earningLegend.hidden = financialEarning <= 0;
+    paidEarningFill?.classList.toggle("is-uninvoiced", hasUninvoicedAmount);
 
-    const paidShare = financialReceived > 0
-      ? Math.max(0, Math.min(financialPaid / financialReceived, 1)) * 100
+    const compositionTotal = Math.max(financialReceived, financialPaid, 0);
+    const paidShare = compositionTotal > 0
+      ? Math.max(0, Math.min(financialPaid / compositionTotal, 1)) * 100
       : 0;
     paidEarningFill?.style.setProperty("--paid-share", `${paidShare}%`);
-    paidEarningFill?.style.setProperty("--paid-center", `${100 - paidShare / 2}%`);
-    paidEarningFill?.style.setProperty("--earning-center", `${(100 - paidShare) / 2}%`);
 
     const animateFill = (fill, fillPercent) => {
       if (!fill) return Promise.resolve();
@@ -99,9 +102,22 @@
     const fillPercent = totalInvoiced > 0
       ? Math.max(0, Math.min(received / totalInvoiced, 1)) * 100
       : 0;
+    const amountToDisplay = Math.max(financialReceived, financialPaid, 0);
     const paidEarningPercent = financialInvoiced > 0
-      ? Math.max(0, Math.min(financialReceived / financialInvoiced, 1)) * 100
-      : 0;
+      ? Math.max(0, Math.min(amountToDisplay / financialInvoiced, 1)) * 100
+      : hasUninvoicedAmount ? 100 : 0;
+    const labelCenter = segmentCenter => Math.max(
+      12,
+      Math.min(88, 100 - paidEarningPercent * (100 - segmentCenter) / 100)
+    );
+    paidEarningTank?.style.setProperty(
+      "--paid-center",
+      `${labelCenter(100 - paidShare / 2)}%`
+    );
+    paidEarningTank?.style.setProperty(
+      "--earning-center",
+      `${labelCenter((100 - paidShare) / 2)}%`
+    );
     return Promise.all([
       animateFill(document.getElementById("collectionFill"), fillPercent),
       animateFill(paidEarningFill, paidEarningPercent)

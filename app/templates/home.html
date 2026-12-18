@@ -2,7 +2,7 @@
 {% from "_person_avatar.html" import avatar_photo %}
 
 {% block styles %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-home.css', v=32) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-home.css', v=35) }}">
 {% endblock %}
 
 {% block page_banner %}{% endblock %}
@@ -173,7 +173,7 @@
               <div class="collection-chart"
                    id="collectionChart"
                    role="img"
-                   aria-label="Amount received compared with total invoiced, and received amount split between paid and earnings">
+                   aria-label="Amount received compared with total invoiced, and paid and earned amounts">
                 <div class="collection-tank">
                   <div class="collection-fill" id="collectionFill"></div>
                   <div class="collection-total">
@@ -186,17 +186,17 @@
                   </div>
                 </div>
                 <div class="collection-tank collection-composition-tank">
-                  <div class="collection-fill paid-earning-fill" id="paidEarningFill">
-                    <div class="collection-segment-legend paid-segment-legend"
-                         {% if chart_month_data.financial_paid <= 0 %}hidden{% endif %}>
-                      <span>Paid</span>
-                      <strong id="financialPaidValue">${{ "%.2f"|format(chart_month_data.financial_paid) }}</strong>
-                    </div>
-                    <div class="collection-segment-legend earning-segment-legend"
-                         {% if chart_month_data.financial_earning <= 0 %}hidden{% endif %}>
-                      <span>Earning</span>
-                      <strong id="financialEarningValue">${{ "%.2f"|format(chart_month_data.financial_earning) }}</strong>
-                    </div>
+                  <div class="collection-fill paid-earning-fill{% if chart_month_data.financial_total_invoiced <= 0 and (chart_month_data.financial_paid > 0 or chart_month_data.financial_earning > 0) %} is-uninvoiced{% endif %}" id="paidEarningFill">
+                  </div>
+                  <div class="collection-segment-legend paid-segment-legend"
+                       {% if chart_month_data.financial_paid <= 0 %}hidden{% endif %}>
+                    <span>Paid</span>
+                    <strong id="financialPaidValue">${{ "%.2f"|format(chart_month_data.financial_paid) }}</strong>
+                  </div>
+                  <div class="collection-segment-legend earning-segment-legend"
+                       {% if chart_month_data.financial_earning <= 0 %}hidden{% endif %}>
+                    <span>Earning</span>
+                    <strong id="financialEarningValue">${{ "%.2f"|format(chart_month_data.financial_earning) }}</strong>
                   </div>
                 </div>
               </div>
@@ -417,6 +417,6 @@
         "financial_earning": chart_month_data.financial_earning
       }|tojson }}
     </script>
-    <script src="{{ url_for('static', filename='js/monthly-dashboard-charts.js', v=15) }}" defer></script>
+    <script src="{{ url_for('static', filename='js/monthly-dashboard-charts.js', v=18) }}" defer></script>
   {% endif %}
 {% endblock %}

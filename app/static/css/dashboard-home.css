@@ -354,6 +354,11 @@ html.dark-mode .dashboard-home .dashboard-card {
   background: rgba(23, 162, 184, 0.08);
 }
 
+.collection-composition-tank {
+  --paid-center: 50%;
+  --earning-center: 50%;
+}
+
 .collection-fill {
   position: relative;
   width: 100%;
@@ -383,8 +388,10 @@ html.dark-mode .dashboard-home .dashboard-card {
 
 .paid-earning-fill {
   --paid-share: 0%;
-  --paid-center: 100%;
-  --earning-center: 0%;
+}
+
+.paid-earning-fill.is-uninvoiced {
+  height: 100%;
 }
 
 .paid-earning-fill::before {

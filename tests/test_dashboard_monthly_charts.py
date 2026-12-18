@@ -8,7 +8,16 @@ from pathlib import Path
 os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
 
 from app import create_app, db
-from app.models import Activity, Client, Designation, Employee, Intervention, Invoice
+from app.models import (
+    Activity,
+    Client,
+    Designation,
+    Employee,
+    Intervention,
+    Invoice,
+    PayStub,
+    PayStubItem,
+)
 
 
 _dashboard_spec = importlib.util.spec_from_file_location(
@@ -143,6 +152,66 @@ class DashboardMonthlyChartTests(unittest.TestCase):
 
         self.assertEqual(march_data['top_analyst_earners'][0]['amount'], 200.0)
         self.assertEqual(march_data['top_therapist_earners'][0]['amount'], 100.0)
+
+    def test_paid_session_amount_is_reported_without_invoice_receipts(self):
+        invoice = Invoice(
+            invoice_number='INVTEST0002',
+            invoiced_date=date(2026, 11, 30),
+            payby_date=date(2026, 12, 30),
+            client_id=self.client_record.id,
+            date_from=date(2026, 11, 1),
+            date_to=date(2026, 11, 30),
+            total_cost=200.0,
+            status='Sent',
+            paid_date=None,
+            payment_comments='',
+            invoice_items='[]',
+        )
+        db.session.add(invoice)
+        db.session.flush()
+
+        intervention = Intervention(
+            client_id=self.client_record.id,
+            employee_id=self.employee.id,
+            intervention_type='Session',
+            date=date(2026, 11, 15),
+            start_time=time(9, 0),
+            end_time=time(10, 0),
+            duration=1.0,
+            file_names='[]',
+            invoiced=True,
+            invoice_number=invoice.invoice_number,
+        )
+        db.session.add(intervention)
+        db.session.flush()
+
+        paystub = PayStub(
+            employee_id=self.employee.id,
+            period_start=date(2026, 11, 1),
+            period_end=date(2026, 11, 30),
+            generated_date=date(2026, 12, 1),
+            total_hours=1.0,
+            total_amount=75.0,
+        )
+        db.session.add(paystub)
+        db.session.flush()
+        db.session.add(PayStubItem(
+            paystub_id=paystub.id,
+            intervention_id=intervention.id,
+            client_id=self.client_record.id,
+            rate=75.0,
+            hours=1.0,
+            amount=75.0,
+        ))
+        db.session.commit()
+
+        november_data = _dashboard_routes.get_dashboard_monthly_charts(2026, 11)
+
+        self.assertEqual(november_data['financial_total_invoiced'], 200.0)
+        self.assertEqual(november_data['financial_received'], 0.0)
+        self.assertEqual(november_data['financial_paid'], 75.0)
+        self.assertEqual(november_data['financial_earning'], -75.0)
+        self.assertEqual(november_data['top_analyst_payouts'][0]['amount'], 75.0)
 
 
 if __name__ == '__main__':

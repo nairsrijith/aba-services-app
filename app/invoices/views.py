@@ -93,7 +93,7 @@ def list_invoices():
                 )
             query = query.filter(or_(*status_filters))
 
-        pagination = query.order_by(Invoice.invoiced_date.desc()).paginate(
+        pagination = query.order_by(Invoice.invoice_number.desc()).paginate(
             page=page, per_page=per_page, error_out=False
         )
         invoices = pagination.items
