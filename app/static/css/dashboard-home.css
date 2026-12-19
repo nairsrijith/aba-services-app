@@ -3,6 +3,8 @@
   --dashboard-muted: var(--secondary-text-clr, #64748b);
   --dashboard-border: rgba(var(--accent-clr-rgb, 101, 113, 255), 0.18);
   width: min(100%, 1440px);
+  container-name: dashboard-home;
+  container-type: inline-size;
   margin: 0 auto;
   color: var(--text-clr, #0f172a);
 }
@@ -955,6 +957,102 @@ html.dark-mode .month-year-filter select {
 
   .dashboard-overview-with-chart {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container dashboard-home (max-width: 1150px) {
+  .monthly-chart-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "collection collection"
+      "analyst-earners analyst-payouts"
+      "therapist-earners therapist-payouts";
+  }
+
+  .collection-card {
+    grid-area: collection;
+  }
+
+  .analyst-earners-card {
+    grid-area: analyst-earners;
+  }
+
+  .analyst-payouts-card {
+    grid-area: analyst-payouts;
+  }
+
+  .therapist-earners-card {
+    grid-area: therapist-earners;
+  }
+
+  .therapist-payouts-card {
+    grid-area: therapist-payouts;
+  }
+
+  .session-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "current-week last-week"
+      "current-month last-month"
+      "year-to-date last-year";
+  }
+
+  .session-card-current-week {
+    grid-area: current-week;
+  }
+
+  .session-card-last-week {
+    grid-area: last-week;
+  }
+
+  .session-card-current-month {
+    grid-area: current-month;
+  }
+
+  .session-card-last-month {
+    grid-area: last-month;
+  }
+
+  .session-card-year-to-date {
+    grid-area: year-to-date;
+  }
+
+  .session-card-last-year {
+    grid-area: last-year;
+  }
+
+  .metric-item {
+    min-width: 0;
+    grid-template-columns: 20px minmax(0, 1fr);
+  }
+
+  .metric-value {
+    min-width: 0;
+    font-size: clamp(28px, 4cqw, 40px);
+  }
+}
+
+@container dashboard-home (max-width: 640px) {
+  .monthly-chart-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "collection"
+      "analyst-earners"
+      "analyst-payouts"
+      "therapist-earners"
+      "therapist-payouts";
+  }
+
+  .session-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "current-week"
+      "last-week"
+      "current-month"
+      "last-month"
+      "year-to-date"
+      "last-year";
+    gap: 12px;
   }
 }
 
