@@ -1,6 +1,9 @@
 import unittest
+import os
 
 from flask import Blueprint, Flask, redirect, request, url_for
+
+os.environ['SECRET_KEY'] = 'unit-test-secret-key'
 
 from app import _install_directory_navigation_state
 

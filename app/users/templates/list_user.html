@@ -156,7 +156,9 @@
                   </ul>
                 </div>
               </div>
-              <form id="roleForm-{{ user.id }}" method="POST" style="display:none;"></form>
+              <form id="roleForm-{{ user.id }}" class="role-form" method="POST" style="display:none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              </form>
             </td>
           </tr>
           {% endfor %}
@@ -214,6 +216,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form id="lockForm" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-header">
                 <h5 class="modal-title" id="lockModalLabel">Confirm Lock</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -234,6 +237,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form id="unlockForm" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-header">
                 <h5 class="modal-title" id="unlockModalLabel">Confirm Unlock</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -254,6 +258,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form id="reset2faForm" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-header">
                 <h5 class="modal-title" id="reset2faModalLabel">Reset Two-Factor Authentication</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -303,12 +308,9 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-function submitRoleForm(actionUrl) {
-    // Create a temporary form or use the hidden one
-    var form = document.createElement('form');
-    form.method = 'POST';
+function submitRoleForm(button, actionUrl) {
+    var form = button.closest('tr').querySelector('.role-form');
     form.action = actionUrl;
-    document.body.appendChild(form);
     form.submit();
 }
 </script>
@@ -317,7 +319,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('button[data-action]').forEach(btn => {
         btn.addEventListener('click', function(e) {
             var action = btn.getAttribute('data-action');
-            if (action) submitRoleForm(action);
+            if (action) submitRoleForm(btn, action);
         });
     });
 });

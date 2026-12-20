@@ -12,3 +12,5 @@ app/static/images/logo.png
 .venv/*
 app/static/images/assets/*
 .env
+tests
+tests/*

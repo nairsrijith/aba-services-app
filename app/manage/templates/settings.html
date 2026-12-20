@@ -315,6 +315,10 @@
             <input type="password" class="form-control" id="token-password" placeholder="Enter your password" required>
           </div>
           <div class="mb-3">
+            <label for="token-two-factor-code" class="form-label">Authenticator code (if enabled)</label>
+            <input type="text" class="form-control" id="token-two-factor-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
+          </div>
+          <div class="mb-3">
             <label for="token-expiry" class="form-label">Token expiry (seconds)</label>
             <input type="number" class="form-control" id="token-expiry" value="86400" min="60" max="15552000">
             <div class="form-text">Set how long this token is valid before it expires.</div>
@@ -350,6 +354,10 @@
             <label for="sa-password" class="form-label">Admin Password</label>
             <input type="password" class="form-control" id="sa-password" placeholder="Enter your password" required>
           </div>
+          <div class="mb-3">
+            <label for="sa-two-factor-code" class="form-label">Authenticator code (if enabled)</label>
+            <input type="text" class="form-control" id="sa-two-factor-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
+          </div>
           <button type="submit" class="btn btn-primary">Create Service Account</button>
         </form>
         <div id="sa-success" class="alert alert-success mt-3" style="display:none;"></div>
@@ -382,6 +390,10 @@
           <div class="mb-3">
             <label for="automation-password" class="form-label">Admin Password</label>
             <input type="password" class="form-control" id="automation-password" placeholder="Enter your password" required>
+          </div>
+          <div class="mb-3">
+            <label for="automation-two-factor-code" class="form-label">Authenticator code (if enabled)</label>
+            <input type="text" class="form-control" id="automation-two-factor-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
           </div>
           <button type="submit" class="btn btn-primary">Generate Automation Token</button>
         </form>
@@ -491,6 +503,7 @@
       // Admin API token and service account management UI
       const tokenForm = document.getElementById('token-form');
       const tokenPassword = document.getElementById('token-password');
+      const tokenTwoFactorCode = document.getElementById('token-two-factor-code');
       const tokenEmail = document.getElementById('token-email');
       const tokenResult = document.getElementById('token-result');
       const tokenError = document.getElementById('token-error');
@@ -501,6 +514,7 @@
       const saName = document.getElementById('sa-name');
       const saDescription = document.getElementById('sa-description');
       const saPassword = document.getElementById('sa-password');
+      const saTwoFactorCode = document.getElementById('sa-two-factor-code');
       const saSuccess = document.getElementById('sa-success');
       const saError = document.getElementById('sa-error');
 
@@ -508,6 +522,7 @@
       const automationServiceAccount = document.getElementById('automation-service-account');
       const automationExpiry = document.getElementById('automation-expiry');
       const automationPassword = document.getElementById('automation-password');
+      const automationTwoFactorCode = document.getElementById('automation-two-factor-code');
       const automationResult = document.getElementById('automation-result');
       const automationError = document.getElementById('automation-error');
       const automationSuccess = document.getElementById('automation-success');
@@ -754,6 +769,7 @@
           body: JSON.stringify({
             email: tokenEmail.value,
             password: password,
+            two_factor_code: tokenTwoFactorCode.value.trim(),
             expires_in: expiresIn
           })
         })
@@ -765,6 +781,7 @@
         .then(data => {
           setTokenDisplay(data.token);
           tokenPassword.value = '';
+          tokenTwoFactorCode.value = '';
         })
         .catch(err => setError(err.message));
       });
@@ -788,6 +805,7 @@
           body: JSON.stringify({
             email: tokenEmail.value,
             password: saPassword.value,
+            two_factor_code: saTwoFactorCode.value.trim(),
             name: saName.value.trim(),
             description: saDescription.value.trim()
           })
@@ -826,6 +844,7 @@
           body: JSON.stringify({
             email: tokenEmail.value,
             password: automationPassword.value,
+            two_factor_code: automationTwoFactorCode.value.trim(),
             service_account_id: automationServiceAccount.value,
             expires_in: parseInt(automationExpiry.value, 10)
           })

@@ -112,6 +112,7 @@
 
           <form class="login-form" id="loginForm" method="POST" action="{{ url_for('login', next=request.args.get('next')) }}">
             {{ login_form.hidden_tag() }}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label class="login-field" for="login-email">
               <span>Email address</span>
               <div class="login-input-wrap">
@@ -254,6 +255,7 @@
 
           <form class="login-form" id="resetPasswordForm" method="POST" action="{{ url_for('forgot_password') }}">
             {{ forgot_form.hidden_tag() }}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label class="login-field" for="forgot-email">
               <span>Email address</span>
               <div class="login-input-wrap">
@@ -293,6 +295,7 @@
       <h2 id="verify2faLabel">Two-step verification</h2>
       <p class="otp-description" id="verify2faDescription">Enter the 6-digit code from your authenticator app to finish signing in.</p>
       <form class="otp-form" id="verify2faForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label class="otp-field" for="verify2faCode">Authenticator code</label>
         <input class="otp-input" id="verify2faCode" name="two_factor_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
         <p class="otp-hint">The code refreshes every 30 seconds.</p>
@@ -327,6 +330,7 @@
         <p class="setup-secret">{{ two_factor_secret }}</p>
       </div>
       <form class="otp-form" id="setup2faForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label class="otp-field" for="setup2faCode">Step 2: Enter the 6-digit code</label>
         <input class="otp-input" id="setup2faCode" name="two_factor_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
         <p class="otp-error" id="setup2faError" role="alert" hidden></p>

@@ -81,6 +81,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form id="deleteForm" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-header">
                     <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -114,6 +115,7 @@ function submitRoleForm(actionUrl) {
     var form = document.createElement('form');
     form.method = 'POST';
     form.action = actionUrl;
+    form.appendChild(document.querySelector('#deleteForm input[name="csrf_token"]').cloneNode());
     document.body.appendChild(form);
     form.submit();
 }

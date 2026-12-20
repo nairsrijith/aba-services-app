@@ -6,6 +6,7 @@ from datetime import date, time
 from pathlib import Path
 
 os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
+os.environ['SECRET_KEY'] = 'unit-test-secret-key'
 
 from app import create_app, db
 from app.models import (

@@ -1,4 +1,7 @@
 import unittest
+import os
+
+os.environ['SECRET_KEY'] = 'unit-test-secret-key'
 
 from app.utils.two_factor import generate_totp_secret, generate_totp_code, verify_totp_code, build_otpauth_uri
 

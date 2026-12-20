@@ -3,7 +3,7 @@ from app import db
 import json
 import base64
 import os
-from app.models import Invoice, Intervention, Client, Activity, Employee, PayStubItem, AppSettings, Mileage
+from app.models import Invoice, Intervention, Client, Activity, Employee, PayStubItem, AppSettings, Mileage, InvoiceStatusHistory
 from app.invoices.forms import InvoiceClientSelectionForm
 from datetime import date, timedelta, datetime
 from sqlalchemy import and_, or_
@@ -62,6 +62,10 @@ def _last_payment_date(invoice):
     if invoice.paid_date:
         return invoice.paid_date.strftime('%Y-%m-%d')
     return ''
+
+
+def _optional_invoice_date(value):
+    return value.strftime('%Y-%m-%d') if value else ''
 
 
 @invoices_bp.route('/list', methods=['GET'])
@@ -131,6 +135,9 @@ def invoice_client_select():
         form = InvoiceClientSelectionForm()
         form.client_id.choices = [(str(c.id), f"{c.firstname} {c.lastname}") for c in Client.query.filter_by(is_active=True).all()]
         if form.validate_on_submit():
+            if form.date_from.data > form.date_to.data:
+                flash('The invoice start date cannot be after the end date.', 'warning')
+                return redirect(url_for('invoices.invoice_client_select'))
             interventions = Intervention.query.filter(and_(Intervention.invoiced == False, Intervention.client_id == form.client_id.data)).all()
             if not interventions:
                 flash('No uninvoiced sessions found for the selected client.', 'warning')
@@ -155,6 +162,12 @@ def invoice_preview():
         client_id = request.args.get('ci')
         date_from = parse_date(request.args.get('df'))
         date_to = parse_date(request.args.get('dt'))
+        if not date_from or not date_to:
+            flash('A valid invoice date range is required.', 'warning')
+            return redirect(url_for('invoices.invoice_client_select'))
+        if date_from > date_to:
+            flash('The invoice start date cannot be after the end date.', 'warning')
+            return redirect(url_for('invoices.invoice_client_select'))
 
         client = Client.query.get(int(client_id))
         
@@ -270,8 +283,8 @@ def invoice_preview():
             invoice = Invoice(
                 client_id=client.id,
                 invoice_number=invoice_number,
-                invoiced_date=invoice_date,
-                payby_date=payby_date,
+                    invoiced_date=None,
+                    payby_date=None,
                 date_from=date_from,
                 date_to=date_to,
                 total_cost=total_cost,
@@ -310,7 +323,6 @@ def invoice_preview():
         ).order_by(Mileage.date).all()
 
         settings = get_org_settings()
-        
         return render_template(
             'invoice_preview.html',
             parent_name=parent_name,
@@ -408,8 +420,8 @@ def download_invoice_pdf_by_number(invoice_number):
             client=client,
             invoice=invoice,
             invoice_number=invoice.invoice_number,
-            invoice_date=invoice.invoiced_date.strftime('%Y-%m-%d'),
-            payby_date=invoice.payby_date.strftime('%Y-%m-%d'),
+            invoice_date=sent_date.strftime('%Y-%m-%d'),
+            payby_date=due_date.strftime('%Y-%m-%d'),
             date_from=invoice.date_from.strftime('%Y-%m-%d'),
             date_to=invoice.date_to.strftime('%Y-%m-%d'),
             supervisor_name=supervisor_name,
@@ -457,6 +469,8 @@ def download_invoice_pdf_by_number(invoice_number):
 def preview_invoice_by_number(invoice_number):
     if current_user.is_authenticated and current_user.user_type in ["admin", "super"]:
         invoice = Invoice.query.filter_by(invoice_number=invoice_number).first_or_404()
+        if invoice.status == 'Draft':
+            return redirect(url_for('invoices.edit_draft_invoice', invoice_number=invoice_number))
         client = invoice.client
         interventions = Intervention.query.filter_by(invoice_number=invoice_number).order_by(Intervention.date, Intervention.start_time).all()
         # Use invoice_items snapshot if available; otherwise compute
@@ -526,8 +540,8 @@ def preview_invoice_by_number(invoice_number):
             client=client,
             invoice=invoice,
             invoice_number=invoice.invoice_number,
-            invoice_date=invoice.invoiced_date.strftime('%Y-%m-%d'),
-            payby_date=invoice.payby_date.strftime('%Y-%m-%d'),
+            invoice_date=_optional_invoice_date(invoice.invoiced_date),
+            payby_date=_optional_invoice_date(invoice.payby_date),
             date_from=invoice.date_from.strftime('%Y-%m-%d'),
             date_to=invoice.date_to.strftime('%Y-%m-%d'),
             status=status,
@@ -537,6 +551,9 @@ def preview_invoice_by_number(invoice_number):
             interventions=interventions,
             mileages=mileages,
             total_cost=invoice.total_cost,
+            status_history=InvoiceStatusHistory.query.filter_by(
+                invoice_number=invoice.invoice_number
+            ).order_by(InvoiceStatusHistory.changed_at.desc(), InvoiceStatusHistory.id.desc()).all(),
             org_name=settings['org_name'],
             org_address=settings['org_address'],
             org_email=settings['org_email'],
@@ -549,6 +566,194 @@ def preview_invoice_by_number(invoice_number):
         )
     else:
         abort(403)
+
+
+@invoices_bp.route('/edit_draft/<invoice_number>', methods=['GET', 'POST'])
+@login_required
+def edit_draft_invoice(invoice_number):
+    if not current_user.is_authenticated or current_user.user_type not in ['admin', 'super']:
+        abort(403)
+
+    invoice = Invoice.query.filter_by(invoice_number=invoice_number).first_or_404()
+    if invoice.status != 'Draft':
+        flash('Only Draft invoices can be edited.', 'warning')
+        return redirect(url_for('invoices.preview_invoice_by_number', invoice_number=invoice_number))
+
+    client = invoice.client
+
+    if request.method == 'POST':
+        selected_intervention_ids = {
+            int(value) for value in request.form.getlist('selected_interventions')
+            if str(value).isdigit()
+        }
+        selected_mileage_ids = {
+            int(value) for value in request.form.getlist('selected_mileages')
+            if str(value).isdigit()
+        }
+        if not selected_intervention_ids and not selected_mileage_ids:
+            flash('An invoice must include at least one session or mileage record.', 'warning')
+            return redirect(url_for('invoices.edit_draft_invoice', invoice_number=invoice_number))
+
+        old_interventions = Intervention.query.filter_by(invoice_number=invoice_number).all()
+        old_mileages = Mileage.query.filter_by(invoice_number=invoice_number).all()
+        old_intervention_ids = {item.id for item in old_interventions}
+        old_mileage_ids = {item.id for item in old_mileages}
+
+        available_interventions = Intervention.query.filter(
+            Intervention.client_id == client.id,
+            or_(
+                Intervention.id.in_(old_intervention_ids),
+                and_(Intervention.invoiced == False, Intervention.invoice_number.is_(None)),
+            ),
+        ).all() if old_intervention_ids else Intervention.query.filter(
+            Intervention.client_id == client.id,
+            Intervention.invoiced == False,
+            Intervention.invoice_number.is_(None),
+        ).all()
+
+        available_mileages = Mileage.query.filter(
+            Mileage.client_id == client.id,
+            or_(
+                Mileage.id.in_(old_mileage_ids),
+                and_(Mileage.invoiced == False, Mileage.invoice_number.is_(None)),
+            ),
+        ).all() if old_mileage_ids else Mileage.query.filter(
+            Mileage.client_id == client.id,
+            Mileage.invoiced == False,
+            Mileage.invoice_number.is_(None),
+        ).all()
+
+        selected_interventions = [
+            item for item in available_interventions if item.id in selected_intervention_ids
+        ]
+        selected_mileages = [
+            item for item in available_mileages if item.id in selected_mileage_ids
+        ]
+        if len(selected_interventions) != len(selected_intervention_ids):
+            flash('One or more selected sessions are unavailable.', 'warning')
+            return redirect(url_for('invoices.edit_draft_invoice', invoice_number=invoice_number))
+        if len(selected_mileages) != len(selected_mileage_ids):
+            flash('One or more selected mileage records are unavailable.', 'warning')
+            return redirect(url_for('invoices.edit_draft_invoice', invoice_number=invoice_number))
+
+        for item in old_interventions:
+            item.invoiced = False
+            item.invoice_number = None
+        for item in old_mileages:
+            item.invoiced = False
+            item.invoice_number = None
+
+        invoice_items = []
+        total_cost = 0.0
+        activity_map = {a.activity_name: a.activity_category for a in Activity.query.all()}
+        selected_dates = []
+        for item in selected_interventions:
+            category = activity_map.get(item.intervention_type, '').lower()
+            rate = client.cost_therapy if category == 'therapy' else client.cost_supervision if category == 'supervision' else 0
+            cost = round(float(item.duration or 0) * float(rate or 0), 2)
+            selected_dates.append(item.date)
+            invoice_items.append({
+                'type': 'intervention',
+                'intervention_id': item.id,
+                'date': item.date.strftime('%Y-%m-%d'),
+                'activity': item.intervention_type,
+                'duration': float(item.duration or 0),
+                'rate': float(rate or 0),
+                'cost': cost,
+            })
+            item.invoiced = True
+            item.invoice_number = invoice_number
+            total_cost += cost
+
+        for item in selected_mileages:
+            cost = float(item.cost or 0)
+            selected_dates.append(item.date)
+            invoice_items.append({
+                'type': 'mileage',
+                'mileage_id': item.id,
+                'date': item.date.strftime('%Y-%m-%d'),
+                'description': item.description or 'Mileage',
+                'distance': float(item.distance or 0),
+                'rate': float(item.mileage_rate.rate if item.mileage_rate else 0),
+                'cost': cost,
+            })
+            item.invoiced = True
+            item.invoice_number = invoice_number
+            total_cost += cost
+
+        invoice.invoice_items = json.dumps(invoice_items)
+        invoice.total_cost = round(total_cost, 2)
+        invoice.date_from = min(selected_dates)
+        invoice.date_to = max(selected_dates)
+        invoice.record_status_change(
+            'Draft',
+            'Draft',
+            {
+                'line_items_updated': True,
+                'sessions_added': sorted(selected_intervention_ids - old_intervention_ids),
+                'sessions_removed': sorted(old_intervention_ids - selected_intervention_ids),
+                'mileage_added': sorted(selected_mileage_ids - old_mileage_ids),
+                'mileage_removed': sorted(old_mileage_ids - selected_mileage_ids),
+            },
+        )
+        db.session.commit()
+        flash('Draft invoice updated with the selected sessions and mileage.', 'success')
+        return redirect(url_for('invoices.preview_invoice_by_number', invoice_number=invoice_number))
+
+    interventions = Intervention.query.filter(
+        Intervention.client_id == client.id,
+        or_(
+            Intervention.invoice_number == invoice_number,
+            and_(Intervention.invoiced == False, Intervention.invoice_number.is_(None)),
+        ),
+    ).order_by(Intervention.date, Intervention.start_time).all()
+    mileages = Mileage.query.filter(
+        Mileage.client_id == client.id,
+        or_(
+            Mileage.invoice_number == invoice_number,
+            and_(Mileage.invoiced == False, Mileage.invoice_number.is_(None)),
+        ),
+    ).order_by(Mileage.date).all()
+
+    activity_map = {a.activity_name: a.activity_category for a in Activity.query.all()}
+    for item in interventions:
+        category = activity_map.get(item.intervention_type, '').lower()
+        rate = client.cost_therapy if category == 'therapy' else client.cost_supervision if category == 'supervision' else 0
+        item.rate = rate
+        item.cost = round(float(item.duration or 0) * float(rate or 0), 2)
+    supervisor = Employee.query.get(client.supervisor_id) if client.supervisor_id else None
+
+    settings = get_org_settings()
+    return render_template(
+        'invoice_preview.html',
+        parent_name=getattr(client, 'parentname', ''),
+        billing_address=f"{client.address1}{', ' + client.address2 if client.address2 else ''}<br>{client.city}, {client.state} {client.zipcode}",
+        client=client,
+        invoice=invoice,
+        invoice_number=invoice.invoice_number,
+        invoice_date='',
+        payby_date='',
+        date_from=invoice.date_from.strftime('%Y-%m-%d'),
+        date_to=invoice.date_to.strftime('%Y-%m-%d'),
+        status='Draft',
+        supervisor_name=f"{supervisor.firstname} {supervisor.lastname}" if supervisor else 'N/A',
+        supervisor_rba_number=supervisor.rba_number if supervisor else 'N/A',
+        interventions=interventions,
+        mileages=mileages,
+        org_name=settings['org_name'],
+        org_address=settings['org_address'],
+        org_email=settings['org_email'],
+        org_phone=settings['org_phone'],
+        payment_email=settings['payment_email'],
+        logo_b64=settings.get('logo_b64'),
+        logo_url=settings.get('logo_url'),
+        logo_web_path=settings.get('logo_web_path'),
+        logo_file_uri=settings.get('logo_file_uri'),
+        status_history=InvoiceStatusHistory.query.filter_by(
+            invoice_number=invoice.invoice_number
+        ).order_by(InvoiceStatusHistory.changed_at.desc(), InvoiceStatusHistory.id.desc()).all(),
+        edit_mode=True,
+    )
 
 
 @invoices_bp.route('/delete_invoice/<invoice_number>', methods=['POST'])
@@ -593,6 +798,14 @@ def delete_invoice(invoice_number):
             )
 
             # Delete the invoice
+            invoice.record_status_change(
+                invoice.status,
+                'Deleted',
+                {
+                    'sessions_released': updated_count,
+                    'mileage_released': mileage_updated_count,
+                },
+            )
             db.session.delete(invoice)
             db.session.commit()
 
@@ -625,6 +838,8 @@ def mark_sent(invoice_number):
     if current_user.is_authenticated and current_user.user_type in ["admin", "super"]:
         invoice = Invoice.query.filter_by(invoice_number=invoice_number).first_or_404()
         client = invoice.client
+        sent_date = date.today()
+        due_date = sent_date + timedelta(days=7)
 
         # Build interventions list (use snapshot if available)
         interventions = Intervention.query.filter_by(invoice_number=invoice_number).order_by(Intervention.date, Intervention.start_time).all()
@@ -684,8 +899,8 @@ def mark_sent(invoice_number):
                 client=client,
                 invoice=invoice,
                 invoice_number=invoice.invoice_number,
-                invoice_date=invoice.invoiced_date.strftime('%Y-%m-%d'),
-                payby_date=invoice.payby_date.strftime('%Y-%m-%d'),
+                invoice_date=_optional_invoice_date(invoice.invoiced_date),
+                payby_date=_optional_invoice_date(invoice.payby_date),
                 date_from=invoice.date_from.strftime('%Y-%m-%d'),
                 date_to=invoice.date_to.strftime('%Y-%m-%d'),
                 supervisor_name=supervisor_name,
@@ -733,7 +948,7 @@ def mark_sent(invoice_number):
 
             sent = queue_email_with_pdf(recipients=recipients, subject=subject, body_text=body_text, pdf_bytes=pdf_bytes, filename=f"{invoice.invoice_number}.pdf", body_html=body_html)
             if sent:
-                invoice.status = 'Sent'
+                invoice.mark_as_sent(date.today())
                 db.session.commit()
                 flash('Invoice marked as Sent and is emailed to the client.', 'success')
             else:
@@ -812,8 +1027,8 @@ def email_invoice(invoice_number):
                 client=client,
                 invoice=invoice,
                 invoice_number=invoice.invoice_number,
-                invoice_date=invoice.invoiced_date.strftime('%Y-%m-%d'),
-                payby_date=invoice.payby_date.strftime('%Y-%m-%d'),
+                invoice_date=_optional_invoice_date(invoice.invoiced_date),
+                payby_date=_optional_invoice_date(invoice.payby_date),
                 date_from=invoice.date_from.strftime('%Y-%m-%d'),
                 date_to=invoice.date_to.strftime('%Y-%m-%d'),
                 supervisor_name=supervisor_name,
@@ -901,6 +1116,9 @@ def mark_paid(invoice_number):
         except Exception:
             flash('A valid payment date is required.', 'warning')
             return redirect(url_for('invoices.list_invoices'))
+        if paid_date > date.today():
+            flash('Payment date cannot be in the future.', 'warning')
+            return redirect(url_for('invoices.list_invoices'))
 
         payment_amount_raw = (request.form.get('amount') or '').strip()
         try:
@@ -982,8 +1200,8 @@ def mark_paid(invoice_number):
                     client=client,
                     invoice=invoice,
                     invoice_number=invoice.invoice_number,
-                    invoice_date=invoice.invoiced_date.strftime('%Y-%m-%d'),
-                    payby_date=invoice.payby_date.strftime('%Y-%m-%d'),
+                    invoice_date=_optional_invoice_date(invoice.invoiced_date),
+                    payby_date=_optional_invoice_date(invoice.payby_date),
                     date_from=invoice.date_from.strftime('%Y-%m-%d'),
                     date_to=invoice.date_to.strftime('%Y-%m-%d'),
                     supervisor_name=supervisor_name,

@@ -3,6 +3,9 @@
     <img class="avatar-photo" src="{{ person.profile_pic_url }}" alt="" onerror="this.remove()">
   {% elif person and person.profile_pic is defined and person.profile_pic %}
     {% set filename = person.profile_pic.split('/')[-1] %}
-    <img class="avatar-photo" src="{{ url_for('profile_pic', filename=filename) }}" alt="" onerror="this.remove()">
+    {% set generated_org_logo_prefix = 'user_' ~ person.id ~ '_logo.' %}
+    {% if not filename.startswith(generated_org_logo_prefix) %}
+      <img class="avatar-photo" src="{{ url_for('profile_pic', filename=filename) }}" alt="" onerror="this.remove()">
+    {% endif %}
   {% endif %}
 {%- endmacro %}

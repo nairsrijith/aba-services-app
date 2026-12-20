@@ -1,7 +1,7 @@
 from flask import request, jsonify, g
 from . import api_bp, token_required
 from app import db
-from app.models import Mileage, MileageRate
+from app.models import Client, Employee, Mileage, MileageRate
 from datetime import date
 
 
@@ -36,10 +36,40 @@ def _require_admin():
     return None
 
 
+def _can_access_mileage(mileage, user):
+    if user.user_type in ['admin', 'super']:
+        return True
+    if user.user_type == 'supervisor':
+        return bool(mileage.client and mileage.client.supervisor_id == user.id)
+    if user.user_type == 'therapist':
+        return mileage.employee_id == user.id
+    return False
+
+
+def _can_assign_mileage(employee, client, user, current=None):
+    if user.user_type in ['admin', 'super']:
+        return True
+    if user.user_type == 'supervisor':
+        employee_is_assignable = employee.is_active or (
+            current is not None and employee.id == current.employee_id
+        )
+        return client.supervisor_id == user.id and employee_is_assignable
+    if user.user_type == 'therapist':
+        return employee.id == user.id
+    return False
+
+
 @api_bp.route('/mileages', methods=['GET'])
 @token_required
 def list_mileages():
-    ms = Mileage.query.order_by(Mileage.date.desc()).limit(200).all()
+    query = Mileage.query
+    if g.current_user.user_type == 'supervisor':
+        query = query.join(Client).filter(Client.supervisor_id == g.current_user.id)
+    elif g.current_user.user_type == 'therapist':
+        query = query.filter_by(employee_id=g.current_user.id)
+    elif g.current_user.user_type not in ['admin', 'super']:
+        return jsonify({'error': 'access denied'}), 403
+    ms = query.order_by(Mileage.date.desc()).limit(200).all()
     return jsonify([_serialize_mileage(m) for m in ms])
 
 
@@ -47,6 +77,8 @@ def list_mileages():
 @token_required
 def get_mileage(mileage_id):
     m = Mileage.query.get_or_404(mileage_id)
+    if not _can_access_mileage(m, g.current_user):
+        return jsonify({'error': 'access denied'}), 403
     return jsonify(_serialize_mileage(m))
 
 
@@ -60,18 +92,33 @@ def create_mileage():
             return jsonify({'error': f'missing field: {field}'}), 400
     try:
         d = date.fromisoformat(data.get('date'))
-    except Exception:
+    except (TypeError, ValueError):
         return jsonify({'error': 'date must be YYYY-MM-DD'}), 400
+    try:
+        employee_id = int(data.get('employee_id'))
+        client_id = int(data.get('client_id'))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'employee_id and client_id must be integers'}), 400
+    try:
+        distance = float(data.get('distance'))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'distance must be numeric'}), 400
 
     mrate = MileageRate.query.get(data.get('mileage_rate_id'))
     if not mrate:
         return jsonify({'error': 'invalid mileage_rate_id'}), 400
+    employee = Employee.query.get(employee_id)
+    client = Client.query.get(client_id)
+    if not employee or not client or not employee.is_active or not client.is_active:
+        return jsonify({'error': 'active client and employee are required'}), 400
+    if not _can_assign_mileage(employee, client, g.current_user):
+        return jsonify({'error': 'access denied'}), 403
 
     m = Mileage(
-        employee_id=data.get('employee_id'),
-        client_id=data.get('client_id'),
+        employee_id=employee_id,
+        client_id=client_id,
         date=d,
-        distance=float(data.get('distance')),
+        distance=distance,
         mileage_rate_id=mrate.id,
         description=data.get('description')
     )
@@ -84,12 +131,33 @@ def create_mileage():
 @token_required
 def update_mileage(mileage_id):
     m = Mileage.query.get_or_404(mileage_id)
-    data = request.get_json() or {}
+    if not _can_access_mileage(m, g.current_user):
+        return jsonify({'error': 'access denied'}), 403
+    if m.invoiced or m.is_paid or m.paystub_id:
+        return jsonify({'error': 'invoiced or paid mileage cannot be updated'}), 400
 
-    if 'employee_id' in data:
-        m.employee_id = data.get('employee_id')
-    if 'client_id' in data:
-        m.client_id = data.get('client_id')
+    data = request.get_json() or {}
+    if any(field in data for field in ('invoice_number', 'invoiced', 'is_paid')):
+        return jsonify({'error': 'billing and payment status cannot be changed through this endpoint'}), 403
+
+    try:
+        employee_id = int(data.get('employee_id', m.employee_id))
+        client_id = int(data.get('client_id', m.client_id))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'client_id and employee_id must be integers'}), 400
+    employee = Employee.query.get(employee_id)
+    client = Client.query.get(client_id)
+    if not employee or not client:
+        return jsonify({'error': 'client or employee not found'}), 400
+    if (
+        not _can_assign_mileage(employee, client, g.current_user, current=m)
+        or (not employee.is_active and employee.id != m.employee_id)
+        or (not client.is_active and client.id != m.client_id)
+    ):
+        return jsonify({'error': 'access denied'}), 403
+
+    m.employee_id = employee_id
+    m.client_id = client_id
     if 'date' in data:
         try:
             m.date = date.fromisoformat(data.get('date'))
@@ -112,13 +180,6 @@ def update_mileage(mileage_id):
     if m.mileage_rate:
         m.cost = round(float(m.distance) * float(m.mileage_rate.rate), 2)
 
-    if 'invoice_number' in data:
-        m.invoice_number = data.get('invoice_number')
-    if 'invoiced' in data:
-        m.invoiced = bool(data.get('invoiced'))
-    if 'is_paid' in data:
-        m.is_paid = bool(data.get('is_paid'))
-
     db.session.commit()
     return jsonify(_serialize_mileage(m))
 
@@ -127,6 +188,10 @@ def update_mileage(mileage_id):
 @token_required
 def delete_mileage(mileage_id):
     m = Mileage.query.get_or_404(mileage_id)
+    if not _can_access_mileage(m, g.current_user):
+        return jsonify({'error': 'access denied'}), 403
+    if m.invoiced or m.is_paid or m.paystub_id:
+        return jsonify({'error': 'invoiced or paid mileage cannot be deleted'}), 400
     db.session.delete(m)
     db.session.commit()
     return jsonify({'status': 'deleted'})

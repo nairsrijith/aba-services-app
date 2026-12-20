@@ -171,6 +171,9 @@
 <div class="invoice-preview-shell">
     {% if not total_cost is defined %}
     <form method="POST" id="invoice-select-form" class="invoice-preview-form">
+        {%- if csrf_token is defined -%}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {%- endif -%}
     {% endif %}
     <div class="invoice-preview-frame">
     <div class="invoice-preview-paper">
@@ -280,7 +283,7 @@
             {% for i in interventions %}
             <tr>
                 <td>
-                    <input type="checkbox" name="selected_interventions" value="{{ i.id }}" class="select-session" checked>
+                    <input type="checkbox" name="selected_interventions" value="{{ i.id }}" class="select-session" {% if i.invoice_number == invoice_number %}checked{% endif %}>
                 </td>
                 <td style="text-align: left;">
                     <strong>{{ i.intervention_type }}</strong><br>
@@ -296,7 +299,7 @@
             {% for m in mileages %}
             <tr>
                 <td>
-                    <input type="checkbox" name="selected_mileages" value="{{ m.id }}" class="select-mileage" checked>
+                    <input type="checkbox" name="selected_mileages" value="{{ m.id }}" class="select-mileage" {% if m.invoice_number == invoice_number %}checked{% endif %}>
                 </td>
                 <td style="text-align: left;">
                     <strong>Travel - Mileage</strong><br>
@@ -358,6 +361,33 @@
             <br>
             <em>This is not a confirmation of payment. Payment receipt will be shared once the payment is realised.</em>
         </div>
+    {% endif %}
+
+    {% if status_history %}
+    <div class="pdf-payment-info unpaid" style="margin-top: 18px;">
+        <strong>Invoice history</strong>
+        <table class="pdf-table" style="margin-top: 8px;">
+            <thead>
+                <tr>
+                    <th>Date / Time</th>
+                    <th>Change</th>
+                    <th>Action taken by</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in status_history %}
+                <tr>
+                    <td>{{ event.changed_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ event.from_status or 'Created' }} → {{ event.to_status }}</td>
+                    <td>
+                        {% if event.action_by_name %}{{ event.action_by_name }}{% else %}Super User{% endif %}
+                        {% if event.action_by_email %}<br><small>{{ event.action_by_email }}</small>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% endif %}
 
     <div class="pdf-footer-note">

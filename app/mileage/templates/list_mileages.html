@@ -220,7 +220,8 @@ document.addEventListener('DOMContentLoaded', function() {
             fetch(`{{ url_for('mileage.delete_mileage', mileage_id=0) }}`.replace('0', mileageId), {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
                 }
             })
             .then(response => response.json())

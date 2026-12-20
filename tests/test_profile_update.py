@@ -2,6 +2,7 @@ import os
 import unittest
 
 os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
+os.environ['SECRET_KEY'] = 'unit-test-secret-key'
 
 from jinja2 import ChoiceLoader, DictLoader
 

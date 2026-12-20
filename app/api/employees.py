@@ -67,6 +67,9 @@ def create_employee():
         if not data.get(field):
             return jsonify({'error': f'missing field: {field}'}), 400
 
+    if data.get('user_type') == 'super' and g.current_user.user_type != 'super':
+        return jsonify({'error': 'super-user access required'}), 403
+
     if data.get('position') == 'Behaviour Analyst' and not data.get('rba_number'):
         return jsonify({'error': 'rba_number is required for Behaviour Analyst'}), 400
 
@@ -111,6 +114,11 @@ def update_employee(emp_id):
 
     employee = Employee.query.get_or_404(emp_id)
     data = request.get_json() or {}
+    if g.current_user.user_type != 'super' and (
+        employee.user_type == 'super' or data.get('user_type') == 'super'
+    ):
+        return jsonify({'error': 'super-user access required'}), 403
+
     for field in ('firstname', 'lastname', 'email', 'cell', 'position', 'rba_number', 'address1', 'address2', 'city', 'state', 'zipcode'):
         if field in data:
             setattr(employee, field, data[field])

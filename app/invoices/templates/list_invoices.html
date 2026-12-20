@@ -126,11 +126,11 @@
                             </span>
                         </span>
                     </td>
-                    <td class="text-end" data-label="Invoice Date">{{ invoice.invoiced_date.strftime('%Y-%m-%d') }}</td>
-                    <td class="text-end due-date-cell" data-label="Due Date" data-due-date="{{ invoice.payby_date.strftime('%Y-%m-%d') }}" data-paid-date="{% if invoice.paid_date %}{{ invoice.paid_date.strftime('%Y-%m-%d') }}{% endif %}" data-status="{{ invoice.status }}">
+                    <td class="text-end" data-label="Invoice Date">{% if invoice.invoiced_date %}{{ invoice.invoiced_date.strftime('%Y-%m-%d') }}{% else %}—{% endif %}</td>
+                    <td class="text-end due-date-cell" data-label="Due Date" data-due-date="{% if invoice.payby_date %}{{ invoice.payby_date.strftime('%Y-%m-%d') }}{% endif %}" data-paid-date="{% if invoice.paid_date %}{{ invoice.paid_date.strftime('%Y-%m-%d') }}{% endif %}" data-status="{{ invoice.status }}">
                         <span class="invoice-due-date-value">
                             <span class="due-date-badge"></span>
-                            <span>{{ invoice.payby_date.strftime('%Y-%m-%d') }}</span>
+                            <span>{% if invoice.payby_date %}{{ invoice.payby_date.strftime('%Y-%m-%d') }}{% else %}—{% endif %}</span>
                         </span>
                     </td>
                     <td class="invoice-status-desktop" data-label="Status">
@@ -175,6 +175,9 @@
                                 </button>
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" href="{{ url_for('invoices.preview_invoice_by_number', invoice_number=invoice.invoice_number) }}" title="Preview Invoice">View</a></li>
+                                    {% if invoice.status == 'Draft' %}
+                                    <li><a class="dropdown-item" href="{{ url_for('invoices.edit_draft_invoice', invoice_number=invoice.invoice_number) }}" title="Edit Draft Invoice">Edit Draft</a></li>
+                                    {% endif %}
                                     <li><a class="dropdown-item" href="{{ url_for('invoices.download_invoice_pdf_by_number', invoice_number=invoice.invoice_number) }}" target="_blank" title="Download Invoice">Download</a></li>
                                     <li>
                                         {% if invoice.status != 'Draft' %}
@@ -207,7 +210,7 @@
                                             <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#deleteInvoiceModal"
                                                     data-invoice-number="{{ invoice.invoice_number }}"
                                                     data-client-name="{{ invoice.client.firstname }} {{ invoice.client.lastname }}"
-                                                    data-invoice-date="{{ invoice.invoiced_date.strftime('%Y-%m-%d') }}"
+                                                    data-invoice-date="{% if invoice.invoiced_date %}{{ invoice.invoiced_date.strftime('%Y-%m-%d') }}{% else %}{% endif %}"
                                                     data-total-cost="{{ "%.2f"|format(invoice.total_cost|float) }}"
                                                     title="Delete Invoice">
                                                 Delete
@@ -354,7 +357,7 @@
           </div>
           <div class="mb-3">
             <label for="paidDate" class="form-label">Payment Date</label>
-            <input type="date" class="form-control" name="paid_date" id="paidDate" required data-allow-future>
+            <input type="date" class="form-control" name="paid_date" id="paidDate" required>
           </div>
           <div class="mb-3">
             <label for="transactionNumber" class="form-label">Transaction Number</label>
@@ -384,6 +387,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const dueDateStr = cell.getAttribute('data-due-date');
         const paidDateStr = cell.getAttribute('data-paid-date');
         const status = cell.getAttribute('data-status');
+        if (!dueDateStr) {
+          const badge = cell.querySelector('.due-date-badge');
+          if (badge) badge.style.display = 'none';
+          cell.title = 'Invoice not sent';
+          return;
+        }
         const dueDate = new Date(dueDateStr);
         dueDate.setHours(0, 0, 0, 0);
         
@@ -440,6 +449,8 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('paymentAmount').setAttribute('max', pendingAmount);
         document.getElementById('transactionNumber').value = '';
         document.getElementById('paymentComments').value = '';
+        document.getElementById('paidDate').max = new Date().toLocaleDateString('en-CA');
+        document.getElementById('paidDate').value = new Date().toLocaleDateString('en-CA');
         document.getElementById('markPaidForm').action = '/invoices/mark_paid/' + invoiceNumber;
     });
 

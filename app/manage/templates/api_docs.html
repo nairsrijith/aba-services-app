@@ -47,11 +47,12 @@
     <div class="card-header">Authentication</div>
     <div class="card-body">
       <p>Generate a bearer token using the API management tools available under the <strong>Settings</strong> page.</p>
+      <p>If the account has two-factor authentication enabled, token requests must include its current six-digit authenticator code as <code>two_factor_code</code>.</p>
       <p class="mt-3 text-danger"><strong>Warning:</strong> The token will be shown only once. Save it immediately after creation.</p>
       <p class="mt-3">If you prefer curl, use the POST example below.</p>
       <pre><code id="token-curl-example" class="language-bash">curl -X POST '{{ url_for('api.auth_token', _external=True) }}' \
   -H 'Content-Type: application/json' \
-  -d '{"email":"{{ current_user.email }}","password":"YourPassword","expires_in":86400}'</code></pre>
+  -d '{"email":"{{ current_user.email }}","password":"YourPassword","expires_in":86400,"two_factor_code":"123456"}'</code></pre>
       <p>If the credentials are valid, the response contains a token you must send on all API requests:</p>
       <pre><code class="language-json">{
   "token": "eyJ...",
@@ -66,13 +67,14 @@
     <div class="card-header">Service accounts & automation tokens</div>
     <div class="card-body">
       <p>Admins may create named service accounts and generate long-lived automation tokens tied to those accounts.</p>
+      <p>If the admin account has two-factor authentication enabled, include its current six-digit code as <code>two_factor_code</code> in both requests.</p>
       <h6>Example API calls</h6>
       <pre><code class="language-bash">curl -X POST '{{ url_for('api.create_service_account', _external=True) }}' \
   -H 'Content-Type: application/json' \
-  -d '{"email":"{{ current_user.email }}","password":"YourPassword","name":"billing-bot","description":"Invoice automation"}'</code></pre>
+  -d '{"email":"{{ current_user.email }}","password":"YourPassword","two_factor_code":"123456","name":"billing-bot","description":"Invoice automation"}'</code></pre>
       <pre><code class="language-bash">curl -X POST '{{ url_for('api.create_automation_token', _external=True) }}' \
   -H 'Content-Type: application/json' \
-  -d '{"email":"{{ current_user.email }}","password":"YourPassword","service_account_name":"billing-bot","expires_in":15552000}'</code></pre>
+  -d '{"email":"{{ current_user.email }}","password":"YourPassword","two_factor_code":"123456","service_account_name":"billing-bot","expires_in":15552000}'</code></pre>
       <p>Response includes the raw automation token and service account metadata.</p>
     </div>
   </div>
@@ -85,6 +87,7 @@
         <li>Requests use JSON bodies for <code>POST</code> and <code>PUT</code>.</li>
         <li>Responses use JSON with standard HTTP status codes.</li>
         <li>Admin and super users may access protected resources.</li>
+        <li>Other API access is scoped by role and ownership; invalid or out-of-scope requests are denied.</li>
       </ul>
     </div>
   </div>
