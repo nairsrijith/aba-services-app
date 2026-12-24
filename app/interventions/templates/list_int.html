@@ -39,9 +39,9 @@
     <div class="directory-header intervention-filter-header">
       <form method="GET" class="intervention-filter-form">
         <div class="intervention-filter-grid">
-          <label class="intervention-filter-field" for="client">
-            Client Name
-            <input type="text" id="client" name="client" class="form-control" placeholder="Search clients" value="{{ request.args.get('client', '') }}">
+          <label class="intervention-filter-field" for="person">
+            Client or Employee Name
+            <input type="text" id="person" name="person" class="form-control" placeholder="Search client or employee" value="{{ request.args.get('person') or request.args.get('client', '') }}">
           </label>
           <label class="intervention-filter-field" for="date_from">
             From
@@ -60,14 +60,16 @@
               {% endfor %}
             </select>
           </label>
-          <label class="intervention-filter-field" for="invoiced">
-            Invoiced
-            <select name="invoiced" id="invoiced" class="form-select">
-              <option value="" {% if request.args.get('invoiced', '') == '' %}selected{% endif %}>All</option>
-              <option value="no" {% if request.args.get('invoiced', '') == 'no' %}selected{% endif %}>No</option>
-              <option value="yes" {% if request.args.get('invoiced', '') == 'yes' %}selected{% endif %}>Yes</option>
-            </select>
-          </label>
+          {% if current_user.user_type in ['admin', 'super'] %}
+            <label class="intervention-filter-field" for="invoiced">
+              Invoiced
+              <select name="invoiced" id="invoiced" class="form-select">
+                <option value="" {% if request.args.get('invoiced', '') == '' %}selected{% endif %}>All</option>
+                <option value="no" {% if request.args.get('invoiced', '') == 'no' %}selected{% endif %}>No</option>
+                <option value="yes" {% if request.args.get('invoiced', '') == 'yes' %}selected{% endif %}>Yes</option>
+              </select>
+            </label>
+          {% endif %}
           {% if current_user.user_type == 'supervisor' %}
             <label class="intervention-filter-field" for="view_type">
               View

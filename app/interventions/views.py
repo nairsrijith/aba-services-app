@@ -346,18 +346,22 @@ def list_interventions():
                     # Show all sessions for supervised clients (default)
                     id_subq = id_subq.filter(Client.supervisor_id == emp.id)  # This will include all sessions for supervised clients
 
-        # invoiced filter
-        if invoiced_filter == 'yes':
-            id_subq = id_subq.filter(Intervention.invoiced == True)
-        elif invoiced_filter == 'no':
-            id_subq = id_subq.filter(Intervention.invoiced == False)
+        # Invoiced status is administrative information and is not exposed to employees.
+        if current_user.user_type in ['admin', 'super']:
+            if invoiced_filter == 'yes':
+                id_subq = id_subq.filter(Intervention.invoiced == True)
+            elif invoiced_filter == 'no':
+                id_subq = id_subq.filter(Intervention.invoiced == False)
 
-        # client name filter
-        client = request.args.get('client')
-        if client:
+        # Search by either the client or employee name.
+        person = request.args.get('person') or request.args.get('client')
+        if person:
+            person_pattern = f"%{person}%"
             id_subq = id_subq.filter(
-                (Client.firstname.ilike(f"%{client}%")) |
-                (Client.lastname.ilike(f"%{client}%"))
+                (Client.firstname.ilike(person_pattern)) |
+                (Client.lastname.ilike(person_pattern)) |
+                (Employee.firstname.ilike(person_pattern)) |
+                (Employee.lastname.ilike(person_pattern))
             )
 
         # date range filters
