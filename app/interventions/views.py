@@ -645,6 +645,79 @@ def update_intervention(intervention_id):
         abort(403)
 
 
+@interventions_bp.route('/view/<int:intervention_id>', methods=['GET'])
+@login_required
+def view_intervention(intervention_id):
+    intervention = Intervention.query.get_or_404(intervention_id)
+
+    if not _can_access_intervention(intervention, current_user):
+        abort(403)
+
+    form = UpdateInterventionForm(obj=intervention, intervention_id=intervention_id)
+
+    client_choices = [(c.id, f"{c.firstname} {c.lastname}") for c in Client.query.filter_by(is_active=True).all()]
+    if intervention.client_id:
+        client_choices.extend([
+            (c.id, f"{c.firstname} {c.lastname} (Inactive)")
+            for c in Client.query.filter_by(id=intervention.client_id, is_active=False).all()
+        ])
+    form.client_id.choices = client_choices
+
+    if current_user.user_type in ['admin', 'super']:
+        employee_choices = [
+            (e.id, f"{e.firstname} {e.lastname}")
+            for e in Employee.query.filter(
+                Employee.is_active == True,
+                Employee.position != 'Administrator'
+            ).all()
+        ]
+    elif current_user.user_type == 'supervisor':
+        current_employee = Employee.query.filter_by(email=current_user.email, is_active=True).first()
+        employee_choices = [
+            (e.id, f"{e.firstname} {e.lastname}")
+            for e in Employee.query.filter(
+                (Employee.position.in_(['Therapist', 'Senior Therapist']) & (Employee.is_active == True)) |
+                (Employee.id == current_employee.id if current_employee else False)
+            ).all()
+        ]
+    else:
+        employee_choices = [
+            (e.id, f"{e.firstname} {e.lastname}")
+            for e in Employee.query.filter_by(email=current_user.email, is_active=True).all()
+        ]
+
+    if intervention.employee_id:
+        employee_choices.extend([
+            (e.id, f"{e.firstname} {e.lastname} (Inactive)")
+            for e in Employee.query.filter_by(id=intervention.employee_id, is_active=False).all()
+        ])
+    form.employee_id.choices = employee_choices
+
+    if intervention.employee:
+        if intervention.employee.position == 'Behaviour Analyst':
+            activities = Activity.query.filter(
+                Activity.activity_category.in_(['Supervision', 'Therapy'])
+            ).all()
+        else:
+            activities = Activity.query.filter_by(activity_category='Therapy').all()
+        form.intervention_type.choices = [
+            (activity.activity_name, activity.activity_name)
+            for activity in activities
+        ]
+    else:
+        form.intervention_type.choices = []
+
+    edit_allowed = not intervention.invoiced and not intervention.is_paid
+    settings = get_org_settings()
+    return render_template(
+        'view_int.html',
+        form=form,
+        intervention=intervention,
+        edit_allowed=edit_allowed,
+        org_name=settings['org_name']
+    )
+
+
 @interventions_bp.route('/calendar')
 @login_required
 def calendar_view():

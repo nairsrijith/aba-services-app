@@ -213,8 +213,9 @@
                           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
+                          <li><a href="{{ url_for('interventions.view_intervention', intervention_id=intervention.id) }}" class="dropdown-item" title="View">View</a></li>
                           {% if not intervention.invoiced and not intervention.is_paid %}
-                            <li><a href="{{ url_for('interventions.update_intervention', intervention_id=intervention.id) }}" class="dropdown-item" title="Edit Session">Edit Session</a></li>
+                            <li><a href="{{ url_for('interventions.update_intervention', intervention_id=intervention.id) }}" class="dropdown-item" title="Edit">Edit</a></li>
                           {% else %}
                             <li><button type="button" class="dropdown-item" disabled title="{% if intervention.is_paid %}Paid sessions cannot be edited{% else %}Invoiced sessions cannot be edited{% endif %}">Edit Session</button></li>
                           {% endif %}
