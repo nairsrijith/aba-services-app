@@ -19,36 +19,6 @@ document.addEventListener('DOMContentLoaded', function () {
     if (mobileMenuButton) mobileMenuButton.setAttribute('aria-expanded', 'false');
   }
 
-  function clearSubmenuFlyoutPositions() {
-    sidebar?.querySelectorAll('.app-sub-menu').forEach(function (submenu) {
-      submenu.style.removeProperty('--app-sidebar-submenu-top');
-    });
-  }
-
-  function closeSubmenus() {
-    sidebar?.querySelectorAll('.app-has-submenu.open').forEach(function (item) {
-      item.classList.remove('open');
-      item.querySelector('.app-nav-link')?.setAttribute('aria-expanded', 'false');
-    });
-    clearSubmenuFlyoutPositions();
-  }
-
-  function positionCollapsedSubmenu(item) {
-    const submenu = item.querySelector('.app-sub-menu');
-    const link = item.querySelector('.app-nav-link');
-    if (!submenu || !link) return;
-
-    const viewportPadding = 8;
-    const maxHeight = Math.min(420, window.innerHeight - viewportPadding * 2);
-    const menuHeight = Math.min(submenu.scrollHeight, maxHeight);
-    const linkTop = link.getBoundingClientRect().top;
-    const top = Math.max(
-      viewportPadding,
-      Math.min(linkTop, window.innerHeight - menuHeight - viewportPadding)
-    );
-    submenu.style.setProperty('--app-sidebar-submenu-top', `${top}px`);
-  }
-
   function positionSelectionIndicator(link, animate) {
     if (!sidebarBody || !selectionIndicator || !link) return false;
 
@@ -81,11 +51,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
     localStorage.setItem('sidebar-closed', String(isCollapsed));
-    if (isCollapsed) {
-      closeSubmenus();
-    } else {
-      clearSubmenuFlyoutPositions();
-    }
 
     const activeNavigationLink = sidebar.querySelector('.app-nav-item.active > .app-nav-link');
     if (activeNavigationLink) positionSelectionIndicator(activeNavigationLink, true);
@@ -100,23 +65,6 @@ document.addEventListener('DOMContentLoaded', function () {
   sidebarToggle?.addEventListener('click', toggleSidebar);
   mobileMenuButton?.addEventListener('click', toggleSidebar);
   sidebarOverlay?.addEventListener('click', closeMobileSidebar);
-
-  sidebar?.querySelectorAll('.app-has-submenu > .app-nav-link').forEach(function (link) {
-    link.addEventListener('click', function (event) {
-      event.preventDefault();
-      const item = link.parentElement;
-      if (!item) return;
-      const isOpen = item.classList.toggle('open');
-      link.setAttribute('aria-expanded', String(isOpen));
-      if (document.body.classList.contains('sidebar-collapsed') && isOpen) {
-        positionCollapsedSubmenu(item);
-      } else {
-        item.querySelector('.app-sub-menu')?.style.removeProperty('--app-sidebar-submenu-top');
-      }
-    });
-  });
-
-  if (document.body.classList.contains('sidebar-collapsed')) closeSubmenus();
 
   const activeNavigationLink = sidebar?.querySelector('.app-nav-item.active > .app-nav-link');
   if (activeNavigationLink) positionSelectionIndicator(activeNavigationLink, false);
@@ -135,10 +83,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return;
     }
 
-    const submenu = clickedLink.closest('.app-sub-menu');
-    const targetLink = submenu
-      ? submenu.closest('.app-has-submenu')?.querySelector('.app-nav-link')
-      : clickedLink.matches('.app-nav-link') ? clickedLink : null;
+    const targetLink = clickedLink.matches('.app-nav-link') ? clickedLink : null;
     if (!targetLink || !selectionIndicator) return;
 
     const destination = new URL(clickedLink.href, window.location.href);
@@ -170,11 +115,6 @@ document.addEventListener('DOMContentLoaded', function () {
       profileButton?.setAttribute('aria-expanded', 'false');
     }
 
-    if (document.body.classList.contains('sidebar-collapsed') && sidebar &&
-        !sidebar.contains(event.target)) {
-      closeSubmenus();
-    }
-
     if (window.innerWidth <= 992 && sidebar?.classList.contains('mobile-open') &&
         !sidebar.contains(event.target) && !mobileMenuButton?.contains(event.target)) {
       closeMobileSidebar();
@@ -193,14 +133,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (window.innerWidth > 992) {
       closeMobileSidebar();
       document.body.classList.toggle('sidebar-collapsed', localStorage.getItem('sidebar-closed') === 'true');
-      if (document.body.classList.contains('sidebar-collapsed')) {
-        sidebar?.querySelectorAll('.app-has-submenu.open').forEach(positionCollapsedSubmenu);
-      } else {
-        clearSubmenuFlyoutPositions();
-      }
     } else {
       document.body.classList.remove('sidebar-collapsed');
-      clearSubmenuFlyoutPositions();
     }
   });
 });

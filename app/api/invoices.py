@@ -77,6 +77,18 @@ def create_invoice():
         date_to = date.fromisoformat(data.get('date_to'))
     except Exception:
         return jsonify({'error': 'date_from and date_to must be YYYY-MM-DD'}), 400
+    today = date.today()
+    if date_from > date_to:
+        return jsonify({'error': 'date_from cannot be after date_to'}), 400
+
+    paid_date = None
+    if data.get('paid_date'):
+        try:
+            paid_date = date.fromisoformat(data['paid_date'])
+        except Exception:
+            return jsonify({'error': 'paid_date must be YYYY-MM-DD'}), 400
+        if paid_date > today:
+            return jsonify({'error': 'paid_date cannot be in the future'}), 400
 
     client = Client.query.get_or_404(data.get('client_id'))
     selected_interventions = data.get('selected_interventions', [])
@@ -136,18 +148,23 @@ def create_invoice():
     invoice = Invoice(
         client_id=client.id,
         invoice_number=invoice_number,
-        invoiced_date=date.today(),
-        payby_date=date.fromisoformat(data.get('payby_date')) if data.get('payby_date') else date.today(),
+        invoiced_date=None,
+        payby_date=None,
         date_from=date_from,
         date_to=date_to,
         total_cost=total_cost,
         status=data.get('status', 'Draft'),
-        paid_date=date.fromisoformat(data.get('paid_date')) if data.get('paid_date') else None,
+        paid_date=paid_date,
         payment_comments=data.get('payment_comments', ''),
         invoice_items=json.dumps(invoice_items)
     )
     db.session.add(invoice)
     db.session.flush()
+    if invoice.status == 'Sent':
+        invoice.mark_as_sent(today)
+    elif invoice.status == 'Paid':
+        invoice.mark_as_sent(today)
+        invoice.paid_date = paid_date or today
 
     for intervention in interventions:
         intervention.invoiced = True
@@ -174,23 +191,42 @@ def update_invoice(invoice_number):
     data = request.get_json() or {}
 
     if 'payby_date' in data:
+        if invoice.status == 'Draft':
+            return jsonify({'error': 'set invoice status to Sent before assigning a due date'}), 400
         try:
             invoice.payby_date = date.fromisoformat(data.get('payby_date'))
         except Exception:
             return jsonify({'error': 'payby_date must be YYYY-MM-DD'}), 400
 
     if 'status' in data:
-        invoice.status = data.get('status')
-        if invoice.status == 'Paid' and not invoice.paid_date:
-            invoice.paid_date = date.today()
-        elif invoice.status != 'Paid':
+        new_status = data.get('status')
+        old_status = invoice.status
+        if new_status == 'Draft':
+            invoice.reset_to_draft()
+        elif new_status == 'Sent':
+            invoice.mark_as_sent(date.today())
+            invoice.paid_date = None
+        elif new_status == 'Paid':
+            old_status = invoice.status
+            invoice.status = 'Paid'
+            if not invoice.invoiced_date:
+                invoice.mark_as_sent(date.today())
+            if not invoice.paid_date:
+                invoice.paid_date = date.today()
+            if old_status != 'Paid':
+                invoice.record_status_change(old_status, 'Paid', {})
+        else:
+            invoice.status = new_status
             invoice.paid_date = None
 
     if 'paid_date' in data:
         try:
-            invoice.paid_date = date.fromisoformat(data.get('paid_date')) if data.get('paid_date') else None
+            paid_date = date.fromisoformat(data.get('paid_date')) if data.get('paid_date') else None
         except Exception:
             return jsonify({'error': 'paid_date must be YYYY-MM-DD'}), 400
+        if paid_date and paid_date > date.today():
+            return jsonify({'error': 'paid_date cannot be in the future'}), 400
+        invoice.paid_date = paid_date
 
     if 'payment_comments' in data:
         invoice.payment_comments = data.get('payment_comments')
@@ -234,12 +270,19 @@ def delete_invoice(invoice_number):
             synchronize_session=False
         )
 
+    mileage_records = Mileage.query.filter_by(invoice_number=invoice_number).all()
     Mileage.query.filter_by(invoice_number=invoice_number).update(
         {
             Mileage.invoiced: False,
             Mileage.invoice_number: None
         },
         synchronize_session=False
+    )
+
+    invoice.record_status_change(
+        invoice.status,
+        'Deleted',
+        {'sessions_released': len(linked_interventions), 'mileage_released': len(mileage_records)},
     )
 
     db.session.delete(invoice)

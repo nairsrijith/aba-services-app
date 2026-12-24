@@ -137,7 +137,7 @@
               </div>
             </div>
             <div class="client-directory-card-actions">
-              <a href="{{ url_for('clients.client_info', client_id=client.id, **request.args.to_dict()) }}" class="directory-page-action directory-page-action-icon" aria-label="View details for {{ client.firstname }} {{ client.lastname or '' }}" title="View details">
+              <a href="{{ url_for('clients.client_info', client_id=client.id, **request.args.to_dict()) }}" class="directory-page-action directory-page-action-icon" aria-label="View for {{ client.firstname }} {{ client.lastname or '' }}" title="View">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
               </a>
               <a href="{{ url_for('clients.update_client', client_id=client.id) }}" class="directory-page-action directory-page-action-icon" aria-label="Edit {{ client.firstname }} {{ client.lastname or '' }}" title="Edit">

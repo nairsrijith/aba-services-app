@@ -1,4 +1,4 @@
-from app import app, db
+from app import app, csrf, db
 from app.models import (
     Activity, Client, Employee, Intervention, Invoice, InvoicePayment, PayStub, PayStubItem
 )
@@ -43,6 +43,7 @@ from app.error_pages.handlers import error_pages
 app.register_blueprint(error_pages)
 # API blueprint (mirrors web URLs under /api/...)
 from app.api import api_bp
+csrf.exempt(api_bp)
 app.register_blueprint(api_bp, url_prefix='/api')
 
 

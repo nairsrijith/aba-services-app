@@ -703,7 +703,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <a id="editLink" href="#" class="btn btn-primary">Edit Session</a>
+        <a id="editLink" href="#" class="btn btn-primary">Edit</a>
       </div>
     </div>
   </div>
@@ -943,6 +943,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form method="POST" action="{{ url_for('interventions.bulk_upload') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="modal-body">
           <p>Upload a CSV file with session data. Use the template for the correct format.</p>
           <div class="mb-3">

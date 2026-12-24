@@ -127,6 +127,16 @@ Run `init_db.py` once before the first local startup, after confirming `.env` po
 
 The application uses environment variables for organization information, database settings, and email safety.
 
+Set `SECRET_KEY` to a unique, cryptographically random value before starting the application. Generate one locally with:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Store the generated value in the deployment environment or an uncommitted `.env` file. Do not commit it or reuse it across environments. Rotating this key invalidates existing browser sessions and API tokens, so rotate it when deploying this security update.
+
+Docker Compose binds PostgreSQL's host port to `127.0.0.1` only. The application container connects over the internal Docker network. Use a secure tunnel for remote database administration rather than publishing PostgreSQL on all network interfaces.
+
 Example:
 
 ```env

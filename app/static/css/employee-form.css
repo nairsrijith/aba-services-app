@@ -122,6 +122,16 @@
   color: #fff;
 }
 
+.employee-form-button-primary:disabled,
+.employee-form-button-primary[aria-disabled="true"] {
+  border-color: var(--app-shell-border);
+  background: var(--app-shell-border);
+  color: var(--app-shell-muted);
+  cursor: not-allowed;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
 .employee-record-form {
   display: grid;
   width: 100%;

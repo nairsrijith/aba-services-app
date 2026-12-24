@@ -12,11 +12,11 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
           Employees
         </a>
-        <h1 class="employee-form-title">Edit Employee</h1>
+        <h1 class="employee-form-title">Edit</h1>
       </div>
       <div class="employee-form-header-actions">
         <a class="employee-form-button employee-form-button-outline" href="{{ url_for('employees.list_employees') }}">Cancel</a>
-        {{ form.submit(class="employee-form-button employee-form-button-primary", value="Save Employee", form="employeeForm") }}
+        {{ form.submit(class="employee-form-button employee-form-button-primary", value="Save", form="employeeForm") }}
       </div>
     </header>
 

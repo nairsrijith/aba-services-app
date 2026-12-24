@@ -115,7 +115,7 @@
                                             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
                                         </button>
                                         <ul class="dropdown-menu">
-                                            <li><a class="dropdown-item" href="{{ url_for('employees.update_employee', employee_id=employee.id) }}" title="Edit Employee">Edit</a></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('employees.update_employee', employee_id=employee.id) }}" title="Edit">Edit</a></li>
                                             <li>
                                                 <button type="button" class="dropdown-item" title="Deactivate Employee"
                                                     data-bs-toggle="modal" data-bs-target="#deactivateModal"
@@ -169,7 +169,7 @@
                                                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
                                             </button>
                                             <ul class="dropdown-menu">
-                                                <li><a class="dropdown-item" href="{{ url_for('employees.update_employee', employee_id=employee.id) }}" title="Edit Employee">Edit</a></li>
+                                                <li><a class="dropdown-item" href="{{ url_for('employees.update_employee', employee_id=employee.id) }}" title="Edit">Edit</a></li>
                                                 <li>
                                                     <button type="button" class="dropdown-item" title="Reactivate Employee"
                                                         data-bs-toggle="modal" data-bs-target="#reactivateModal"
@@ -246,6 +246,7 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <form id="deleteForm" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-header">
                 <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

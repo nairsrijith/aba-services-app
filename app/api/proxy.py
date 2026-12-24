@@ -1,6 +1,27 @@
 from flask import current_app, request, jsonify
 from flask_login import current_user, login_required
-from . import api_bp, token_required
+from . import api_bp, token_required, _employee_can_authenticate
+from app.utils.two_factor import verify_totp_code
+
+
+def _authenticate_employee(email, password):
+    from app.models import Employee
+
+    employee = Employee.query.filter_by(email=email).first()
+    if not employee or not employee.check_password(password) or not _employee_can_authenticate(employee):
+        return None
+    return employee
+
+
+def _has_valid_second_factor(employee, data):
+    if not employee.two_factor_enabled:
+        return True
+    code = data.get('two_factor_code')
+    return bool(
+        isinstance(code, str)
+        and employee.two_factor_secret
+        and verify_totp_code(employee.two_factor_secret, code.strip())
+    )
 
 
 @api_bp.route('/auth/token', methods=['POST'])
@@ -16,9 +37,11 @@ def auth_token():
     if not email or not password:
         return jsonify({'error': 'email and password required'}), 400
 
-    from app.models import Employee
-    emp = Employee.query.filter_by(email=email).first()
-    if not emp or not emp.check_password(password) or not emp.login_enabled:
+    emp = _authenticate_employee(email, password)
+    if not emp:
+        return jsonify({'error': 'invalid credentials'}), 401
+
+    if not _has_valid_second_factor(emp, data):
         return jsonify({'error': 'invalid credentials'}), 401
 
     from . import generate_token, DEFAULT_TOKEN_EXPIRY, MAX_TOKEN_EXPIRY
@@ -47,12 +70,14 @@ def create_service_account():
     if not email or not password or not name:
         return jsonify({'error': 'email, password, and name are required'}), 400
 
-    from app.models import Employee, ServiceAccount
-    emp = Employee.query.filter_by(email=email).first()
-    if not emp or not emp.check_password(password) or not emp.login_enabled:
+    from app.models import ServiceAccount
+    emp = _authenticate_employee(email, password)
+    if not emp:
         return jsonify({'error': 'invalid credentials'}), 401
     if emp.user_type not in ['admin', 'super']:
         return jsonify({'error': 'admin access required'}), 403
+    if not _has_valid_second_factor(emp, data):
+        return jsonify({'error': 'invalid credentials'}), 401
 
     existing = ServiceAccount.query.filter_by(name=name).first()
     if existing:
@@ -90,16 +115,17 @@ def create_automation_token():
     except (TypeError, ValueError):
         return jsonify({'error': 'expires_in must be an integer number of seconds'}), 400
 
-    from . import DEFAULT_TOKEN_EXPIRY, MAX_TOKEN_EXPIRY
     if expires_in < 60 or expires_in > MAX_TOKEN_EXPIRY:
         return jsonify({'error': f'expires_in must be between 60 and {MAX_TOKEN_EXPIRY} seconds'}), 400
 
-    from app.models import Employee, ServiceAccount
-    emp = Employee.query.filter_by(email=email).first()
-    if not emp or not emp.check_password(password) or not emp.login_enabled:
+    from app.models import ServiceAccount
+    emp = _authenticate_employee(email, password)
+    if not emp:
         return jsonify({'error': 'invalid credentials'}), 401
     if emp.user_type not in ['admin', 'super']:
         return jsonify({'error': 'admin access required'}), 403
+    if not _has_valid_second_factor(emp, data):
+        return jsonify({'error': 'invalid credentials'}), 401
 
     if service_account_id is None and not service_account_name:
         return jsonify({'error': 'either service_account_id or service_account_name is required'}), 400

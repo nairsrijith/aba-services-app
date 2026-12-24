@@ -460,7 +460,7 @@ def client_cards():
         abort(403)
 
 
-@clients_bp.route('/delete/<int:client_id>', methods=['GET', 'POST'])
+@clients_bp.route('/delete/<int:client_id>', methods=['POST'])
 @login_required
 def delete_client(client_id):
     if current_user.is_authenticated and current_user.user_type in ["admin", "super"]:

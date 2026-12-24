@@ -3,6 +3,7 @@ import tempfile
 import unittest
 
 os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
+os.environ['SECRET_KEY'] = 'unit-test-secret-key'
 
 from app import create_app, db
 from scripts.seed_2026_load_test_data import add_test_employee_avatars, build_employees

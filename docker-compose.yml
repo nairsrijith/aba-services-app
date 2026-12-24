@@ -11,7 +11,7 @@ services:
     volumes:
       - ./db_data:/var/lib/postgresql/data
     ports:
-      - "${POSTGRES_PORT:-5432}:5432" # Expose PostgreSQL port, can be overridden in .env file.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432" # Localhost only; the app uses the internal Docker network.
     networks:
       - aba_nw
 

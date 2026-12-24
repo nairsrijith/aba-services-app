@@ -13,3 +13,5 @@ app/*/__pycache__
 data
 assets
 .DS_Store
+tests
+tests/*

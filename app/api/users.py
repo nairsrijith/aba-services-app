@@ -60,6 +60,9 @@ def create_user():
         if not data.get(field):
             return jsonify({'error': f'missing field: {field}'}), 400
 
+    if data.get('user_type') == 'super' and g.current_user.user_type != 'super':
+        return jsonify({'error': 'super-user access required'}), 403
+
     if Employee.query.filter_by(email=data['email']).first():
         return jsonify({'error': 'email already exists'}), 400
 
@@ -95,10 +98,19 @@ def create_user():
 @token_required
 def update_user(user_id):
     user = Employee.query.get_or_404(user_id)
-    if g.current_user.user_type not in ['admin', 'super'] and g.current_user.id != user.id:
+    is_admin = g.current_user.user_type in ['admin', 'super']
+    if not is_admin and g.current_user.id != user.id:
         return jsonify({'error': 'access denied'}), 403
 
     data = request.get_json() or {}
+    if g.current_user.user_type != 'super' and (
+        user.user_type == 'super' or data.get('user_type') == 'super'
+    ):
+        return jsonify({'error': 'super-user access required'}), 403
+
+    if 'position' in data and not is_admin:
+        return jsonify({'error': 'admin access required to change position'}), 403
+
     for field in ('firstname', 'lastname', 'position', 'rba_number', 'email', 'cell', 'address1', 'address2', 'city', 'state', 'zipcode'):
         if field in data:
             setattr(user, field, data[field])

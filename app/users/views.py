@@ -63,7 +63,7 @@ def list_users():
         abort(403)
     
 
-@users_bp.route('/lock/<int:id>', methods=['GET', 'POST'])
+@users_bp.route('/lock/<int:id>', methods=['POST'])
 @login_required
 def lock_user(id):
     if current_user.is_authenticated and current_user.user_type in ['admin', 'super']:
@@ -77,7 +77,7 @@ def lock_user(id):
         abort(403)
 
 
-@users_bp.route('/unlock/<int:id>', methods=['GET', 'POST'])
+@users_bp.route('/unlock/<int:id>', methods=['POST'])
 @login_required
 def unlock_user(id):
     if current_user.is_authenticated and current_user.user_type in ['admin', 'super']:
@@ -91,7 +91,7 @@ def unlock_user(id):
         abort(403)
 
 
-@users_bp.route('/promote/<int:id>', methods=['GET','POST'])
+@users_bp.route('/promote/<int:id>', methods=['POST'])
 @login_required
 def promote_user(id):
     if current_user.is_authenticated and current_user.user_type in ['admin', 'super']:
@@ -109,7 +109,7 @@ def promote_user(id):
         abort(403)
 
 
-@users_bp.route('/demote/<int:id>', methods=['GET','POST'])
+@users_bp.route('/demote/<int:id>', methods=['POST'])
 @login_required
 def demote_user(id):
     if current_user.is_authenticated and current_user.user_type in ['admin', 'super']:

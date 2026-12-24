@@ -17,6 +17,29 @@ interventions_bp = Blueprint('interventions', __name__, template_folder='templat
 # org values resolved per-request via get_org_settings()
 
 
+def _can_access_intervention(intervention, user):
+    if user.user_type in ['admin', 'super']:
+        return True
+    if user.user_type == 'therapist':
+        return intervention.employee_id == user.id
+    if user.user_type == 'supervisor':
+        return bool(intervention.client and intervention.client.supervisor_id == user.id)
+    return False
+
+
+def _can_access_client_files(client, user):
+    if user.user_type in ['admin', 'super']:
+        return True
+    if user.user_type == 'supervisor':
+        return client.supervisor_id == user.id
+    if user.user_type == 'therapist':
+        return Intervention.query.filter_by(
+            client_id=client.id,
+            employee_id=user.id
+        ).first() is not None
+    return False
+
+
 # client_id is a foreign key to the Client model
 # employee_id is a foreign key to the Employee model
 @interventions_bp.route('/add', methods=['GET', 'POST'])
@@ -323,18 +346,22 @@ def list_interventions():
                     # Show all sessions for supervised clients (default)
                     id_subq = id_subq.filter(Client.supervisor_id == emp.id)  # This will include all sessions for supervised clients
 
-        # invoiced filter
-        if invoiced_filter == 'yes':
-            id_subq = id_subq.filter(Intervention.invoiced == True)
-        elif invoiced_filter == 'no':
-            id_subq = id_subq.filter(Intervention.invoiced == False)
+        # Invoiced status is administrative information and is not exposed to employees.
+        if current_user.user_type in ['admin', 'super']:
+            if invoiced_filter == 'yes':
+                id_subq = id_subq.filter(Intervention.invoiced == True)
+            elif invoiced_filter == 'no':
+                id_subq = id_subq.filter(Intervention.invoiced == False)
 
-        # client name filter
-        client = request.args.get('client')
-        if client:
+        # Search by either the client or employee name.
+        person = request.args.get('person') or request.args.get('client')
+        if person:
+            person_pattern = f"%{person}%"
             id_subq = id_subq.filter(
-                (Client.firstname.ilike(f"%{client}%")) |
-                (Client.lastname.ilike(f"%{client}%"))
+                (Client.firstname.ilike(person_pattern)) |
+                (Client.lastname.ilike(person_pattern)) |
+                (Employee.firstname.ilike(person_pattern)) |
+                (Employee.lastname.ilike(person_pattern))
             )
 
         # date range filters
@@ -362,6 +389,21 @@ def list_interventions():
 
         activities = Activity.query.order_by(Activity.activity_name).all()
 
+        intervention_ids = [intervention.id for intervention in pagination.items]
+        paystub_intervention_ids = {
+            item.intervention_id
+            for item in PayStubItem.query.filter(
+                PayStubItem.intervention_id.in_(intervention_ids)
+            ).all()
+        } if intervention_ids else set()
+        deletable_session_ids = {
+            intervention.id
+            for intervention in pagination.items
+            if not intervention.invoiced
+            and not intervention.is_paid
+            and intervention.id not in paystub_intervention_ids
+        }
+
         settings = get_org_settings()
         return render_template(
             'list_int.html',
@@ -369,6 +411,7 @@ def list_interventions():
             pagination=pagination,
             per_page=per_page,
             activities=activities,
+            deletable_session_ids=deletable_session_ids,
             org_name=settings['org_name']
         )
     else:
@@ -382,60 +425,59 @@ import json
 @interventions_bp.route('/bulk_delete', methods=['POST'])
 @login_required
 def bulk_delete():
-    if current_user.is_authenticated:
-        ids = request.form.getlist('selected_ids')
-        if ids:
-            interventions = Intervention.query.filter(Intervention.id.in_(ids)).all()
-            to_delete = []
-            skipped = []
-            for intervention in interventions:
-                # Check for invoice and payment status
-                if intervention.invoiced or intervention.is_paid:
-                    skipped.append(intervention)
-                    continue
-                
-                # Check for PayStubItem association
-                pay_stub_item = PayStubItem.query.filter_by(intervention_id=intervention.id).first()
-                if pay_stub_item:
-                    skipped.append(intervention)
-                    flash(f'Session {intervention.id} has associated pay stub entries and cannot be deleted.', 'danger')
-                    continue
-                
-                to_delete.append(intervention)
-
-            if to_delete:
-                try:
-                    for intervention in to_delete:
-                        client_id = intervention.client_id
-                        client_folder = os.path.join(app.config['UPLOAD_FOLDER'], str(client_id))
-                        deleted_folder = os.path.join(app.config['DELETE_FOLDER'], str(client_id))
-                        os.makedirs(deleted_folder, exist_ok=True)
-                        
-                        # Move associated files to deleted folder
-                        filenames = intervention.get_file_names()
-                        for filename in filenames:
-                            src = os.path.join(client_folder, filename)
-                            dst = os.path.join(deleted_folder, filename)
-                            if os.path.exists(src):
-                                shutil.move(src, dst)
-                                
-                        db.session.delete(intervention)
-                    
-                    db.session.commit()
-                    flash(f"Successfully deleted {len(to_delete)} session(s).", "success")
-                except Exception as e:
-                    db.session.rollback()
-                    flash('Error occurred while deleting sessions. Please try again.', 'danger')
-                    return redirect(url_for('interventions.list_interventions'))
-
-            if skipped:
-                # Inform the user which sessions were not deleted
-                flash(f"{len(skipped)} selected session(s) were not deleted due to dependencies (invoiced, paid, or in pay stubs).", "warning")
-                
-        return redirect(url_for('interventions.list_interventions'))
-    else:
+    if not current_user.is_authenticated or current_user.user_type not in [
+        'admin', 'super', 'supervisor', 'therapist'
+    ]:
         abort(403)
 
+    ids = request.form.getlist('selected_ids')
+    if ids:
+        interventions = Intervention.query.filter(Intervention.id.in_(ids)).all()
+        if any(not _can_access_intervention(intervention, current_user) for intervention in interventions):
+            abort(403)
+
+        to_delete = []
+        skipped = []
+        for intervention in interventions:
+            if intervention.invoiced or intervention.is_paid:
+                skipped.append(intervention)
+                continue
+
+            pay_stub_item = PayStubItem.query.filter_by(intervention_id=intervention.id).first()
+            if pay_stub_item:
+                skipped.append(intervention)
+                flash(f'Session {intervention.id} has associated pay stub entries and cannot be deleted.', 'danger')
+                continue
+
+            to_delete.append(intervention)
+
+        if to_delete:
+            try:
+                for intervention in to_delete:
+                    client_id = intervention.client_id
+                    client_folder = os.path.join(app.config['UPLOAD_FOLDER'], str(client_id))
+                    deleted_folder = os.path.join(app.config['DELETE_FOLDER'], str(client_id))
+                    os.makedirs(deleted_folder, exist_ok=True)
+
+                    for filename in intervention.get_file_names():
+                        src = os.path.join(client_folder, filename)
+                        dst = os.path.join(deleted_folder, filename)
+                        if os.path.exists(src):
+                            shutil.move(src, dst)
+
+                    db.session.delete(intervention)
+
+                db.session.commit()
+                flash(f"Successfully deleted {len(to_delete)} session(s).", "success")
+            except Exception:
+                db.session.rollback()
+                flash('Error occurred while deleting sessions. Please try again.', 'danger')
+                return redirect(url_for('interventions.list_interventions'))
+
+        if skipped:
+            flash(f"{len(skipped)} selected session(s) were not deleted due to dependencies (invoiced, paid, or in pay stubs).", "warning")
+
+    return redirect(url_for('interventions.list_interventions'))
 
 @interventions_bp.route('/update/<int:intervention_id>', methods=['GET', 'POST'])
 @login_required
@@ -617,6 +659,79 @@ def update_intervention(intervention_id):
         return render_template('update_int.html', form=form, clients=Client.query.all(), employees=Employee.query.all(), org_name=settings['org_name'], intervention=intervention)
     else:
         abort(403)
+
+
+@interventions_bp.route('/view/<int:intervention_id>', methods=['GET'])
+@login_required
+def view_intervention(intervention_id):
+    intervention = Intervention.query.get_or_404(intervention_id)
+
+    if not _can_access_intervention(intervention, current_user):
+        abort(403)
+
+    form = UpdateInterventionForm(obj=intervention, intervention_id=intervention_id)
+
+    client_choices = [(c.id, f"{c.firstname} {c.lastname}") for c in Client.query.filter_by(is_active=True).all()]
+    if intervention.client_id:
+        client_choices.extend([
+            (c.id, f"{c.firstname} {c.lastname} (Inactive)")
+            for c in Client.query.filter_by(id=intervention.client_id, is_active=False).all()
+        ])
+    form.client_id.choices = client_choices
+
+    if current_user.user_type in ['admin', 'super']:
+        employee_choices = [
+            (e.id, f"{e.firstname} {e.lastname}")
+            for e in Employee.query.filter(
+                Employee.is_active == True,
+                Employee.position != 'Administrator'
+            ).all()
+        ]
+    elif current_user.user_type == 'supervisor':
+        current_employee = Employee.query.filter_by(email=current_user.email, is_active=True).first()
+        employee_choices = [
+            (e.id, f"{e.firstname} {e.lastname}")
+            for e in Employee.query.filter(
+                (Employee.position.in_(['Therapist', 'Senior Therapist']) & (Employee.is_active == True)) |
+                (Employee.id == current_employee.id if current_employee else False)
+            ).all()
+        ]
+    else:
+        employee_choices = [
+            (e.id, f"{e.firstname} {e.lastname}")
+            for e in Employee.query.filter_by(email=current_user.email, is_active=True).all()
+        ]
+
+    if intervention.employee_id:
+        employee_choices.extend([
+            (e.id, f"{e.firstname} {e.lastname} (Inactive)")
+            for e in Employee.query.filter_by(id=intervention.employee_id, is_active=False).all()
+        ])
+    form.employee_id.choices = employee_choices
+
+    if intervention.employee:
+        if intervention.employee.position == 'Behaviour Analyst':
+            activities = Activity.query.filter(
+                Activity.activity_category.in_(['Supervision', 'Therapy'])
+            ).all()
+        else:
+            activities = Activity.query.filter_by(activity_category='Therapy').all()
+        form.intervention_type.choices = [
+            (activity.activity_name, activity.activity_name)
+            for activity in activities
+        ]
+    else:
+        form.intervention_type.choices = []
+
+    edit_allowed = not intervention.invoiced and not intervention.is_paid
+    settings = get_org_settings()
+    return render_template(
+        'view_int.html',
+        form=form,
+        intervention=intervention,
+        edit_allowed=edit_allowed,
+        org_name=settings['org_name']
+    )
 
 
 @interventions_bp.route('/calendar')
@@ -815,6 +930,9 @@ def get_activities(employee_id):
 @interventions_bp.route('/download/<int:client_id>/<filename>')
 @login_required
 def get_file(client_id, filename):
+    client = Client.query.get_or_404(client_id)
+    if not _can_access_client_files(client, current_user):
+        abort(403)
     client_folder = os.path.join(app.config['UPLOAD_FOLDER'], str(client_id))
     return send_from_directory(client_folder, filename, as_attachment=True)
 

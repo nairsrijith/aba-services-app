@@ -16,8 +16,7 @@ MAX_TOKEN_EXPIRY = 15552000
 
 
 def _get_serializer():
-    secret = current_app.config.get('SECRET_KEY') or 'my_app_super_secret_key'
-    return Serializer(secret)
+    return Serializer(current_app.config['SECRET_KEY'])
 
 
 def generate_token(user_id, expires_in=DEFAULT_TOKEN_EXPIRY):
@@ -52,6 +51,16 @@ def _hash_token(token):
     return hashlib.sha256(token.encode('utf-8')).hexdigest()
 
 
+def _employee_can_authenticate(employee):
+    return bool(
+        employee
+        and employee.is_active
+        and employee.login_enabled
+        and employee.failed_attempt > -5
+        and (employee.locked_until is None or employee.locked_until <= datetime.now())
+    )
+
+
 def verify_signed_token(token):
     s = _get_serializer()
     try:
@@ -68,7 +77,8 @@ def verify_signed_token(token):
     if time.time() > expires_at:
         return None
 
-    return Employee.query.get(data.get('id'))
+    employee = Employee.query.get(data.get('id'))
+    return employee if _employee_can_authenticate(employee) else None
 
 
 def verify_automation_token(token):
@@ -79,6 +89,15 @@ def verify_automation_token(token):
     if not isinstance(token_obj.expires_at, datetime):
         return None
     if datetime.utcnow() > token_obj.expires_at:
+        return None
+    creator = token_obj.created_by
+    if (
+        not _employee_can_authenticate(creator)
+        or creator.user_type not in ['admin', 'super']
+        or not token_obj.service_account
+    ):
+        token_obj.revoke()
+        db.session.commit()
         return None
     token_obj.mark_used()
     db.session.add(token_obj)

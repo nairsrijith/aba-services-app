@@ -3,6 +3,7 @@ import unittest
 from datetime import date
 
 os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
+os.environ['SECRET_KEY'] = 'unit-test-secret-key'
 
 from jinja2 import ChoiceLoader, DictLoader
 
@@ -116,6 +117,41 @@ class ClientCardSupervisorAvatarTests(unittest.TestCase):
             response.data,
         )
         self.assertIn(b'AN', response.data)
+
+    def test_employee_card_uses_initials_for_generated_organization_logo(self):
+        logo_filename = f'user_{self.supervisor.id}_logo.png'
+        self.supervisor.profile_pic = f'data/profile_pic/{logo_filename}'
+        db.session.commit()
+
+        response = self.browser.get('/employees/list')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'AN', response.data)
+        self.assertNotIn(f'src="/profile_pic/{logo_filename}"'.encode(), response.data)
+
+    def test_new_employee_uses_initials_without_organization_logo(self):
+        response = self.browser.post('/employees/add', data={
+            'firstname': 'New',
+            'lastname': 'Staff',
+            'position': 'Therapist',
+            'email': 'new.staff@example.com',
+            'cell': '4165550123',
+            'address1': '',
+            'address2': '',
+            'city': '',
+            'state': 'ON',
+            'zipcode': '',
+            'basepay': '45.00',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        employee = Employee.query.filter_by(email='new.staff@example.com').one()
+        self.assertIsNone(employee.profile_pic)
+
+        cards_response = self.browser.get('/employees/list')
+        self.assertEqual(cards_response.status_code, 200)
+        self.assertIn(b'NS', cards_response.data)
+        self.assertNotIn(f'user_{employee.id}_logo.'.encode(), cards_response.data)
 
 
 if __name__ == '__main__':

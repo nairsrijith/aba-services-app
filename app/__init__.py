@@ -4,6 +4,7 @@ import re
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_login import LoginManager
+from flask_wtf.csrf import CSRFProtect
 from dotenv import load_dotenv
 from io import BytesIO
 
@@ -11,6 +12,7 @@ from io import BytesIO
 load_dotenv()
 
 login_manager = LoginManager()
+csrf = CSRFProtect()
 
 ALLOWED_EXTENSIONS = {'txt', 'pdf', 'docx', 'doc', 'docm', 'dotx', 'dotm', 'xlsx', 'xls', 'xlsm', 'csv', 'odt', 'ods', 'odp', 'rtf', 'ppt', 'pptx', 'zip', 'rar', 'webp'}
 
@@ -76,9 +78,18 @@ def _install_directory_navigation_state(flask_app):
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+
+def _required_secret_key():
+    secret_key = os.environ.get('SECRET_KEY')
+    if not secret_key:
+        raise RuntimeError('Set SECRET_KEY to a unique, random value before starting the application.')
+    return secret_key
+
+
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'my_app_super_secret_key'
+app.config['SECRET_KEY'] = _required_secret_key()
 _install_directory_navigation_state(app)
+csrf.init_app(app)
 
 
 def _get_org_name():
@@ -268,7 +279,7 @@ def create_app():
     """Application factory used by Flask CLI and by the container entrypoint."""
     app = Flask(__name__)
     _install_directory_navigation_state(app)
-    app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'my_app_super_secret_key')
+    app.config['SECRET_KEY'] = _required_secret_key()
 
     basedir = os.path.abspath(os.path.dirname(__file__))
 
@@ -299,6 +310,7 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
+    csrf.init_app(app)
     login_manager.login_view = 'auth'
 
     # Register Jinja filter for factory-created app

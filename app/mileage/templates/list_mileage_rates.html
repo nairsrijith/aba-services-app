@@ -163,7 +163,8 @@ document.addEventListener('DOMContentLoaded', function() {
             fetch(button.getAttribute('data-delete-url'), {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
                 }
             })
             .then(response => response.json())

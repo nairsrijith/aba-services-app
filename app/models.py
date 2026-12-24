@@ -471,6 +471,9 @@ class Intervention(db.Model):
 
 class InvoicePayment(db.Model):
     __tablename__ = 'invoice_payments'
+    __table_args__ = (
+        db.CheckConstraint('payment_date <= CURRENT_DATE', name='ck_invoice_payment_payment_date_not_future'),
+    )
     id = db.Column(db.Integer, primary_key=True)
     invoice_id = db.Column(db.Integer, db.ForeignKey('invoices.id'), nullable=False)
     amount = db.Column(db.Float, nullable=False, default=0.0)
@@ -482,6 +485,10 @@ class InvoicePayment(db.Model):
     invoice = db.relationship('Invoice', backref='payments')
 
     def __init__(self, invoice_id, amount, payment_date, transaction_number=None, payment_comments=None):
+        if payment_date is None:
+            payment_date = date.today()
+        if payment_date > date.today():
+            raise ValueError('Payment date cannot be in the future')
         self.invoice_id = invoice_id
         self.amount = amount
         self.payment_date = payment_date
@@ -491,10 +498,14 @@ class InvoicePayment(db.Model):
 
 class Invoice(db.Model):
     __tablename__ = 'invoices'
+    __table_args__ = (
+        db.CheckConstraint('invoiced_date IS NULL OR invoiced_date <= CURRENT_DATE', name='ck_invoice_invoiced_date_not_future'),
+        db.CheckConstraint('date_from <= date_to', name='ck_invoice_date_range_valid'),
+    )
     id = db.Column(db.Integer, primary_key=True)
     invoice_number = db.Column(db.String(25), unique=True, nullable=False)  # Format: INVYYYYMM00000001
-    invoiced_date = db.Column(db.Date, nullable=False)
-    payby_date = db.Column(db.Date, nullable=False)
+    invoiced_date = db.Column(db.Date, nullable=True)
+    payby_date = db.Column(db.Date, nullable=True)
     client_id = db.Column(db.Integer, db.ForeignKey('clients.id'), nullable=False)
     date_from = db.Column(db.Date, nullable=False)
     date_to = db.Column(db.Date, nullable=False)
@@ -505,10 +516,17 @@ class Invoice(db.Model):
     payment_comments = db.Column(db.Text)
     last_reminder_sent_date = db.Column(db.DateTime, nullable=True)  # Tracks when last reminder was sent
     reminder_count = db.Column(db.Integer, default=0)  # Tracks how many reminders have been sent
+    last_sent_at = db.Column(db.DateTime, nullable=True)
+    sent_count = db.Column(db.Integer, nullable=False, default=0)
 
     client = db.relationship('Client', backref='invoices')
 
     def __init__(self, invoice_number, invoiced_date, payby_date, client_id, date_from, date_to, total_cost, status, paid_date, payment_comments, invoice_items=None):
+        today = date.today()
+        if invoiced_date is not None and invoiced_date > today:
+            raise ValueError('Invoice date cannot be in the future')
+        if date_from > date_to:
+            raise ValueError('Invoice start date cannot be after the end date')
         self.invoice_number = invoice_number
         self.invoiced_date = invoiced_date
         self.payby_date = payby_date
@@ -540,15 +558,79 @@ class Invoice(db.Model):
         return 'Pending'
 
     def reset_to_draft(self):
+        old_status = self.status
         self.status = 'Draft'
+        self.invoiced_date = None
+        self.payby_date = None
         self.paid_date = None
         self.payment_comments = ''
         InvoicePayment.query.filter_by(invoice_id=self.id).delete(synchronize_session=False)
+        self.record_status_change(old_status, 'Draft', {'payments_cleared': True})
         return self
+
+    def mark_as_sent(self, sent_date=None):
+        old_status = self.status
+        sent_date = sent_date or date.today()
+        if sent_date > date.today():
+            raise ValueError('Invoice sent date cannot be in the future')
+        self.status = 'Sent'
+        self.invoiced_date = sent_date
+        self.payby_date = sent_date + timedelta(days=7)
+        self.last_sent_at = datetime.utcnow()
+        self.sent_count = int(self.sent_count or 0) + 1
+        self.record_status_change(
+            old_status,
+            'Sent',
+            {'invoice_date': sent_date.isoformat(), 'due_date': self.payby_date.isoformat()},
+        )
+        return sent_date
+
+    def record_status_change(self, from_status, to_status, details=None):
+        action_by_id = None
+        action_by_name = None
+        action_by_email = None
+        try:
+            from flask import has_request_context, g
+            if has_request_context():
+                actor = getattr(g, 'current_user', None)
+                if actor is None:
+                    from flask_login import current_user
+                    actor = current_user if current_user.is_authenticated else None
+                if actor is not None:
+                    action_by_id = getattr(actor, 'id', None)
+                    action_by_name = (
+                        f"{getattr(actor, 'firstname', '') or ''} "
+                        f"{getattr(actor, 'lastname', '') or ''}"
+                    ).strip() or None
+                    action_by_email = getattr(actor, 'email', None)
+        except Exception:
+            pass
+
+        if action_by_id is None:
+            default_super = Employee.query.filter_by(user_type='super').order_by(Employee.id).first()
+            if default_super:
+                action_by_id = default_super.id
+                action_by_name = (
+                    f"{default_super.firstname or ''} {default_super.lastname or ''}"
+                ).strip() or None
+                action_by_email = default_super.email
+
+        db.session.add(InvoiceStatusHistory(
+            invoice_id=self.id,
+            invoice_number=self.invoice_number,
+            from_status=from_status,
+            to_status=to_status,
+            details=json.dumps(details or {}),
+            action_by_id=action_by_id,
+            action_by_name=action_by_name,
+            action_by_email=action_by_email,
+        ))
 
     def add_payment(self, amount, payment_date=None, transaction_number=None, payment_comments=None):
         if payment_date is None:
             payment_date = date.today()
+        if payment_date > date.today():
+            raise ValueError('Payment date cannot be in the future')
 
         amount = float(amount)
         if amount <= 0:
@@ -568,6 +650,7 @@ class Invoice(db.Model):
         db.session.add(payment)
         db.session.flush()
 
+        old_status = self.status
         new_total_paid = round(float(self.paid_amount) + amount, 2)
         if new_total_paid >= self.total_cost - 1e-9:
             self.status = 'Paid'
@@ -582,6 +665,12 @@ class Invoice(db.Model):
 
         if payment_comments:
             self.payment_comments = payment_comments
+        if old_status != self.status:
+            self.record_status_change(
+                old_status,
+                self.status,
+                {'payment_amount': amount, 'payment_date': payment_date.isoformat()},
+            )
         return payment
 
     @staticmethod
@@ -605,6 +694,20 @@ class Invoice(db.Model):
 
         next_sequence = last_sequence + 1
         return f'{prefix}{str(next_sequence).zfill(4)}'
+
+
+class InvoiceStatusHistory(db.Model):
+    __tablename__ = 'invoice_status_history'
+    id = db.Column(db.Integer, primary_key=True)
+    invoice_id = db.Column(db.Integer, nullable=True, index=True)
+    invoice_number = db.Column(db.String(25), nullable=False, index=True)
+    from_status = db.Column(db.String(25), nullable=True)
+    to_status = db.Column(db.String(25), nullable=False)
+    details = db.Column(db.Text, nullable=True)
+    changed_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    action_by_id = db.Column(db.Integer, nullable=True)
+    action_by_name = db.Column(db.String(101), nullable=True)
+    action_by_email = db.Column(db.String(120), nullable=True)
 
 
 class PayRate(db.Model):

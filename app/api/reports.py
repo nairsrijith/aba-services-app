@@ -85,7 +85,7 @@ def _serialize_paystub(s: PayStub):
 
 
 def _require_report_access():
-    if not getattr(g.current_user, 'position', None) == 'Administrator':
+    if g.current_user.user_type not in ['admin', 'super']:
         return jsonify({'error': 'administrator access required'}), 403
     return None
 
