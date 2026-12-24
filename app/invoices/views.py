@@ -788,7 +788,7 @@ def delete_invoice(invoice_number):
                 synchronize_session=False
             )
 
-            # Update mileages linked to this invoice
+            # Update Mileages linked to this invoice
             mileage_updated_count = Mileage.query.filter_by(invoice_number=invoice_number).update(
                 {
                     Mileage.invoiced: False,

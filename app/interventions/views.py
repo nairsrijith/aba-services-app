@@ -389,6 +389,21 @@ def list_interventions():
 
         activities = Activity.query.order_by(Activity.activity_name).all()
 
+        intervention_ids = [intervention.id for intervention in pagination.items]
+        paystub_intervention_ids = {
+            item.intervention_id
+            for item in PayStubItem.query.filter(
+                PayStubItem.intervention_id.in_(intervention_ids)
+            ).all()
+        } if intervention_ids else set()
+        deletable_session_ids = {
+            intervention.id
+            for intervention in pagination.items
+            if not intervention.invoiced
+            and not intervention.is_paid
+            and intervention.id not in paystub_intervention_ids
+        }
+
         settings = get_org_settings()
         return render_template(
             'list_int.html',
@@ -396,6 +411,7 @@ def list_interventions():
             pagination=pagination,
             per_page=per_page,
             activities=activities,
+            deletable_session_ids=deletable_session_ids,
             org_name=settings['org_name']
         )
     else:

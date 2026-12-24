@@ -143,10 +143,10 @@
               {% for intervention in interventions %}
                 <tr>
                   <td class="intervention-select-cell">
-                    {% if not intervention.invoiced and not intervention.is_paid %}
+                    {% if intervention.id in deletable_session_ids %}
                       <input type="checkbox" name="selected_ids" value="{{ intervention.id }}" aria-label="Select session {{ intervention.id }}">
                     {% else %}
-                      <input type="checkbox" disabled aria-label="Session {{ intervention.id }} cannot be deleted" title="{% if intervention.is_paid %}Paid sessions cannot be deleted{% else %}Invoiced sessions cannot be deleted{% endif %}">
+                      <input type="checkbox" disabled aria-label="Session {{ intervention.id }} cannot be deleted" title="{% if intervention.is_paid %}Paid sessions cannot be deleted{% elif intervention.invoiced %}Invoiced sessions cannot be deleted{% else %}Sessions in pay stubs cannot be deleted{% endif %}">
                     {% endif %}
                   </td>
                   <td data-label="Client">
@@ -217,7 +217,12 @@
                           {% if not intervention.invoiced and not intervention.is_paid %}
                             <li><a href="{{ url_for('interventions.update_intervention', intervention_id=intervention.id) }}" class="dropdown-item" title="Edit">Edit</a></li>
                           {% else %}
-                            <li><button type="button" class="dropdown-item" disabled title="{% if intervention.is_paid %}Paid sessions cannot be edited{% else %}Invoiced sessions cannot be edited{% endif %}">Edit Session</button></li>
+                            <li><button type="button" class="dropdown-item" disabled title="{% if intervention.is_paid %}Paid sessions cannot be edited{% else %}Invoiced sessions cannot be edited{% endif %}">Edit</button></li>
+                          {% endif %}
+                          {% if intervention.id in deletable_session_ids %}
+                            <li><button type="button" class="dropdown-item text-danger individual-delete-session" data-session-id="{{ intervention.id }}" title="Delete">Delete</button></li>
+                          {% else %}
+                            <li><button type="button" class="dropdown-item" disabled title="{% if intervention.is_paid %}Paid sessions cannot be deleted{% elif intervention.invoiced %}Invoiced sessions cannot be deleted{% else %}Sessions in pay stubs cannot be deleted{% endif %}">Delete</button></li>
                           {% endif %}
                         </ul>
                       </div>
@@ -285,6 +290,31 @@
   });
   selectableSessions.forEach((checkbox) => checkbox.addEventListener('change', updateDeleteButton));
   updateDeleteButton();
+
+  document.querySelectorAll('.individual-delete-session').forEach((button) => {
+    button.addEventListener('click', function () {
+      if (!confirm('Delete this session?')) return;
+
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = {{ url_for('interventions.bulk_delete')|tojson }};
+
+      const csrfInput = document.createElement('input');
+      csrfInput.type = 'hidden';
+      csrfInput.name = 'csrf_token';
+      csrfInput.value = {{ csrf_token()|tojson }};
+      form.appendChild(csrfInput);
+
+      const sessionInput = document.createElement('input');
+      sessionInput.type = 'hidden';
+      sessionInput.name = 'selected_ids';
+      sessionInput.value = this.dataset.sessionId;
+      form.appendChild(sessionInput);
+
+      document.body.appendChild(form);
+      form.submit();
+    });
+  });
 </script>
 
 <!-- Bulk Upload Modal -->
