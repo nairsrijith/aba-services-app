@@ -71,6 +71,7 @@ class Employee(db.Model, UserMixin):
     password_reset_requested_at = db.Column(db.DateTime, nullable=True, default=None)  # Timestamp when reset was requested
     two_factor_enabled = db.Column(db.Boolean, nullable=False, default=False)
     two_factor_secret = db.Column(db.String(64), nullable=True, default=None)
+    theme_preference = db.Column(db.String(10), nullable=False, default='system')
     # Profile picture path stored as a relative path under the project (e.g. 'data/profile_pic/filename.png')
     profile_pic = db.Column(db.String(255), nullable=True)
 

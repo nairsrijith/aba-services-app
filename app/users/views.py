@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash, abort, current_app
+from flask import Blueprint, render_template, redirect, url_for, request, flash, abort, current_app, jsonify
 from app import db
 from flask_login import login_required, current_user
 from app.models import Employee
@@ -22,6 +22,18 @@ PROFILE_STATE_CHOICES = [
     ("QC", "Quebec"), ("SK", "Saskatchewan"), ("NT", "Northwest Territories"),
     ("NU", "Nunavut"), ("YT", "Yukon")
 ]
+
+
+@users_bp.route('/theme', methods=['POST'])
+@login_required
+def update_theme():
+    preference = request.form.get('theme_preference', '').strip().lower()
+    if preference not in ('system', 'light', 'dark'):
+        return jsonify({'error': 'Invalid theme preference.'}), 400
+
+    current_user.theme_preference = preference
+    db.session.commit()
+    return jsonify({'theme_preference': preference})
 
 
 
@@ -197,6 +209,15 @@ def update_profile():
         profile_form.state.choices = PROFILE_STATE_CHOICES
         if form.validate_on_submit():
             action = request.form.get('action')
+            if action == 'update_theme':
+                preference = request.form.get('theme_preference', '').strip().lower()
+                if preference not in ('system', 'light', 'dark'):
+                    flash('Please select a valid theme.', 'danger')
+                else:
+                    current_user.theme_preference = preference
+                    db.session.commit()
+                    flash('Your theme preference has been updated.', 'success')
+                return redirect(url_for('users.update_profile'))
             if action == 'update_information':
                 if profile_form.validate_on_submit():
                     current_user.cell = re.sub(r'\D', '', profile_form.cell.data or '')

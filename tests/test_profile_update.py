@@ -97,6 +97,28 @@ class ProfileUpdateTests(unittest.TestCase):
         self.assertEqual(self.employee.email, 'alex@example.com')
         self.assertEqual(self.employee.position, 'Therapist')
 
+    def test_theme_preference_defaults_to_system_and_can_be_updated(self):
+        db.session.refresh(self.employee)
+        self.assertEqual(self.employee.theme_preference, 'system')
+        response = self.client.get('/users/update_profile')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'name="theme_preference"', response.data)
+
+        response = self.client.post('/users/update_profile', data={
+            'action': 'update_theme',
+            'theme_preference': 'dark',
+        })
+        self.assertEqual(response.status_code, 302)
+        db.session.refresh(self.employee)
+        self.assertEqual(self.employee.theme_preference, 'dark')
+
+        response = self.client.post('/users/theme', data={
+            'theme_preference': 'light',
+        })
+        self.assertEqual(response.status_code, 200)
+        db.session.refresh(self.employee)
+        self.assertEqual(self.employee.theme_preference, 'light')
+
 
 if __name__ == '__main__':
     unittest.main()

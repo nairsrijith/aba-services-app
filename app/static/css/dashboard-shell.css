@@ -377,6 +377,51 @@ html[data-theme="dark"] .app-theme-sun {
   display: block;
 }
 
+.app-icon-btn .app-theme-system,
+.app-icon-btn .app-theme-moon,
+.app-icon-btn .app-theme-sun {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.app-icon-btn .app-theme-system {
+  fill: currentColor;
+  stroke: none;
+}
+
+.app-theme-system,
+html:not([data-theme-preference="system"]) .app-theme-system {
+  display: none;
+}
+
+html[data-theme-preference="system"] .app-theme-system {
+  display: block;
+}
+
+html[data-theme-preference="system"] .app-theme-moon,
+html[data-theme-preference="system"] .app-theme-sun,
+html[data-theme-preference="light"] .app-theme-system,
+html[data-theme-preference="light"] .app-theme-moon,
+html[data-theme-preference="dark"] .app-theme-system,
+html[data-theme-preference="dark"] .app-theme-moon {
+  display: none;
+}
+
+html[data-theme-preference="light"] .app-theme-sun {
+  display: block;
+}
+
+html[data-theme-preference="dark"] .app-theme-sun {
+  display: none;
+}
+
+html[data-theme-preference="dark"] .app-theme-moon {
+  display: block;
+}
+
 .app-profile-menu {
   position: relative;
 }

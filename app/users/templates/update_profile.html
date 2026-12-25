@@ -180,6 +180,29 @@
 
     <section class="employee-form-card">
       <header class="employee-form-card-header">
+        <h2 class="employee-form-card-title">Theme Preference</h2>
+        <p class="employee-form-card-description">Choose how this account appears across devices</p>
+      </header>
+      <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="employee-form-grid">
+          <div class="employee-form-field">
+            <label class="employee-form-label" for="theme-preference">Theme</label>
+            <select id="theme-preference" name="theme_preference" class="employee-form-control">
+              <option value="system" {% if (current_user.theme_preference or 'system') == 'system' %}selected{% endif %}>System</option>
+              <option value="light" {% if current_user.theme_preference == 'light' %}selected{% endif %}>Light</option>
+              <option value="dark" {% if current_user.theme_preference == 'dark' %}selected{% endif %}>Dark</option>
+            </select>
+          </div>
+        </div>
+        <div class="profile-form-actions">
+          <button type="submit" name="action" value="update_theme" class="employee-form-button employee-form-button-primary">Save Theme</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="employee-form-card">
+      <header class="employee-form-card-header">
         <h2 class="employee-form-card-title">Change Password</h2>
         <p class="employee-form-card-description">Choose a new password for your account</p>
       </header>
