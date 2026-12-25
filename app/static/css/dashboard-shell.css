@@ -392,6 +392,7 @@ html[data-theme="dark"] .app-theme-sun {
   stroke: none;
 }
 
+
 .app-theme-system,
 html:not([data-theme-preference="system"]) .app-theme-system {
   display: none;
