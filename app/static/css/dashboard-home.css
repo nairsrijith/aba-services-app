@@ -818,6 +818,34 @@ html.dark-mode .month-year-filter select {
   padding: 18px;
 }
 
+.employee-session-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard-home .employee-session-chart-card {
+  padding: 14px;
+}
+
+.employee-session-chart-card h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.employee-session-chart-wrap {
+  position: relative;
+  height: 170px;
+  min-width: 0;
+}
+
+.employee-session-chart-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .stat-card-title {
   margin: 0 0 14px;
   font-size: 14px;
@@ -968,6 +996,9 @@ html.dark-mode .month-year-filter select {
       "analyst-earners analyst-payouts"
       "therapist-earners therapist-payouts";
   }
+  .employee-session-chart-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   .collection-card {
     grid-area: collection;
@@ -1042,7 +1073,9 @@ html.dark-mode .month-year-filter select {
       "therapist-earners"
       "therapist-payouts";
   }
-
+  .employee-session-chart-grid {
+    grid-template-columns: 1fr;
+  }
   .session-grid {
     grid-template-columns: 1fr;
     grid-template-areas:

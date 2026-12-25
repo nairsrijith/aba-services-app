@@ -136,6 +136,64 @@ def get_session_stats(employee_email=None):
     }
 
 
+def get_monthly_session_chart_data(employee_email=None):
+    today = date.today()
+    current_month_index = today.year * 12 + today.month - 1
+    month_starts = []
+    for months_ago in range(11, -1, -1):
+        year, month_index = divmod(current_month_index - months_ago, 12)
+        month_starts.append(date(year, month_index + 1, 1))
+
+    query = Intervention.query
+    if employee_email:
+        query = query.join(Employee).filter(Employee.email == employee_email)
+    sessions = query.filter(
+        Intervention.date >= month_starts[0],
+        Intervention.date <= today
+    ).all()
+
+    monthly_stats = {
+        (month.year, month.month): {
+            'sessions': 0,
+            'hours': 0.0,
+            'employee_paid': 0.0
+        }
+        for month in month_starts
+    }
+    for intervention in sessions:
+        month_stat = monthly_stats.get((intervention.date.year, intervention.date.month))
+        if month_stat:
+            month_stat['sessions'] += 1
+            month_stat['hours'] += intervention.duration or 0.0
+
+    session_ids = [intervention.id for intervention in sessions]
+    sessions_by_id = {intervention.id: intervention for intervention in sessions}
+    paystub_items = PayStubItem.query.filter(
+        PayStubItem.intervention_id.in_(session_ids)
+    ).all() if session_ids else []
+    for item in paystub_items:
+        intervention = sessions_by_id.get(item.intervention_id)
+        if intervention:
+            month_stat = monthly_stats.get((intervention.date.year, intervention.date.month))
+            if month_stat:
+                month_stat['employee_paid'] += item.amount or 0.0
+
+    return {
+        'labels': [month.strftime('%b') for month in month_starts],
+        'session_counts': [
+            monthly_stats[(month.year, month.month)]['sessions'] for month in month_starts
+        ],
+        'session_hours': [
+            round(monthly_stats[(month.year, month.month)]['hours'], 2)
+            for month in month_starts
+        ],
+        'employee_paid': [
+            round(monthly_stats[(month.year, month.month)]['employee_paid'], 2)
+            for month in month_starts
+        ]
+    }
+
+
 def get_monthly_totals():
     today = date.today()
     start_date = date(today.year - 1, today.month, 1)  # 12 months ago
@@ -481,6 +539,7 @@ def home():
     # Initialize stats
     org_stats = None
     user_stats = None
+    user_monthly_chart_data = None
 
     # Determine which stats to show based on user type and position
     show_org_stats = False
@@ -502,6 +561,7 @@ def home():
         org_stats = get_session_stats()
     if show_user_stats:
         user_stats = get_session_stats(current_user.email)
+        user_monthly_chart_data = get_monthly_session_chart_data(current_user.email)
 
     # Keep the existing historical financial chart available for all admin dashboards.
     monthly_data = get_monthly_totals()
@@ -543,6 +603,7 @@ def home():
                         user_interventions=user_interventions,
                         org_stats=org_stats,
                         user_stats=user_stats,
+                        user_monthly_chart_data=user_monthly_chart_data,
                         show_org_stats=show_org_stats,
                         show_user_stats=show_user_stats,
                         org_name=settings['org_name'],

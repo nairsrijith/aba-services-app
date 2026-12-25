@@ -7,11 +7,13 @@
 
 {% block page_banner %}{% endblock %}
 
-{% macro session_stats_section(title, stats, compact_numbers=false) %}
+{% macro session_stats_section(title, stats, compact_numbers=false, show_header=true) %}
   <section class="dashboard-section" aria-label="{{ title }}">
-    <header class="section-header">
-      <h2>{{ title }}</h2>
-    </header>
+    {% if show_header %}
+      <header class="section-header">
+        <h2>{{ title }}</h2>
+      </header>
+    {% endif %}
     <div class="session-grid">
       {% for period, values in stats.items() %}
         <article class="dashboard-card session-card session-card-{{ period|replace('_', '-') }}">
@@ -305,7 +307,33 @@
       {% endif %}
 
       {% if show_user_stats %}
-        {{ session_stats_section('Session Statistics', user_stats) }}
+        <section class="dashboard-section employee-session-charts" aria-label="Personal session statistics charts">
+          <header class="section-header">
+            <h2>Session Statistics</h2>
+          </header>
+          <div class="employee-session-chart-grid">
+            <article class="dashboard-card employee-session-chart-card">
+              <h3>No. of Sessions</h3>
+              <div class="employee-session-chart-wrap">
+                <canvas id="employeeSessionCountChart" role="img" aria-label="Number of personal sessions per month for the last 12 months"></canvas>
+              </div>
+            </article>
+            <article class="dashboard-card employee-session-chart-card">
+              <h3>Session hours</h3>
+              <div class="employee-session-chart-wrap">
+                <canvas id="employeeSessionHoursChart" role="img" aria-label="Personal session hours per month for the last 12 months"></canvas>
+              </div>
+            </article>
+            <article class="dashboard-card employee-session-chart-card">
+              <h3>Pay (CAD)</h3>
+              <div class="employee-session-chart-wrap">
+                <canvas id="employeePayChart" role="img" aria-label="Employee pay per month for the last 12 months"></canvas>
+              </div>
+            </article>
+          </div>
+          <script type="application/json" id="employeeMonthlyChartData">{{ user_monthly_chart_data|tojson }}</script>
+        </section>
+        {{ session_stats_section('Session Statistics', user_stats, false, false) }}
       {% endif %}
     {% else %}
       <section class="dashboard-card dashboard-guest">
@@ -406,6 +434,10 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="{{ url_for('static', filename='js/home-dashboard.js', v=6) }}" defer></script>
+  {% endif %}
+  {% if show_user_stats %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/employee-info-dashboard.js', v=4) }}" defer></script>
   {% endif %}
   {% if current_user.is_authenticated and current_user.user_type in ["admin", "super"] %}
     <script id="monthlyDashboardChartData" type="application/json">

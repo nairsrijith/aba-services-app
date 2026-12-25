@@ -51,6 +51,17 @@
       axisValue: value => Number(value).toLocaleString('en-CA', { maximumFractionDigits: 1 })
     },
     {
+      canvasId: 'employeePayChart',
+      datasets: [{
+        dataKey: 'employee_paid',
+        label: 'Pay',
+        color: '#d48717',
+        backgroundColor: 'rgba(212, 135, 23, 0.12)'
+      }],
+      tooltipValue: currencyValue,
+      axisValue: value => `$${Number(value).toLocaleString('en-CA', { maximumFractionDigits: 0 })}`
+    },
+    {
       canvasId: 'employeeIncomeChart',
       datasets: [
         {
