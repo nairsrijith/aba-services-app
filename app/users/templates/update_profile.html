@@ -18,9 +18,87 @@
     width: 128px;
     height: 128px;
     border: 1px solid var(--app-shell-border);
-    border-radius: 12px;
+    border-radius: 50%;
     background: var(--app-shell-page);
     object-fit: cover;
+  }
+
+  .profile-page .profile-crop-dialog {
+    width: min(520px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    margin: auto;
+    padding: 24px;
+    overflow-y: auto;
+    border: 1px solid var(--app-shell-border);
+    border-radius: 16px;
+    background: var(--app-shell-surface);
+    color: var(--app-shell-text);
+    box-shadow: 0 24px 80px rgba(15, 23, 42, 0.24);
+  }
+
+  .profile-page .profile-crop-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(3px);
+  }
+
+  .profile-page .profile-crop-dialog-content {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .profile-page .profile-crop-dialog-title {
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .profile-page .profile-crop-dialog-description {
+    margin: 0;
+    color: var(--app-shell-muted);
+  }
+
+  .profile-page .profile-crop-viewport {
+    position: relative;
+    width: min(240px, 70vw);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 2px solid var(--app-shell-primary);
+    border-radius: 50%;
+    background: var(--app-shell-page);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .profile-page .profile-crop-viewport:active {
+    cursor: grabbing;
+  }
+
+  .profile-page .profile-crop-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .profile-page .profile-crop-zoom {
+    display: grid;
+    width: min(100%, 300px);
+    gap: 4px;
+  }
+
+  .profile-page .profile-crop-zoom input {
+    width: 100%;
+  }
+
+  .profile-page .profile-crop-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    width: 100%;
+    margin-top: 8px;
   }
 
   .profile-page .profile-placeholder {
@@ -257,10 +335,30 @@
           </div>
           <div class="profile-picture-field">
             {{ form.profile_pic.label(class_='employee-form-label') }}
-            {{ form.profile_pic(class_='employee-form-control', id='profile_pic') }}
-            <small class="form-text text-muted">Upload a profile picture (jpg, png, gif).</small>
+            {{ form.profile_pic(class_='employee-form-control', id='profile_pic', accept='image/*') }}
+            <small class="form-text text-muted">Choose an image, then drag and zoom to fit it inside the circle.</small>
           </div>
         </div>
+        <dialog class="profile-crop-dialog" id="profile-crop-dialog" aria-labelledby="profile-crop-title" aria-describedby="profile-crop-description">
+          <div class="profile-crop-dialog-content">
+            <h2 class="profile-crop-dialog-title" id="profile-crop-title">Adjust your profile picture</h2>
+            <p class="profile-crop-dialog-description" id="profile-crop-description">Drag the image or use the zoom control to fit it inside the circle.</p>
+            <div>
+              <div class="profile-crop-viewport" id="profile-crop-viewport" role="group" tabindex="0" aria-label="Profile picture crop area. Drag the image to reposition it. Use the arrow keys to move it.">
+                <img class="profile-crop-image" id="profile-crop-image" alt="">
+              </div>
+            </div>
+            <label class="profile-crop-zoom" for="profile-crop-zoom">
+              <span class="employee-form-label">Zoom</span>
+              <input id="profile-crop-zoom" type="range" min="1" max="3" step="0.01" value="1" aria-label="Zoom profile picture">
+            </label>
+            <small id="profile-crop-status" role="status" aria-live="polite">Drag the image to position it inside the circle.</small>
+            <div class="profile-crop-dialog-actions">
+              <button type="button" id="profile-crop-cancel" class="employee-form-button employee-form-button-outline">Cancel</button>
+              <button type="button" id="profile-crop-apply" class="employee-form-button employee-form-button-primary" disabled>Use this crop</button>
+            </div>
+          </div>
+        </dialog>
         <div class="profile-form-actions">
           <button type="submit" name="action" value="update_picture" class="employee-form-button employee-form-button-primary">Update Picture</button>
         </div>
@@ -413,23 +511,232 @@
       if (!input) return;
       const preview = document.getElementById('profile-preview');
       const placeholder = document.getElementById('profile-placeholder');
+      const cropDialog = document.getElementById('profile-crop-dialog');
+      const viewport = document.getElementById('profile-crop-viewport');
+      const cropImage = document.getElementById('profile-crop-image');
+      const zoomInput = document.getElementById('profile-crop-zoom');
+      const cropStatus = document.getElementById('profile-crop-status');
+      const applyButton = document.getElementById('profile-crop-apply');
+      const uploadForm = input.form;
       let objectUrl = null;
-      input.addEventListener('change', function(){
-        const f = input.files && input.files[0];
-        if (!f) return;
-        if (!f.type.startsWith('image/')) return;
+      let previewUrl = null;
+      let baseScale = 1;
+      let zoom = 1;
+      let cropViewportSize = 0;
+      let imageX = 0;
+      let imageY = 0;
+      let imageWidth = 0;
+      let imageHeight = 0;
+      let dragStart = null;
+      let submittingCroppedImage = false;
+      let cropReady = false;
+      let cropConfirmed = false;
+
+      function showCropDialog() {
+        if (cropDialog.open) return;
+        if (typeof cropDialog.showModal === 'function') cropDialog.showModal();
+        else cropDialog.setAttribute('open', '');
+      }
+
+      function closeCropDialog() {
+        if (typeof cropDialog.close === 'function' && cropDialog.open) cropDialog.close();
+        else cropDialog.removeAttribute('open');
+      }
+
+      function cancelCrop() {
+        cropReady = false;
+        cropConfirmed = false;
+        input.value = '';
+        cropImage.removeAttribute('src');
         if (objectUrl) {
           URL.revokeObjectURL(objectUrl);
           objectUrl = null;
         }
-        objectUrl = URL.createObjectURL(f);
-        if (preview) {
-          preview.src = objectUrl;
-          preview.style.display = 'inline-block';
+        closeCropDialog();
+      }
+
+      function constrainImage() {
+        imageWidth = cropImage.naturalWidth * baseScale * zoom;
+        imageHeight = cropImage.naturalHeight * baseScale * zoom;
+        imageX = Math.min(0, Math.max(cropViewportSize - imageWidth, imageX));
+        imageY = Math.min(0, Math.max(cropViewportSize - imageHeight, imageY));
+        cropImage.style.width = imageWidth + 'px';
+        cropImage.style.height = imageHeight + 'px';
+        cropImage.style.left = imageX + 'px';
+        cropImage.style.top = imageY + 'px';
+      }
+
+      function loadCropImage() {
+        cropViewportSize = viewport.clientWidth;
+        baseScale = Math.max(cropViewportSize / cropImage.naturalWidth, cropViewportSize / cropImage.naturalHeight);
+        zoom = 1;
+        zoomInput.value = '1';
+        imageWidth = cropImage.naturalWidth * baseScale;
+        imageHeight = cropImage.naturalHeight * baseScale;
+        imageX = (cropViewportSize - imageWidth) / 2;
+        imageY = (cropViewportSize - imageHeight) / 2;
+        constrainImage();
+        cropReady = true;
+        applyButton.disabled = false;
+        cropStatus.textContent = 'Drag the image to position it inside the circle.';
+      }
+
+      function setZoom(value) {
+        const oldWidth = imageWidth;
+        const oldHeight = imageHeight;
+        const centerX = cropViewportSize / 2;
+        const centerY = cropViewportSize / 2;
+        const relativeX = oldWidth ? (centerX - imageX) / oldWidth : 0.5;
+        const relativeY = oldHeight ? (centerY - imageY) / oldHeight : 0.5;
+        zoom = Number(value);
+        imageWidth = cropImage.naturalWidth * baseScale * zoom;
+        imageHeight = cropImage.naturalHeight * baseScale * zoom;
+        imageX = centerX - relativeX * imageWidth;
+        imageY = centerY - relativeY * imageHeight;
+        constrainImage();
+      }
+
+      input.addEventListener('change', function(){
+        const file = input.files && input.files[0];
+        if (!file) return;
+        cropReady = false;
+        cropConfirmed = false;
+        applyButton.disabled = true;
+        cropImage.removeAttribute('src');
+        showCropDialog();
+        cropStatus.textContent = 'Preparing image...';
+        if (!file.type.startsWith('image/')) {
+          cropStatus.textContent = 'Please select a valid image file.';
+          return;
         }
-        if (placeholder) {
-          placeholder.style.display = 'none';
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(file);
+        cropImage.onload = loadCropImage;
+        cropImage.onerror = function() {
+          cropStatus.textContent = 'This image could not be opened. Please choose another file.';
+        };
+        cropImage.src = objectUrl;
+      });
+
+      document.getElementById('profile-crop-cancel').addEventListener('click', cancelCrop);
+      document.getElementById('profile-crop-apply').addEventListener('click', function() {
+        if (!cropReady) {
+          cropStatus.textContent = 'Wait for the selected image to load before applying the crop.';
+          return;
         }
+        const canvas = createCropCanvas();
+        if (!canvas) {
+          showCropDialog();
+          cropStatus.textContent = 'Your browser could not prepare the cropped image. Please try another browser.';
+          return;
+        }
+        try {
+          if (preview) {
+            preview.src = canvas.toDataURL('image/png');
+            preview.style.display = 'inline-block';
+          }
+          if (placeholder) placeholder.style.display = 'none';
+          cropConfirmed = true;
+          closeCropDialog();
+        } catch {
+          cropStatus.textContent = 'The cropped preview could not be displayed. Please try again.';
+        }
+      });
+
+      cropDialog.addEventListener('cancel', function(event) {
+        event.preventDefault();
+        cancelCrop();
+      });
+
+      zoomInput.addEventListener('input', function() {
+        if (cropImage.naturalWidth) setZoom(zoomInput.value);
+      });
+
+      viewport.addEventListener('pointerdown', function(event) {
+        if (!cropImage.naturalWidth) return;
+        dragStart = { pointerX: event.clientX, pointerY: event.clientY, imageX: imageX, imageY: imageY };
+        viewport.setPointerCapture(event.pointerId);
+      });
+      viewport.addEventListener('pointermove', function(event) {
+        if (!dragStart) return;
+        imageX = dragStart.imageX + event.clientX - dragStart.pointerX;
+        imageY = dragStart.imageY + event.clientY - dragStart.pointerY;
+        constrainImage();
+      });
+      viewport.addEventListener('pointerup', function() { dragStart = null; });
+      viewport.addEventListener('pointercancel', function() { dragStart = null; });
+      viewport.addEventListener('keydown', function(event) {
+        const step = event.shiftKey ? 20 : 5;
+        if (event.key === 'ArrowLeft') imageX -= step;
+        else if (event.key === 'ArrowRight') imageX += step;
+        else if (event.key === 'ArrowUp') imageY -= step;
+        else if (event.key === 'ArrowDown') imageY += step;
+        else return;
+        event.preventDefault();
+        constrainImage();
+      });
+
+      function createCropCanvas() {
+        const sourceScale = baseScale * zoom;
+        const sourceX = -imageX / sourceScale;
+        const sourceY = -imageY / sourceScale;
+        const sourceSize = cropViewportSize / sourceScale;
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const context = canvas.getContext('2d');
+        if (!context) return null;
+        context.drawImage(cropImage, sourceX, sourceY, sourceSize, sourceSize, 0, 0, canvas.width, canvas.height);
+        return canvas;
+      }
+
+      uploadForm.addEventListener('submit', function(event) {
+        if (submittingCroppedImage || !input.files || !input.files.length) return;
+        event.preventDefault();
+        if (!cropReady || !cropConfirmed) {
+          showCropDialog();
+          cropStatus.textContent = cropReady
+            ? 'Apply the crop in this window before saving your picture.'
+            : 'Wait for the selected image to load before saving.';
+          return;
+        }
+        const canvas = createCropCanvas();
+        if (!canvas) {
+          cropStatus.textContent = 'Your browser could not prepare the cropped image. Please try another browser.';
+          return;
+        }
+        canvas.toBlob(function(blob) {
+          if (!blob) {
+            showCropDialog();
+            cropStatus.textContent = 'The cropped image could not be prepared. Please try again.';
+            return;
+          }
+          if (typeof DataTransfer === 'undefined' || typeof File === 'undefined' || typeof uploadForm.requestSubmit !== 'function') {
+            showCropDialog();
+            cropStatus.textContent = 'Image cropping is not supported by this browser. Please use a current browser.';
+            return;
+          }
+          let croppedFile;
+          try {
+            croppedFile = new File([blob], 'profile-picture.png', { type: 'image/png' });
+            const transfer = new DataTransfer();
+            transfer.items.add(croppedFile);
+            input.files = transfer.files;
+          } catch {
+            showCropDialog();
+            cropStatus.textContent = 'The cropped image could not be attached. Please try again.';
+            return;
+          }
+          if (preview) {
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = URL.createObjectURL(croppedFile);
+            preview.src = previewUrl;
+            preview.style.display = 'inline-block';
+          }
+          if (placeholder) placeholder.style.display = 'none';
+          submittingCroppedImage = true;
+          uploadForm.requestSubmit(event.submitter || undefined);
+        }, 'image/png');
       });
     })();
   </script>

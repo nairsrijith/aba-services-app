@@ -1,10 +1,13 @@
 import os
+import tempfile
 import unittest
+from io import BytesIO
 
 os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
 os.environ['SECRET_KEY'] = 'unit-test-secret-key'
 
 from jinja2 import ChoiceLoader, DictLoader
+from PIL import Image
 
 from app import create_app, db
 from app.models import Designation, Employee
@@ -17,6 +20,8 @@ class ProfileUpdateTests(unittest.TestCase):
         self.app.config['TESTING'] = True
         self.app.config['WTF_CSRF_ENABLED'] = False
         self.app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
+        self.profile_upload_dir = tempfile.TemporaryDirectory()
+        self.app.config['PROFILE_PIC_FOLDER'] = self.profile_upload_dir.name
         self.app.register_blueprint(users_bp, url_prefix='/users')
         self.app.jinja_loader = ChoiceLoader([
             DictLoader({
@@ -59,6 +64,7 @@ class ProfileUpdateTests(unittest.TestCase):
         db.session.remove()
         db.drop_all()
         self.app_context.pop()
+        self.profile_upload_dir.cleanup()
 
     def test_profile_information_cannot_change_name_email_or_designation(self):
         response = self.client.get('/users/update_profile')
@@ -96,6 +102,30 @@ class ProfileUpdateTests(unittest.TestCase):
         self.assertEqual(self.employee.zipcode, 'M1M1M1')
         self.assertEqual(self.employee.email, 'alex@example.com')
         self.assertEqual(self.employee.position, 'Therapist')
+
+    def test_profile_picture_crop_controls_and_square_png_upload(self):
+        response = self.client.get('/users/update_profile')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'id="profile-crop-dialog"', response.data)
+        self.assertIn(b'id="profile-crop-viewport"', response.data)
+        self.assertIn(b'id="profile-crop-zoom"', response.data)
+        self.assertIn(b'Use this crop', response.data)
+        self.assertIn(b'profile-picture-preview', response.data)
+
+        image_data = BytesIO()
+        Image.new('RGB', (512, 512), color='red').save(image_data, format='PNG')
+        image_data.seek(0)
+        response = self.client.post('/users/update_profile', data={
+            'action': 'update_picture',
+            'profile_pic': (image_data, 'profile-picture.png'),
+        }, content_type='multipart/form-data')
+
+        self.assertEqual(response.status_code, 302)
+        db.session.refresh(self.employee)
+        saved_path = os.path.join(self.profile_upload_dir.name, self.employee.profile_pic.split('/')[-1])
+        self.assertTrue(os.path.isfile(saved_path))
+        with Image.open(saved_path) as saved_image:
+            self.assertEqual(saved_image.size, (512, 512))
 
     def test_theme_preference_defaults_to_system_and_can_be_updated(self):
         db.session.refresh(self.employee)
