@@ -1,8 +1,8 @@
 :root {
   --bg-body: #f9fafb;
   --bg-surface: #ffffff;
-  --primary: #6571ff;
-  --primary-hover: #525ce5;
+  --primary: var(--accent-clr, #6571ff);
+  --primary-hover: var(--accent-clr-hover, #525ce5);
   --primary-soft: rgba(101, 113, 255, 0.12);
   --text-main: #0f172a;
   --text-nav: #334155;
@@ -14,16 +14,16 @@
 }
 
 [data-theme="dark"] {
-  --bg-body: #070d19;
-  --bg-surface: #0c1427;
-  --primary: #6571ff;
-  --primary-hover: #7984ff;
-  --primary-soft: rgba(101, 113, 255, 0.16);
-  --text-main: #d0d6e1;
-  --text-nav: #b8c3d9;
-  --text-muted: #7987a1;
-  --text-category: #5b6987;
-  --border-color: #172340;
+  --bg-body: var(--scheme-dark-page, #070d19);
+  --bg-surface: var(--scheme-dark-surface, #0c1427);
+  --primary: var(--scheme-dark-primary, var(--accent-clr, #6571ff));
+  --primary-hover: var(--scheme-dark-primary-hover, #7984ff);
+  --primary-soft: var(--scheme-dark-primary-soft, rgba(101, 113, 255, 0.16));
+  --text-main: var(--scheme-dark-text, #d0d6e1);
+  --text-nav: var(--scheme-dark-muted, #b8c3d9);
+  --text-muted: var(--scheme-dark-muted, #7987a1);
+  --text-category: var(--scheme-dark-muted, #5b6987);
+  --border-color: var(--scheme-dark-border, #172340);
   color-scheme: dark;
 }
 

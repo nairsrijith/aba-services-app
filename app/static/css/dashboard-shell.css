@@ -2,7 +2,7 @@
   --app-shell-sidebar-width: 240px;
   --app-shell-sidebar-collapsed-width: 70px;
   --app-shell-navbar-height: 60px;
-  --app-shell-primary: #6571ff;
+  --app-shell-primary: var(--accent-clr, #6571ff);
   --app-shell-primary-soft: rgba(101, 113, 255, 0.12);
   --app-shell-surface: #fff;
   --app-shell-page: #f9fafb;
@@ -13,13 +13,14 @@
 }
 
 html.dark-mode {
-  --app-shell-surface: #0c1427;
-  --app-shell-page: #070d19;
-  --app-shell-text: #d0d6e1;
-  --app-shell-nav: #b8c3d9;
-  --app-shell-muted: #7987a1;
-  --app-shell-border: #172340;
-  --app-shell-primary-soft: rgba(101, 113, 255, 0.16);
+  --app-shell-surface: var(--scheme-dark-surface, #0c1427);
+  --app-shell-page: var(--scheme-dark-page, #070d19);
+  --app-shell-text: var(--scheme-dark-text, #d0d6e1);
+  --app-shell-nav: var(--scheme-dark-muted, #b8c3d9);
+  --app-shell-muted: var(--scheme-dark-muted, #7987a1);
+  --app-shell-border: var(--scheme-dark-border, #172340);
+  --app-shell-primary: var(--scheme-dark-primary, var(--accent-clr, #6571ff));
+  --app-shell-primary-soft: var(--scheme-dark-primary-soft, rgba(101, 113, 255, 0.16));
 }
 
 .dropdown-menu.app-actions-menu {
@@ -234,6 +235,7 @@ body.app-shell {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 14px;
 }
 
 .app-page-wrapper {
@@ -310,6 +312,94 @@ body.sidebar-collapsed .app-navbar {
   gap: 12px;
 }
 
+.app-color-scheme-menu {
+  position: relative;
+}
+
+.app-color-scheme-icon {
+  fill: currentColor;
+  stroke: none;
+}
+
+.app-color-scheme-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1200;
+  display: none;
+  min-width: 190px;
+  max-height: 340px;
+  padding: 6px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 8px;
+  background: var(--app-shell-surface);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-shell-primary) transparent;
+}
+
+.app-color-scheme-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+.app-color-scheme-dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-color-scheme-dropdown::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: var(--app-shell-primary);
+}
+
+.app-color-scheme-menu.is-open .app-color-scheme-dropdown {
+  display: grid;
+}
+
+.app-color-scheme-dropdown button {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--app-shell-text);
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-color-scheme-dropdown button:hover,
+.app-color-scheme-dropdown button:focus-visible,
+.app-color-scheme-dropdown button.is-selected {
+  background: var(--app-shell-primary-soft);
+  color: var(--app-shell-primary);
+}
+
+.color-swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 50%;
+}
+
+.swatch-blue { background: #6571ff; }
+.swatch-peach { background: #c04b28; }
+.swatch-sky { background: #2b72b8; }
+.swatch-mint { background: #2a8660; }
+.swatch-lavender { background: #7a5ad6; }
+.swatch-butter { background: #b7482f; }
+.swatch-terracotta { background: #A8452A; }
+.swatch-clay { background: #8A5A3C; }
+.swatch-olive { background: #5F6B2A; }
+.swatch-desert { background: #B5482F; }
+.swatch-walnut { background: #6B4423; }
 .app-navbar-org {
   display: flex;
   min-width: 0;
@@ -366,6 +456,14 @@ body.sidebar-collapsed .app-navbar {
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.8;
+}
+
+.app-icon-btn svg.app-color-scheme-icon {
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  stroke: none;
+  color: var(--app-shell-primary);
 }
 
 .app-theme-sun,

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block body_class %} employee-record-form-page{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=14) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=15) }}">
 {% endblock %}
 {% block page_banner %}{% endblock %}
 {% block content %}
@@ -95,8 +95,8 @@
     display: grid;
     place-items: center;
     border-radius: 15px;
-    background: rgba(101, 113, 255, 0.12);
-    color: #6571ff;
+    background: var(--primary-soft);
+    color: var(--primary);
   }
 
   .profile-2fa-dialog h2 {
@@ -283,9 +283,25 @@
               <option value="dark" {% if current_user.theme_preference == 'dark' %}selected{% endif %}>Dark</option>
             </select>
           </div>
+          <div class="employee-form-field">
+            <label class="employee-form-label" for="color-scheme-preference">Color Scheme</label>
+            <select id="color-scheme-preference" name="color_scheme" class="employee-form-control">
+              <option value="blue" {% if (current_user.color_scheme_preference or 'blue') == 'blue' %}selected{% endif %}>Blue</option>
+              <option value="peach-milk" {% if current_user.color_scheme_preference == 'peach-milk' %}selected{% endif %}>Peach Milk</option>
+              <option value="sky-sorbet" {% if current_user.color_scheme_preference == 'sky-sorbet' %}selected{% endif %}>Sky Sorbet</option>
+              <option value="mint-cream" {% if current_user.color_scheme_preference == 'mint-cream' %}selected{% endif %}>Mint Cream</option>
+              <option value="lavender-haze" {% if current_user.color_scheme_preference == 'lavender-haze' %}selected{% endif %}>Lavender Haze</option>
+              <option value="butter-blush" {% if current_user.color_scheme_preference == 'butter-blush' %}selected{% endif %}>Butter and Blush</option>
+              <option value="terracotta-table" {% if current_user.color_scheme_preference == 'terracotta-table' %}selected{% endif %}>Terracotta Table</option>
+              <option value="clay-oat" {% if current_user.color_scheme_preference == 'clay-oat' %}selected{% endif %}>Clay and Oat</option>
+              <option value="olive-grove" {% if current_user.color_scheme_preference == 'olive-grove' %}selected{% endif %}>Olive Grove</option>
+              <option value="desert-dusk" {% if current_user.color_scheme_preference == 'desert-dusk' %}selected{% endif %}>Desert Dusk</option>
+              <option value="walnut-study" {% if current_user.color_scheme_preference == 'walnut-study' %}selected{% endif %}>Walnut Study</option>
+            </select>
+          </div>
         </div>
         <div class="profile-form-actions">
-          <button type="submit" name="action" value="update_theme" class="employee-form-button employee-form-button-primary">Save Theme</button>
+          <button type="submit" name="action" value="update_theme" class="employee-form-button employee-form-button-primary">Save Appearance</button>
         </div>
       </form>
     </section>

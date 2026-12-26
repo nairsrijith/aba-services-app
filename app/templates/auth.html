@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In - {{ org_name }}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v=5) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/color-schemes.css', v=1) }}">
   <script>
     (function () {
       try {
         const savedTheme = localStorage.getItem("theme");
+        const savedColorScheme = localStorage.getItem("colorScheme") || "blue";
+        document.documentElement.setAttribute("data-color-scheme", savedColorScheme);
         const followSystem = !savedTheme || savedTheme === "system";
         const useDark = savedTheme === "dark"
           || (followSystem && window.matchMedia("(prefers-color-scheme: dark)").matches);

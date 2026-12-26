@@ -1,0 +1,291 @@
+:root,
+html[data-color-scheme="blue"] {
+  --scheme-primary: #6571ff;
+  --scheme-primary-rgb: 101, 113, 255;
+  --scheme-primary-hover: #525ce5;
+  --scheme-primary-soft: rgba(101, 113, 255, 0.12);
+  --scheme-light-page: #f8f9fa;
+  --scheme-light-surface: #ffffff;
+  --scheme-light-text: #222533;
+  --scheme-light-muted: #626986;
+  --scheme-light-border: #e2e8f0;
+  --scheme-dark-page: #11121a;
+  --scheme-dark-surface: #171b29;
+  --scheme-dark-text: #e6e6ef;
+  --scheme-dark-muted: #7987a1;
+  --scheme-dark-border: #2b3040;
+  --scheme-dark-primary: #6571ff;
+  --scheme-dark-primary-hover: #7984ff;
+  --scheme-dark-primary-soft: rgba(101, 113, 255, 0.16);
+  --scheme-accent-two: #ffd3ba;
+}
+
+html[data-color-scheme="peach-milk"] {
+  --scheme-primary: #c04b28;
+  --scheme-primary-rgb: 192, 75, 40;
+  --scheme-primary-hover: #a94022;
+  --scheme-primary-soft: rgba(192, 75, 40, 0.12);
+  --scheme-light-page: #fff6f0;
+  --scheme-light-surface: #ffffff;
+  --scheme-light-text: #3a2b2b;
+  --scheme-light-muted: #806c68;
+  --scheme-light-border: #ead8cf;
+  --scheme-dark-page: #241713;
+  --scheme-dark-surface: #382820;
+  --scheme-dark-text: #fff6f0;
+  --scheme-dark-muted: #c7aba3;
+  --scheme-dark-border: #59463f;
+  --scheme-dark-primary: #e16a48;
+  --scheme-dark-primary-hover: #ef8061;
+  --scheme-dark-primary-soft: rgba(225, 106, 72, 0.16);
+  --scheme-accent-two: #ffd3ba;
+}
+
+html[data-color-scheme="sky-sorbet"] {
+  --scheme-primary: #2b72b8;
+  --scheme-primary-rgb: 43, 114, 184;
+  --scheme-primary-hover: #235f99;
+  --scheme-primary-soft: rgba(43, 114, 184, 0.12);
+  --scheme-light-page: #f2f9ff;
+  --scheme-light-surface: #ffffff;
+  --scheme-light-text: #1d2b3a;
+  --scheme-light-muted: #68798a;
+  --scheme-light-border: #cfe1ef;
+  --scheme-dark-page: #0b1f33;
+  --scheme-dark-surface: #15304a;
+  --scheme-dark-text: #eff7ff;
+  --scheme-dark-muted: #9eb8cf;
+  --scheme-dark-border: #294763;
+  --scheme-dark-primary: #78b7f3;
+  --scheme-dark-primary-hover: #96c8f7;
+  --scheme-dark-primary-soft: rgba(120, 183, 243, 0.16);
+  --scheme-accent-two: #ffd6e0;
+}
+
+html[data-color-scheme="mint-cream"] {
+  --scheme-primary: #2a8660;
+  --scheme-primary-rgb: 42, 134, 96;
+  --scheme-primary-hover: #226e4f;
+  --scheme-primary-soft: rgba(42, 134, 96, 0.12);
+  --scheme-light-page: #f2fbf6;
+  --scheme-light-surface: #ffffff;
+  --scheme-light-text: #1e3028;
+  --scheme-light-muted: #6b7d74;
+  --scheme-light-border: #cfe5d9;
+  --scheme-dark-page: #10231b;
+  --scheme-dark-surface: #1a3328;
+  --scheme-dark-text: #effbf5;
+  --scheme-dark-muted: #9ab6a8;
+  --scheme-dark-border: #2e4b3d;
+  --scheme-dark-primary: #65b98d;
+  --scheme-dark-primary-hover: #7bc89f;
+  --scheme-dark-primary-soft: rgba(101, 185, 141, 0.16);
+  --scheme-accent-two: #ffe8a3;
+}
+
+html[data-color-scheme="lavender-haze"] {
+  --scheme-primary: #7a5ad6;
+  --scheme-primary-rgb: 122, 90, 214;
+  --scheme-primary-hover: #6547b9;
+  --scheme-primary-soft: rgba(122, 90, 214, 0.12);
+  --scheme-light-page: #f7f4ff;
+  --scheme-light-surface: #ffffff;
+  --scheme-light-text: #2b2540;
+  --scheme-light-muted: #756d8c;
+  --scheme-light-border: #ddd5ef;
+  --scheme-dark-page: #19152d;
+  --scheme-dark-surface: #2a2446;
+  --scheme-dark-text: #f7f4ff;
+  --scheme-dark-muted: #b1a8c8;
+  --scheme-dark-border: #443a67;
+  --scheme-dark-primary: #a88bf3;
+  --scheme-dark-primary-hover: #b99cf7;
+  --scheme-dark-primary-soft: rgba(168, 139, 243, 0.16);
+  --scheme-accent-two: #bde7f5;
+}
+
+html[data-color-scheme="butter-blush"] {
+  --scheme-primary: #b7482f;
+  --scheme-primary-rgb: 183, 72, 47;
+  --scheme-primary-hover: #993921;
+  --scheme-primary-soft: rgba(183, 72, 47, 0.12);
+  --scheme-light-page: #fffaeb;
+  --scheme-light-surface: #ffffff;
+  --scheme-light-text: #3a2f1f;
+  --scheme-light-muted: #7d725f;
+  --scheme-light-border: #e7dcae;
+  --scheme-dark-page: #2a2117;
+  --scheme-dark-surface: #423421;
+  --scheme-dark-text: #fffaeb;
+  --scheme-dark-muted: #c1b39a;
+  --scheme-dark-border: #5d4d32;
+  --scheme-dark-primary: #e58a70;
+  --scheme-dark-primary-hover: #ef9b83;
+  --scheme-dark-primary-soft: rgba(229, 138, 112, 0.16);
+  --scheme-accent-two: #f7c6d0;
+}
+
+html[data-color-scheme="terracotta-table"] {
+  --scheme-primary: #A8452A;
+  --scheme-primary-rgb: 168, 69, 42;
+  --scheme-primary-hover: #8f3923;
+  --scheme-primary-soft: rgba(168, 69, 42, 0.12);
+  --scheme-light-page: #FBF4EC;
+  --scheme-light-surface: #FFFFFF;
+  --scheme-light-text: #3A2A22;
+  --scheme-light-muted: #806F66;
+  --scheme-light-border: #E3D4C8;
+  --scheme-dark-page: #211712;
+  --scheme-dark-surface: #34251F;
+  --scheme-dark-text: #FBF4EC;
+  --scheme-dark-muted: #CDB9AD;
+  --scheme-dark-border: #59463D;
+  --scheme-dark-primary: #E67A57;
+  --scheme-dark-primary-hover: #F08E70;
+  --scheme-dark-primary-soft: rgba(230, 122, 87, 0.16);
+  --scheme-accent-two: #D9A15B;
+}
+
+html[data-color-scheme="clay-oat"] {
+  --scheme-primary: #8A5A3C;
+  --scheme-primary-rgb: 138, 90, 60;
+  --scheme-primary-hover: #734932;
+  --scheme-primary-soft: rgba(138, 90, 60, 0.12);
+  --scheme-light-page: #F6EFE6;
+  --scheme-light-surface: #FFFAF3;
+  --scheme-light-text: #33281F;
+  --scheme-light-muted: #7C6B5F;
+  --scheme-light-border: #DFD2C3;
+  --scheme-dark-page: #211B16;
+  --scheme-dark-surface: #342820;
+  --scheme-dark-text: #FFF9F3;
+  --scheme-dark-muted: #C2B3A5;
+  --scheme-dark-border: #584A40;
+  --scheme-dark-primary: #C58A64;
+  --scheme-dark-primary-hover: #D69A74;
+  --scheme-dark-primary-soft: rgba(197, 138, 100, 0.16);
+  --scheme-accent-two: #B7C4A0;
+}
+
+html[data-color-scheme="olive-grove"] {
+  --scheme-primary: #5F6B2A;
+  --scheme-primary-rgb: 95, 107, 42;
+  --scheme-primary-hover: #4D581F;
+  --scheme-primary-soft: rgba(95, 107, 42, 0.12);
+  --scheme-light-page: #F5F3E7;
+  --scheme-light-surface: #FFFFFF;
+  --scheme-light-text: #2B2E1D;
+  --scheme-light-muted: #747761;
+  --scheme-light-border: #DADCC9;
+  --scheme-dark-page: #1D2015;
+  --scheme-dark-surface: #30351F;
+  --scheme-dark-text: #F5F3E7;
+  --scheme-dark-muted: #B7BBA1;
+  --scheme-dark-border: #4A5035;
+  --scheme-dark-primary: #A4B43F;
+  --scheme-dark-primary-hover: #B6C454;
+  --scheme-dark-primary-soft: rgba(164, 180, 63, 0.16);
+  --scheme-accent-two: #D8B04A;
+}
+
+html[data-color-scheme="desert-dusk"] {
+  --scheme-primary: #B5482F;
+  --scheme-primary-rgb: 181, 72, 47;
+  --scheme-primary-hover: #983921;
+  --scheme-primary-soft: rgba(181, 72, 47, 0.12);
+  --scheme-light-page: #FBF1E6;
+  --scheme-light-surface: #FFFFFF;
+  --scheme-light-text: #3B2220;
+  --scheme-light-muted: #806964;
+  --scheme-light-border: #E1CFC4;
+  --scheme-dark-page: #241713;
+  --scheme-dark-surface: #3B2824;
+  --scheme-dark-text: #FBF1E6;
+  --scheme-dark-muted: #C9B2A8;
+  --scheme-dark-border: #60463F;
+  --scheme-dark-primary: #D66A50;
+  --scheme-dark-primary-hover: #E57D63;
+  --scheme-dark-primary-soft: rgba(214, 106, 80, 0.16);
+  --scheme-accent-two: #E9B872;
+}
+
+html[data-color-scheme="walnut-study"] {
+  --scheme-primary: #6B4423;
+  --scheme-primary-rgb: 107, 68, 35;
+  --scheme-primary-hover: #56351A;
+  --scheme-primary-soft: rgba(107, 68, 35, 0.12);
+  --scheme-light-page: #F3EBE1;
+  --scheme-light-surface: #FFFFFF;
+  --scheme-light-text: #2A2018;
+  --scheme-light-muted: #746658;
+  --scheme-light-border: #DED1C2;
+  --scheme-dark-page: #221B15;
+  --scheme-dark-surface: #382B20;
+  --scheme-dark-text: #F3EBE1;
+  --scheme-dark-muted: #C1AF9A;
+  --scheme-dark-border: #594636;
+  --scheme-dark-primary: #CDA05F;
+  --scheme-dark-primary-hover: #DCB071;
+  --scheme-dark-primary-soft: rgba(205, 160, 95, 0.16);
+  --scheme-accent-two: #C79A5B;
+}
+
+html.light-mode {
+  --base-clr: var(--scheme-light-page);
+  --accent-back-clr: var(--scheme-light-surface);
+  --text-clr: var(--scheme-light-text);
+  --secondary-text-clr: var(--scheme-light-muted);
+  --accent-clr: var(--scheme-primary);
+  --accent-clr-rgb: var(--scheme-primary-rgb);
+  --accent-clr-hover: var(--scheme-primary-hover);
+  --app-shell-primary: var(--scheme-primary);
+  --app-shell-primary-soft: var(--scheme-primary-soft);
+  --app-shell-surface: var(--scheme-light-surface);
+  --app-shell-page: var(--scheme-light-page);
+  --app-shell-text: var(--scheme-light-text);
+  --app-shell-muted: var(--scheme-light-muted);
+  --app-shell-border: var(--scheme-light-border);
+  --dashboard-primary: var(--scheme-primary);
+  --dashboard-muted: var(--scheme-light-muted);
+  --dashboard-border: rgba(var(--scheme-primary-rgb), 0.18);
+  --primary: var(--scheme-primary);
+  --primary-hover: var(--scheme-primary-hover);
+  --primary-soft: var(--scheme-primary-soft);
+  --bg-body: var(--scheme-light-page);
+  --bg-surface: var(--scheme-light-surface);
+  --text-main: var(--scheme-light-text);
+  --text-muted: var(--scheme-light-muted);
+  --border-color: var(--scheme-light-border);
+  --action-blue: var(--scheme-primary);
+  --info-clr: var(--scheme-primary);
+}
+
+html.dark-mode {
+  --base-clr: var(--scheme-dark-page);
+  --accent-back-clr: var(--scheme-dark-surface);
+  --text-clr: var(--scheme-dark-text);
+  --secondary-text-clr: var(--scheme-dark-muted);
+  --accent-clr: var(--scheme-dark-primary);
+  --accent-clr-rgb: var(--scheme-primary-rgb);
+  --accent-clr-hover: var(--scheme-dark-primary-hover);
+  --app-shell-primary: var(--scheme-dark-primary);
+  --app-shell-primary-soft: var(--scheme-dark-primary-soft);
+  --app-shell-surface: var(--scheme-dark-surface);
+  --app-shell-page: var(--scheme-dark-page);
+  --app-shell-text: var(--scheme-dark-text);
+  --app-shell-muted: var(--scheme-dark-muted);
+  --app-shell-border: var(--scheme-dark-border);
+  --dashboard-primary: var(--scheme-dark-primary);
+  --dashboard-muted: var(--scheme-dark-muted);
+  --dashboard-border: rgba(var(--scheme-primary-rgb), 0.18);
+  --primary: var(--scheme-dark-primary);
+  --primary-hover: var(--scheme-dark-primary-hover);
+  --primary-soft: var(--scheme-dark-primary-soft);
+  --bg-body: var(--scheme-dark-page);
+  --bg-surface: var(--scheme-dark-surface);
+  --text-main: var(--scheme-dark-text);
+  --text-muted: var(--scheme-dark-muted);
+  --border-color: var(--scheme-dark-border);
+  --action-blue: var(--scheme-dark-primary);
+  --info-clr: var(--scheme-dark-primary);
+}

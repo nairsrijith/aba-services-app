@@ -119,6 +119,35 @@ class ProfileUpdateTests(unittest.TestCase):
         db.session.refresh(self.employee)
         self.assertEqual(self.employee.theme_preference, 'light')
 
+    def test_color_scheme_defaults_to_blue_and_can_be_updated(self):
+        db.session.refresh(self.employee)
+        self.assertEqual(self.employee.color_scheme_preference, 'blue')
+
+        for scheme in ('terracotta-table', 'clay-oat', 'olive-grove', 'desert-dusk', 'walnut-study'):
+            response = self.client.post('/users/color-scheme', data={
+                'color_scheme': scheme,
+            })
+            self.assertEqual(response.status_code, 200)
+            db.session.refresh(self.employee)
+            self.assertEqual(self.employee.color_scheme_preference, scheme)
+
+        response = self.client.post('/users/color-scheme', data={
+            'color_scheme': 'lavender-haze',
+        })
+        self.assertEqual(response.status_code, 200)
+        db.session.refresh(self.employee)
+        self.assertEqual(self.employee.color_scheme_preference, 'lavender-haze')
+
+        response = self.client.post('/users/update_profile', data={
+            'action': 'update_theme',
+            'theme_preference': 'dark',
+            'color_scheme': 'walnut-study',
+        })
+        self.assertEqual(response.status_code, 302)
+        db.session.refresh(self.employee)
+        self.assertEqual(self.employee.theme_preference, 'dark')
+        self.assertEqual(self.employee.color_scheme_preference, 'walnut-study')
+
     def test_password_update_redirects_to_logout(self):
         self.employee.set_password('OldPassword1!')
         db.session.commit()

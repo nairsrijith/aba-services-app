@@ -117,8 +117,8 @@
 
 .employee-form-button-primary:hover,
 .employee-form-button-primary:focus-visible {
-  border-color: #525ce5;
-  background: #525ce5;
+  border-color: var(--primary-hover, var(--app-shell-primary));
+  background: var(--primary-hover, var(--app-shell-primary));
   color: #fff;
 }
 
