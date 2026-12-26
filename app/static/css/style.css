@@ -4,8 +4,8 @@
   --line-clr: #bebebe;
   --hover-clr: #222533;
   --text-clr: #e6e6ef;
-  --accent-clr: #1998a8;
-  --accent-clr-rgb: 25, 152, 168;
+  --accent-clr: #6571ff;
+  --accent-clr-rgb: 101, 113, 255;
   --accent-back-clr: #272836;
   --secondary-text-clr: #626986;
   --text-clr-brightness: 1; /* For dark theme, invert icons */
@@ -45,8 +45,8 @@ html.light-mode {
   --line-clr: #424242;
   --hover-clr: #e2e6ea;
   --text-clr: #222533;
-  --accent-clr: #1998a8;
-  --accent-clr-rgb: 25, 152, 168;
+  --accent-clr: #6571ff;
+  --accent-clr-rgb: 101, 113, 255;
   --accent-back-clr: #e9ecef;
   --secondary-text-clr: #626986;
   --text-clr-brightness: 0; /* For light theme, keep icons dark */
@@ -61,8 +61,8 @@ html.dark-mode {
   --line-clr: #bebebe;
   --hover-clr: #222533;
   --text-clr: #e6e6ef;
-  --accent-clr: #1998a8;
-  --accent-clr-rgb: 25, 152, 168;
+  --accent-clr: #6571ff;
+  --accent-clr-rgb: 101, 113, 255;
   --accent-back-clr: #272836;
   --secondary-text-clr: #626986;
 }
@@ -772,7 +772,7 @@ html.light-mode .custom-card-shadow:hover {
 }
 
 html.light-mode .text-bg-dark.custom-card-shadow {
-    background: rgba(25, 152, 168, 0.15) !important; /* Light accent-colored overlay */
+    background: rgba(101, 113, 255, 0.15) !important; /* Light accent-colored overlay */
     color: var(--text-clr) !important;
 }
 
@@ -781,7 +781,7 @@ html.light-mode .text-bg-dark.custom-card-shadow {
 }
 
 html.light-mode .text-bg-dark.custom-card-shadow:hover {
-    background: rgba(25, 152, 168, 0.2) !important; /* Slightly stronger accent overlay on hover */
+    background: rgba(101, 113, 255, 0.2) !important; /* Slightly stronger accent overlay on hover */
 }
 .card-title {
     font-size: 1.5rem;
