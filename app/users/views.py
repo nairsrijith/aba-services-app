@@ -1,10 +1,10 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash, abort, current_app, jsonify
+from flask import Blueprint, render_template, redirect, url_for, request, flash, abort, current_app, jsonify, session
 from app import db
-from flask_login import login_required, current_user
+from flask_login import login_required, current_user, logout_user
 from app.models import Employee
 from app.users.forms import UpdatePasswordForm, UpdateProfileInformationForm
 from datetime import datetime
-from app.utils.two_factor import build_otpauth_uri, verify_totp_code, generate_qr_code_base64
+from app.utils.two_factor import build_otpauth_uri, verify_totp_code, generate_qr_code_base64, generate_totp_secret
 from dateutil.relativedelta import relativedelta
 import os, string, secrets, re
 from app.utils.email_utils import queue_email
@@ -209,6 +209,22 @@ def update_profile():
         profile_form.state.choices = PROFILE_STATE_CHOICES
         if form.validate_on_submit():
             action = request.form.get('action')
+            if action == 'update_2fa':
+                session['two_factor_update_old_secret'] = current_user.two_factor_secret
+                session['two_factor_update_old_enabled'] = current_user.two_factor_enabled
+                current_user.two_factor_secret = generate_totp_secret()
+                current_user.two_factor_enabled = True
+                db.session.commit()
+                flash('Scan the new QR code and verify it to update 2FA for another device.', 'info')
+                return redirect(url_for('users.update_profile', update_2fa='1') + '#two-factor-auth')
+            if action == 'cancel_2fa_update':
+                old_secret = session.pop('two_factor_update_old_secret', None)
+                old_enabled = session.pop('two_factor_update_old_enabled', True)
+                current_user.two_factor_secret = old_secret
+                current_user.two_factor_enabled = bool(old_enabled)
+                db.session.commit()
+                flash('Two-factor authentication update cancelled.', 'info')
+                return redirect(url_for('users.update_profile') + '#two-factor-auth')
             if action == 'update_theme':
                 preference = request.form.get('theme_preference', '').strip().lower()
                 if preference not in ('system', 'light', 'dark'):
@@ -272,16 +288,12 @@ def update_profile():
                     if verify_totp_code(secret, code):
                         current_user.enable_two_factor()
                         db.session.commit()
-                        flash('Two-factor authentication enabled successfully.', 'success')
+                        flash('Two-factor authentication updated successfully. Please sign in again.', 'success')
+                        logout_user()
+                        return redirect('/auth')
                     else:
                         flash('The authentication code was invalid. Please try again.', 'danger')
-                return redirect(url_for('users.update_profile'))
-
-            elif action == 'disable_2fa':
-                current_user.disable_two_factor()
-                db.session.commit()
-                flash('Two-factor authentication disabled.', 'success')
-                return redirect(url_for('users.update_profile'))
+                return redirect(url_for('users.update_profile', update_2fa='1') + '#two-factor-auth')
 
             # Update password only
             elif action == 'update_password':
@@ -295,7 +307,8 @@ def update_profile():
                         current_user.set_password(form.new_password.data)
                         db.session.commit()
                         flash('Your password has been updated.', 'success')
-                        return redirect(url_for('logout'))
+                        logout_user()
+                        return redirect('/auth')
                     else:
                         flash('Current password is incorrect.', 'danger')
 
@@ -331,13 +344,22 @@ def update_profile():
                             flash('Could not save profile picture; please try again.', 'warning')
                     db.session.commit()
                     flash('Your password has been updated.', 'success')
-                    return redirect(url_for('logout'))
+                    logout_user()
+                    return redirect('/auth')
                 else:
                     flash('Current password is incorrect.', 'danger')
         settings = get_org_settings()
         qr_image_base64 = None
-        if current_user.is_authenticated and not current_user.two_factor_enabled:
+        update_2fa = request.args.get('update_2fa') == '1'
+        if current_user.is_authenticated and (not current_user.two_factor_enabled or update_2fa):
             secret = current_user.ensure_two_factor_secret()
+            if update_2fa:
+                if 'two_factor_update_old_secret' not in session:
+                    session['two_factor_update_old_secret'] = current_user.two_factor_secret
+                    session['two_factor_update_old_enabled'] = current_user.two_factor_enabled
+                    current_user.two_factor_secret = generate_totp_secret()
+                    current_user.two_factor_enabled = True
+                    secret = current_user.two_factor_secret
             db.session.commit()  # Persist the secret immediately
             qr_uri = build_otpauth_uri(current_user.email, secret, 'ABA Services')
             qr_image_base64 = generate_qr_code_base64(qr_uri)
@@ -349,6 +371,7 @@ def update_profile():
             two_factor_secret=current_user.two_factor_secret,
             two_factor_enabled=current_user.two_factor_enabled,
             two_factor_qr_image=qr_image_base64,
+            updating_two_factor=update_2fa,
         )
     else:
         abort(403)

@@ -2,7 +2,7 @@
 {% from "_person_avatar.html" import avatar_photo %}
 
 {% block styles %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-home.css', v=38) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-home.css', v=39) }}">
 {% endblock %}
 
 {% block page_banner %}{% endblock %}
@@ -53,6 +53,107 @@
           Hello, {{ greeting_name }}
         </h1>
       </header>
+
+      <div class="dashboard-account-cards">
+      <article class="dashboard-card dashboard-profile-card" aria-label="My profile">
+        <div class="dashboard-profile-picture">
+          {% if current_user.profile_pic %}
+            <button class="dashboard-profile-avatar dashboard-profile-avatar-button" id="openProfileImage" type="button" aria-label="View full profile picture">
+              <span>{{ (current_user.firstname[:1] ~ (current_user.lastname[:1] if current_user.lastname else ''))|upper }}</span>
+              {{ avatar_photo(current_user) }}
+            </button>
+          {% else %}
+            <div class="dashboard-profile-avatar" aria-hidden="true">
+              <span>{{ (current_user.firstname[:1] ~ (current_user.lastname[:1] if current_user.lastname else ''))|upper }}</span>
+            </div>
+          {% endif %}
+        </div>
+        <div class="dashboard-profile-details">
+          <div class="dashboard-profile-heading">
+            <div>
+              <h2>{{ current_user.firstname }} {{ current_user.lastname or '' }}</h2>
+              {% if current_user.position %}
+                <p>{{ current_user.position }}</p>
+              {% endif %}
+            </div>
+            <a class="dashboard-profile-edit" href="{{ url_for('users.update_profile') }}">Edit</a>
+          </div>
+          <div class="dashboard-profile-info-grid">
+            <div class="dashboard-profile-info-item">
+              <span class="dashboard-profile-info-label">Phone</span>
+              <span>{{ current_user.cell|format_phone if current_user.cell else 'Not provided' }}</span>
+            </div>
+            <div class="dashboard-profile-info-item">
+              <span class="dashboard-profile-info-label">Email</span>
+              <span>{{ current_user.email }}</span>
+            </div>
+            <div class="dashboard-profile-info-item dashboard-profile-address">
+              <span class="dashboard-profile-info-label">Address</span>
+              {% set street_parts = [
+                current_user.address1,
+                current_user.address2
+              ]|reject('none')|reject('equalto', '')|list %}
+              {% set locality_parts = [
+                current_user.city,
+                current_user.state,
+                current_user.zipcode
+              ]|reject('none')|reject('equalto', '')|list %}
+              {% if street_parts or locality_parts %}
+                <span class="dashboard-profile-address-line">{{ street_parts|join(', ') if street_parts else 'Not provided' }}</span>
+                {% if locality_parts %}
+                  <span class="dashboard-profile-address-line">{{ locality_parts|join(', ') }}</span>
+                {% endif %}
+              {% else %}
+                <span>Not provided</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="dashboard-card dashboard-security-card" aria-label="Account security">
+        <header class="dashboard-security-header">
+          <h2>Security</h2>
+        </header>
+        <div class="dashboard-security-info">
+          <div class="dashboard-security-item">
+            <div>
+              <span class="dashboard-profile-info-label">Password</span>
+              <span class="dashboard-security-value" aria-label="Password hidden">••••••••••</span>
+            </div>
+            <a class="dashboard-security-link" href="{{ url_for('users.update_profile') }}#change-password">Change Password</a>
+          </div>
+          <div class="dashboard-security-item">
+            <div>
+              <span class="dashboard-profile-info-label">Two-factor authentication</span>
+              <span class="dashboard-security-status {% if current_user.two_factor_enabled %}is-enabled{% else %}is-disabled{% endif %}">
+                {{ 'Enabled' if current_user.two_factor_enabled else 'Disabled' }}
+              </span>
+            </div>
+            <a class="dashboard-security-link" href="{{ url_for('users.update_profile') }}#two-factor-auth">Update 2FA</a>
+          </div>
+        </div>
+      </article>
+      </div>
+
+      {% if current_user.profile_pic %}
+        <dialog class="profile-image-dialog" id="profileImageDialog" aria-labelledby="profileImageTitle">
+          <div class="profile-image-dialog-header">
+            <h2 id="profileImageTitle">Profile Picture</h2>
+            <button class="profile-image-dialog-close" id="closeProfileImage" type="button" aria-label="Close profile picture">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <div class="profile-image-dialog-body">
+            {% set profile_pic = current_user.profile_pic.split('/')[-1] %}
+            <img src="{{ url_for('profile_pic', filename=profile_pic) }}" alt="{{ current_user.firstname }} {{ current_user.lastname or '' }}">
+          </div>
+          <div class="profile-image-dialog-actions">
+            <button class="profile-image-dialog-button profile-image-dialog-button-secondary" id="closeProfileImageFooter" type="button">Close</button>
+            <a class="profile-image-dialog-button profile-image-dialog-button-primary" href="{{ url_for('users.update_profile') }}#profile-picture">Update Profile Picture</a>
+          </div>
+        </dialog>
+      {% endif %}
 
       {% if current_user.user_type in ["admin", "super"] %}
         <section class="dashboard-overview{% if current_user.position not in ['Therapist', 'Senior Therapist'] %} dashboard-overview-with-chart{% endif %}" aria-label="Organization overview">
@@ -405,6 +506,42 @@
 {% endblock %}
 
 {% block scripts %}
+  {% if current_user.is_authenticated and current_user.profile_pic %}
+    <script>
+      (function () {
+        var openButton = document.getElementById('openProfileImage');
+        var dialog = document.getElementById('profileImageDialog');
+        var closeButton = document.getElementById('closeProfileImage');
+        var closeFooterButton = document.getElementById('closeProfileImageFooter');
+        if (!openButton || !dialog) return;
+
+        var closeDialog = function () {
+          if (dialog.open) dialog.close();
+        };
+
+        openButton.addEventListener('click', function () {
+          if (typeof dialog.showModal === 'function') {
+            dialog.showModal();
+          } else {
+            dialog.setAttribute('open', '');
+          }
+        });
+        closeButton?.addEventListener('click', closeDialog);
+        closeFooterButton?.addEventListener('click', closeDialog);
+        dialog.addEventListener('click', function (event) {
+          var bounds = dialog.getBoundingClientRect();
+          if (
+            event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom
+          ) {
+            closeDialog();
+          }
+        });
+      })();
+    </script>
+  {% endif %}
   {% if current_user.is_authenticated %}
     <script>
       (function () {
