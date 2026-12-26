@@ -521,6 +521,47 @@ def _get_earliest_dashboard_chart_date(today):
     return min(earliest_chart_date, today)
 
 
+def get_dashboard_invoice_status_cards():
+    sent_invoices = Invoice.query.filter(
+        Invoice.status == 'Sent'
+    ).order_by(
+        Invoice.payby_date.asc().nullslast(),
+        Invoice.invoice_number.asc()
+    ).all()
+
+    draft_invoices = Invoice.query.filter(
+        Invoice.status == 'Draft'
+    ).order_by(
+        Invoice.invoice_number.desc()
+    ).all()
+
+    def serialize(invoices):
+        items = []
+        for invoice in invoices:
+            pending_amount = invoice.pending_amount
+            if invoice.status == 'Sent' and pending_amount <= 0:
+                continue
+            client = invoice.client
+            items.append({
+                'invoice_number': invoice.invoice_number,
+                'client_name': ' '.join(filter(None, [client.firstname, client.lastname])) if client else '',
+                'client_initials': (
+                    (client.firstname[:1] if client else '')
+                    + (client.lastname[:1] if client and client.lastname else '')
+                ).upper(),
+                'client_profile_pic': getattr(client, 'profile_pic', None),
+                'is_active': getattr(client, 'is_active', True),
+                'pending_amount': pending_amount,
+                'due_date': invoice.payby_date.strftime('%Y-%m-%d') if invoice.payby_date else '',
+            })
+        return items
+
+    return {
+        'sent': serialize(sent_invoices),
+        'draft': serialize(draft_invoices),
+    }
+
+
 @app.route('/')
 def home():
     if not current_user.is_authenticated:
@@ -593,8 +634,10 @@ def home():
             flash('Invalid month or year selected. Showing the current month instead.', 'warning')
             selected_year, selected_month = today.year, today.month
         chart_month_data = get_dashboard_monthly_charts(selected_year, selected_month)
+        invoice_status_cards = get_dashboard_invoice_status_cards()
     else:
         chart_month_data = None
+        invoice_status_cards = None
 
     settings = get_org_settings()
     return render_template('home.html',
@@ -622,7 +665,8 @@ def home():
                         chart_current_year=today.year,
                         chart_min_year=earliest_chart_date.year,
                         chart_years=chart_years,
-                        chart_month_data=chart_month_data)
+                        chart_month_data=chart_month_data,
+                        invoice_status_cards=invoice_status_cards)
 
 
 @app.route('/dashboard/monthly-chart-data')

@@ -321,6 +321,14 @@ html.dark-mode .dashboard-home .dashboard-card {
   font-weight: 700;
 }
 
+.monthly-card-period {
+  display: block;
+  margin-top: 3px;
+  color: var(--dashboard-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .collection-card {
   display: flex;
   flex-direction: column;
@@ -810,6 +818,183 @@ html.dark-mode .month-year-filter select {
   margin: 0 0 28px;
 }
 
+.invoice-status-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.dashboard-home .invoice-status-card {
+  height: 344px;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.invoice-status-card-header {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--dashboard-border);
+  padding-bottom: 10px;
+}
+
+.invoice-status-card-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.invoice-status-count {
+  min-width: 28px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgba(101, 113, 255, 0.12);
+  color: var(--dashboard-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.invoice-status-list {
+  height: 270px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding-right: 4px;
+}
+
+.invoice-status-row {
+  display: grid;
+  grid-template-columns: minmax(118px, 1fr) minmax(170px, 1.4fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--dashboard-border);
+  color: inherit;
+  text-decoration: none;
+}
+
+.invoice-status-row-sent {
+  grid-template-columns: minmax(118px, 1fr) minmax(170px, 1.4fr) 125px auto;
+}
+
+.invoice-status-row:last-child {
+  border-bottom: 0;
+}
+
+.invoice-status-row:hover,
+.invoice-status-row:focus-visible {
+  border-radius: 6px;
+  background: rgba(101, 113, 255, 0.12);
+  color: var(--dashboard-primary);
+}
+
+.invoice-status-row:hover .invoice-status-number,
+.invoice-status-row:hover .invoice-status-amount,
+.invoice-status-row:hover .invoice-status-client,
+.invoice-status-row:hover .invoice-status-due,
+.invoice-status-row:hover .invoice-status-due span,
+.invoice-status-row:focus-visible .invoice-status-number,
+.invoice-status-row:focus-visible .invoice-status-amount,
+.invoice-status-row:focus-visible .invoice-status-client,
+.invoice-status-row:focus-visible .invoice-status-due,
+.invoice-status-row:focus-visible .invoice-status-due span {
+  color: var(--dashboard-primary);
+}
+
+.invoice-status-avatar {
+  position: relative;
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(101, 113, 255, 0.12);
+  color: var(--dashboard-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.invoice-status-avatar-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--app-shell-surface);
+  border-radius: 50%;
+}
+
+.invoice-status-avatar-active {
+  background: #22c55e;
+}
+
+.invoice-status-avatar-inactive {
+  background: #94a3b8;
+}
+
+.invoice-status-details {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.invoice-status-due {
+  display: block;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.invoice-status-due span {
+  color: var(--dashboard-muted);
+  font-size: 11px;
+}
+
+.invoice-status-due strong {
+  color: var(--text-clr, inherit);
+  font-weight: 700;
+}
+
+.invoice-status-number {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invoice-status-client {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--dashboard-muted);
+}
+
+.invoice-status-client-name {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invoice-status-amount {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.invoice-status-empty {
+  margin: 18px 4px;
+  color: var(--dashboard-muted);
+  font-size: 13px;
+}
+
 .section-header {
   margin-bottom: 14px;
 }
@@ -1073,6 +1258,25 @@ html.dark-mode .month-year-filter select {
       "therapist-earners"
       "therapist-payouts";
   }
+  .invoice-status-card-grid {
+    grid-template-columns: 1fr;
+  }
+  .invoice-status-row,
+  .invoice-status-row-sent {
+    grid-template-columns: minmax(108px, 0.8fr) minmax(0, 1.2fr);
+  }
+  .invoice-status-row-sent .invoice-status-due {
+    grid-column: 1;
+    text-align: left;
+  }
+  .invoice-status-row-sent .invoice-status-amount {
+    grid-column: 2;
+    text-align: right;
+  }
+  .invoice-status-row:not(.invoice-status-row-sent) .invoice-status-amount {
+    grid-column: 2;
+    text-align: right;
+  }
   .employee-session-chart-grid {
     grid-template-columns: 1fr;
   }
@@ -1109,6 +1313,8 @@ html.dark-mode .month-year-filter select {
   }
 
   .organization-kpi-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
     gap: 12px;
   }
 
@@ -1171,6 +1377,12 @@ html.dark-mode .month-year-filter select {
       "analyst-payouts"
       "therapist-earners"
       "therapist-payouts";
+  }
+}
+
+@media (max-width: 360px) {
+  .organization-kpi-stack {
+    grid-template-columns: 1fr;
   }
 }
 

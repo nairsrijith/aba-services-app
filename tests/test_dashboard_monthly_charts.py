@@ -214,6 +214,40 @@ class DashboardMonthlyChartTests(unittest.TestCase):
         self.assertEqual(november_data['financial_earning'], -75.0)
         self.assertEqual(november_data['top_analyst_payouts'][0]['amount'], 75.0)
 
+    def test_dashboard_invoice_status_cards_include_partial_and_draft_invoices(self):
+        draft_invoice = Invoice(
+            invoice_number='INVDRAFT0001',
+            invoiced_date=None,
+            payby_date=None,
+            client_id=self.client_record.id,
+            date_from=date(2026, 12, 1),
+            date_to=date(2026, 12, 31),
+            total_cost=250.0,
+            status='Draft',
+            paid_date=None,
+            payment_comments='',
+            invoice_items='[]',
+        )
+        db.session.add(draft_invoice)
+        db.session.commit()
+
+        cards = _dashboard_routes.get_dashboard_invoice_status_cards()
+
+        sent_card = next(
+            (item for item in cards['sent'] if item['invoice_number'] == self.invoice.invoice_number),
+            None,
+        )
+        draft_card = next(
+            (item for item in cards['draft'] if item['invoice_number'] == draft_invoice.invoice_number),
+            None,
+        )
+        self.assertIsNotNone(sent_card)
+        self.assertEqual(sent_card['pending_amount'], 200.0)
+        self.assertEqual(sent_card['client_name'], 'Jamie Client')
+        self.assertEqual(sent_card['due_date'], '2026-05-05')
+        self.assertIsNotNone(draft_card)
+        self.assertEqual(draft_card['pending_amount'], 250.0)
+
 
 if __name__ == '__main__':
     unittest.main()

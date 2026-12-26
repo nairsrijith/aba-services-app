@@ -22,6 +22,13 @@
   };
 
   const formatCurrency = amount => `$${(Number(amount) || 0).toFixed(2)}`;
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const updateCardPeriodLabels = (month, year) => {
+    const periodLabel = `${monthNames[Number(month) - 1]}-${year}`;
+    document.querySelectorAll(".monthly-card-period").forEach(label => {
+      label.textContent = periodLabel;
+    });
+  };
   const setUpdateStatus = (state, message = "", announce = true) => {
     if (!updateStatus || !updateStatusMessage || !updateStatusLiveMessage) return;
     updateStatus.hidden = state === "idle";
@@ -252,6 +259,7 @@
       }
       if (activeRequest !== controller) return;
 
+      updateCardPeriodLabels(monthSelect.value, yearSelect.value);
       const collectionUpdate = updateCollection(updatedData);
       renderRankingList(
         "topAnalystEarners",

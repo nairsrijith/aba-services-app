@@ -110,6 +110,66 @@
       {% endif %}
 
       {% if current_user.user_type in ["admin", "super"] %}
+        <section class="dashboard-section invoice-status-cards" aria-label="Invoice status overview">
+          <div class="invoice-status-card-grid">
+            <article class="dashboard-card invoice-status-card">
+              <header class="invoice-status-card-header">
+                <h2>Unpaid Invoices</h2>
+                <span class="invoice-status-count">{{ invoice_status_cards.sent|length }}</span>
+              </header>
+              <div class="invoice-status-list" tabindex="0" aria-label="Sent invoices not fully paid">
+                {% for invoice in invoice_status_cards.sent %}
+                  <a class="invoice-status-row invoice-status-row-sent" href="{{ url_for('invoices.preview_invoice_by_number', invoice_number=invoice.invoice_number) }}">
+                    <span class="invoice-status-details">
+                      <strong class="invoice-status-number">{{ invoice.invoice_number }}</strong>
+                    </span>
+                    <span class="invoice-status-client">
+                      <span class="invoice-status-avatar" aria-hidden="true">
+                        {{ invoice.client_initials }}
+                        <span class="invoice-status-avatar-dot {% if invoice.is_active %}invoice-status-avatar-active{% else %}invoice-status-avatar-inactive{% endif %}"></span>
+                      </span>
+                      <span class="invoice-status-client-name">{{ invoice.client_name }}</span>
+                    </span>
+                    <span class="invoice-status-due">
+                      <span>Due on <strong>{{ invoice.due_date or '—' }}</strong></span>
+                    </span>
+                    <strong class="invoice-status-amount">${{ "%.2f"|format(invoice.pending_amount) }}</strong>
+                  </a>
+                {% else %}
+                  <p class="invoice-status-empty">No unpaid or partially paid invoices.</p>
+                {% endfor %}
+              </div>
+            </article>
+
+            <article class="dashboard-card invoice-status-card">
+              <header class="invoice-status-card-header">
+                <h2>Draft Invoices</h2>
+                <span class="invoice-status-count">{{ invoice_status_cards.draft|length }}</span>
+              </header>
+              <div class="invoice-status-list" tabindex="0" aria-label="Draft invoices">
+                {% for invoice in invoice_status_cards.draft %}
+                  <a class="invoice-status-row" href="{{ url_for('invoices.preview_invoice_by_number', invoice_number=invoice.invoice_number) }}">
+                    <span class="invoice-status-details">
+                      <strong class="invoice-status-number">{{ invoice.invoice_number }}</strong>
+                    </span>
+                    <span class="invoice-status-client">
+                      <span class="invoice-status-avatar" aria-hidden="true">
+                        {{ invoice.client_initials }}
+                        <span class="invoice-status-avatar-dot {% if invoice.is_active %}invoice-status-avatar-active{% else %}invoice-status-avatar-inactive{% endif %}"></span>
+                      </span>
+                      <span class="invoice-status-client-name">{{ invoice.client_name }}</span>
+                    </span>
+                    <strong class="invoice-status-amount">${{ "%.2f"|format(invoice.pending_amount) }}</strong>
+                  </a>
+                {% else %}
+                  <p class="invoice-status-empty">No draft invoices.</p>
+                {% endfor %}
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {% set monthly_period_label = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][selected_month - 1] ~ '-' ~ selected_year %}
         <section class="dashboard-section monthly-dashboard-charts" aria-label="Monthly organization financial charts">
           <header class="monthly-charts-header">
             <div>
@@ -173,6 +233,7 @@
           </header>
           <div class="monthly-chart-grid">
             <article class="dashboard-card monthly-chart-card collection-card">
+              <h3>Collection <span class="monthly-card-period">{{ monthly_period_label }}</span></h3>
               <div class="collection-chart"
                    id="collectionChart"
                    role="img"
@@ -205,7 +266,7 @@
               </div>
             </article>
             <article class="dashboard-card monthly-chart-card analyst-earners-card">
-              <h3>Top 5 Analyst Earners</h3>
+              <h3>Top 5 Analyst Earners <span class="monthly-card-period">{{ monthly_period_label }}</span></h3>
               <div class="employee-ranking-list" id="topAnalystEarners">
                 {% for employee in chart_month_data.top_analyst_earners %}
                   <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
@@ -228,7 +289,7 @@
               </div>
             </article>
             <article class="dashboard-card monthly-chart-card analyst-payouts-card">
-              <h3>Top 5 Analyst Payouts</h3>
+              <h3>Top 5 Analyst Payouts <span class="monthly-card-period">{{ monthly_period_label }}</span></h3>
               <div class="employee-ranking-list" id="topAnalystPayouts">
                 {% for employee in chart_month_data.top_analyst_payouts %}
                   <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
@@ -251,8 +312,7 @@
               </div>
             </article>
             <article class="dashboard-card monthly-chart-card therapist-earners-card">
-              <h3>Top 5 Therapist Earners</h3>
-              <p class="chart-description">Includes Senior Therapists</p>
+              <h3>Top 5 Therapist Earners <span class="monthly-card-period">{{ monthly_period_label }}</span></h3>
               <div class="employee-ranking-list" id="topTherapistEarners">
                 {% for employee in chart_month_data.top_therapist_earners %}
                   <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
@@ -275,8 +335,7 @@
               </div>
             </article>
             <article class="dashboard-card monthly-chart-card therapist-payouts-card">
-              <h3>Top 5 Therapist Payouts</h3>
-              <p class="chart-description">Includes Senior Therapists</p>
+              <h3>Top 5 Therapist Payouts <span class="monthly-card-period">{{ monthly_period_label }}</span></h3>
               <div class="employee-ranking-list" id="topTherapistPayouts">
                 {% for employee in chart_month_data.top_therapist_payouts %}
                   <div class="employee-ranking-row" data-amount="{{ employee.amount }}">
@@ -450,6 +509,6 @@
         "financial_earning": chart_month_data.financial_earning
       }|tojson }}
     </script>
-    <script src="{{ url_for('static', filename='js/monthly-dashboard-charts.js', v=18) }}" defer></script>
+    <script src="{{ url_for('static', filename='js/monthly-dashboard-charts.js', v=19) }}" defer></script>
   {% endif %}
 {% endblock %}
