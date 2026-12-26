@@ -65,6 +65,95 @@
     overflow-wrap: anywhere;
   }
 
+  .profile-2fa-dialog {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    border: 1px solid var(--app-shell-border);
+    border-radius: 16px;
+    background: var(--app-shell-surface);
+    color: var(--app-shell-text);
+    box-shadow: 0 24px 80px rgba(15, 23, 42, 0.24);
+  }
+
+  .profile-2fa-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(3px);
+  }
+
+  .profile-2fa-dialog .otp-dialog-content {
+    padding: 36px;
+    text-align: center;
+  }
+
+  .profile-2fa-dialog .otp-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background: rgba(101, 113, 255, 0.12);
+    color: #6571ff;
+  }
+
+  .profile-2fa-dialog h2 {
+    margin: 0 0 9px;
+    font-size: 23px;
+  }
+
+  .profile-2fa-dialog .otp-description {
+    margin: 0 auto 24px;
+    color: var(--app-shell-muted);
+  }
+
+  .profile-2fa-dialog .setup-qr {
+    width: 190px;
+    height: 190px;
+    margin: 0 auto 16px;
+    display: grid;
+    place-items: center;
+  }
+
+  .profile-2fa-dialog .setup-qr img {
+    width: 190px;
+    height: 190px;
+  }
+
+  .profile-2fa-dialog .setup-secret-label,
+  .profile-2fa-dialog .setup-secret {
+    margin: 0;
+  }
+
+  .profile-2fa-dialog .setup-secret {
+    margin: 6px 0 20px;
+    font-family: monospace;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-2fa-modal-form {
+    display: grid;
+    gap: 10px;
+  }
+
+  .profile-2fa-modal-form .otp-field {
+    text-align: left;
+  }
+
+  .profile-2fa-modal-form .otp-input {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .profile-2fa-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
   @media (max-width: 600px) {
     .profile-page .profile-picture-content {
       grid-template-columns: minmax(0, 1fr);
@@ -149,7 +238,7 @@
       </form>
     </section>
 
-    <section class="employee-form-card">
+    <section class="employee-form-card" id="profile-picture">
       <header class="employee-form-card-header">
         <h2 class="employee-form-card-title">Profile Picture</h2>
         <p class="employee-form-card-description">Upload a picture for your account</p>
@@ -201,7 +290,7 @@
       </form>
     </section>
 
-    <section class="employee-form-card">
+    <section class="employee-form-card" id="change-password">
       <header class="employee-form-card-header">
         <h2 class="employee-form-card-title">Change Password</h2>
         <p class="employee-form-card-description">Choose a new password for your account</p>
@@ -228,38 +317,25 @@
       </form>
     </section>
 
-    <section class="employee-form-card">
+    <section class="employee-form-card" id="two-factor-auth">
       <header class="employee-form-card-header">
         <h2 class="employee-form-card-title">Two-Factor Authentication</h2>
         <p class="employee-form-card-description">Add an extra layer of security to your account</p>
       </header>
       <div class="profile-2fa-content">
-        {% if two_factor_enabled %}
+        {% if not updating_two_factor and two_factor_enabled %}
           <p class="mb-3">Two-factor authentication is currently enabled.</p>
           <form method="POST" class="profile-form-actions">
             {{ form.hidden_tag() }}
-            <input type="hidden" name="action" value="disable_2fa">
-            <button type="submit" class="employee-form-button employee-form-button-outline">Disable 2FA</button>
+            <input type="hidden" name="action" value="update_2fa">
+            <button type="submit" class="employee-form-button employee-form-button-primary">Update 2FA</button>
           </form>
-        {% else %}
-          <p class="mb-3">Set up an authenticator app and enter the 6-digit code below.</p>
-          {% if two_factor_qr_image %}
-            <div class="mb-3">
-              <img src="{{ two_factor_qr_image }}" alt="2FA QR code" class="img-thumbnail profile-qr-code">
-              <p class="small text-muted mt-2">Scan this QR code with Google Authenticator or Authy.</p>
-            </div>
-            <p class="small text-muted profile-secret">Secret: {{ two_factor_secret }}</p>
-          {% endif %}
-          <form method="POST" class="profile-2fa-form">
+        {% elif not two_factor_enabled and not updating_two_factor %}
+          <p class="mb-3">Set up an authenticator app to enable two-factor authentication.</p>
+          <form method="POST" class="profile-form-actions">
             {{ form.hidden_tag() }}
-            <div class="employee-form-field">
-              <label class="employee-form-label" for="two_factor_code">Authenticator code</label>
-              <input type="text" class="employee-form-control" id="two_factor_code" name="two_factor_code" maxlength="6" autocomplete="one-time-code">
-            </div>
-            <div class="profile-form-actions">
-              <input type="hidden" name="action" value="enable_2fa">
-              <button type="submit" class="employee-form-button employee-form-button-primary">Enable 2FA</button>
-            </div>
+            <input type="hidden" name="action" value="update_2fa">
+            <button type="submit" class="employee-form-button employee-form-button-primary">Set up 2FA</button>
           </form>
         {% endif %}
       </div>
@@ -269,7 +345,53 @@
 {% endblock %}
 
 {% block scripts %}
+  {% if updating_two_factor %}
+    <dialog class="otp-dialog profile-2fa-dialog" id="update2faModal" aria-labelledby="update2faTitle" aria-describedby="update2faDescription">
+      <div class="otp-dialog-content">
+        <div class="otp-icon" aria-hidden="true">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </div>
+        <h2 id="update2faTitle">Update two-factor authentication</h2>
+        <p class="otp-description" id="update2faDescription">Scan the QR code with your authenticator app on the new device.</p>
+        {% if two_factor_qr_image %}
+          <div class="setup-qr">
+            <img src="{{ two_factor_qr_image }}" alt="Two-factor authentication QR code">
+          </div>
+        {% endif %}
+        <p class="setup-secret-label">Can't scan? Enter this code manually:</p>
+        <p class="setup-secret">{{ two_factor_secret }}</p>
+        <form method="POST" class="otp-form profile-2fa-modal-form">
+          {{ form.hidden_tag() }}
+          <label class="otp-field" for="update2faCode">Authenticator code</label>
+          <input class="otp-input" id="update2faCode" name="two_factor_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+          <div class="profile-2fa-modal-actions">
+            <button type="submit" name="action" value="cancel_2fa_update" formnovalidate class="employee-form-button employee-form-button-outline">Cancel</button>
+            <button type="submit" name="action" value="enable_2fa" class="employee-form-button employee-form-button-primary">Confirm</button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+  {% endif %}
   <script>
+    (function () {
+      const dialog = document.getElementById('update2faModal');
+      if (!dialog) return;
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+      const codeInput = document.getElementById('update2faCode');
+      if (codeInput) codeInput.focus();
+      dialog.addEventListener('cancel', function (event) {
+        event.preventDefault();
+        const cancelButton = dialog.querySelector('[name="action"][value="cancel_2fa_update"]');
+        if (cancelButton) cancelButton.click();
+      });
+    })();
     (function(){
       const input = document.getElementById('profile_pic');
       if (!input) return;
