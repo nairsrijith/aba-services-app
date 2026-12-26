@@ -1,5 +1,5 @@
 .dashboard-home {
-  --dashboard-primary: #6571ff;
+  --dashboard-primary: var(--accent-clr);
   --dashboard-muted: var(--secondary-text-clr, #64748b);
   --dashboard-border: rgba(var(--accent-clr-rgb, 101, 113, 255), 0.18);
   width: min(100%, 1440px);
@@ -134,7 +134,7 @@
 .dashboard-security-link:focus-visible,
 .dashboard-security-link:visited,
 .dashboard-security-link:active {
-  color: #5662e8 !important;
+  color: var(--primary-hover, var(--dashboard-primary)) !important;
   text-decoration: underline;
   opacity: 1;
 }
@@ -148,7 +148,7 @@
   justify-content: center;
   overflow: hidden;
   border-radius: 50%;
-  background: rgba(101, 113, 255, 0.12);
+  background: var(--primary-soft);
   color: var(--dashboard-primary);
   font-size: 26px;
   font-weight: 700;
@@ -197,7 +197,7 @@
 }
 
 .dashboard-profile-avatar-button:focus-visible {
-  outline: 3px solid rgba(101, 113, 255, 0.35);
+  outline: 3px solid rgba(var(--accent-clr-rgb), 0.35);
   outline-offset: 3px;
 }
 
@@ -304,8 +304,8 @@
 }
 
 .profile-image-dialog-button-primary {
-  border: 1px solid #6571ff;
-  background: #6571ff;
+  border: 1px solid var(--dashboard-primary);
+  background: var(--dashboard-primary);
   color: #fff !important;
   text-decoration: none;
 }
@@ -314,8 +314,8 @@
 .profile-image-dialog-button-primary:focus-visible,
 .profile-image-dialog-button-primary:visited,
 .profile-image-dialog-button-primary:active {
-  background: #5662e8;
-  border-color: #5662e8;
+  background: var(--accent-clr-hover);
+  border-color: var(--accent-clr-hover);
   color: #fff !important;
   text-decoration: none;
 }
@@ -361,7 +361,7 @@
 .dashboard-profile-edit:active {
   background: transparent !important;
   border-color: transparent !important;
-  color: #5662e8 !important;
+  color: var(--primary-hover, var(--dashboard-primary)) !important;
   opacity: 1;
   text-decoration: underline;
 }
@@ -414,7 +414,7 @@
 .dashboard-profile-password-value a:focus-visible,
 .dashboard-profile-password-value a:visited,
 .dashboard-profile-password-value a:active {
-  color: #5662e8 !important;
+  color: var(--primary-hover, var(--dashboard-primary)) !important;
   text-decoration: underline;
   opacity: 1;
 }
@@ -452,20 +452,20 @@
   min-width: 0;
   border: 1px solid var(--dashboard-border);
   border-radius: 9px;
-  background: rgba(var(--accent-clr-rgb, 25, 152, 168), 0.025);
+  background: rgba(var(--accent-clr-rgb, 101, 113, 255), 0.025);
   box-shadow: 0 3px 14px rgba(15, 23, 42, 0.06);
   color: inherit;
 }
 
 html.light-mode .dashboard-home .dashboard-card {
-  border-color: #e2e8f0;
-  background: #ffffff;
+  border-color: var(--app-shell-border);
+  background: color-mix(in srgb, var(--scheme-light-surface) 94%, var(--scheme-primary) 6%);
   box-shadow: 0 3px 14px rgba(15, 23, 42, 0.06);
 }
 
 html.dark-mode .dashboard-home .dashboard-card {
-  border-color: #2b3040;
-  background: #171b29;
+  border-color: var(--app-shell-border);
+  background: var(--app-shell-surface);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }
 
@@ -1011,19 +1011,19 @@ html.dark-mode .employee-ranking-status-active {
   height: 8px;
   overflow: hidden;
   border-radius: 99px;
-  background: rgba(101, 113, 255, 0.12);
+  background: var(--primary-soft);
 }
 
 .employee-bar-fill {
   width: 0;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #6571ff, #8b95ff);
+  background: var(--dashboard-primary);
   transition: width 1.2s cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 .payout-bar-fill {
-  background: linear-gradient(90deg, #606e30, #9aa85b);
+  background: var(--scheme-accent-two, var(--dashboard-primary));
 }
 
 .chart-empty-state {
@@ -1135,8 +1135,8 @@ html.dark-mode .chart-update-status.is-error {
 html.dark-mode .month-year-filter select,
 html.dark-mode .month-period-arrow,
 html.dark-mode .chart-update-refresh {
-  border-color: #2b3040;
-  background-color: #171b29;
+  border-color: var(--app-shell-border);
+  background-color: var(--app-shell-surface);
 }
 
 html.dark-mode .month-year-filter select {

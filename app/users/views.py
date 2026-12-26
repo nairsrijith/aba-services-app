@@ -36,6 +36,19 @@ def update_theme():
     return jsonify({'theme_preference': preference})
 
 
+@users_bp.route('/color-scheme', methods=['POST'])
+@login_required
+def update_color_scheme():
+    scheme = request.form.get('color_scheme', '').strip().lower()
+    allowed = ('blue', 'peach-milk', 'sky-sorbet', 'mint-cream', 'lavender-haze', 'butter-blush', 'terracotta-table', 'clay-oat', 'olive-grove', 'desert-dusk', 'walnut-study')
+    if scheme not in allowed:
+        return jsonify({'error': 'Invalid color scheme.'}), 400
+
+    current_user.color_scheme_preference = scheme
+    db.session.commit()
+    return jsonify({'color_scheme': scheme})
+
+
 
 
 
@@ -209,6 +222,16 @@ def update_profile():
         profile_form.state.choices = PROFILE_STATE_CHOICES
         if form.validate_on_submit():
             action = request.form.get('action')
+            if action == 'update_color_scheme':
+                scheme = request.form.get('color_scheme', '').strip().lower()
+                allowed = ('blue', 'peach-milk', 'sky-sorbet', 'mint-cream', 'lavender-haze', 'butter-blush', 'terracotta-table', 'clay-oat', 'olive-grove', 'desert-dusk', 'walnut-study')
+                if scheme not in allowed:
+                    flash('Please select a valid color scheme.', 'danger')
+                else:
+                    current_user.color_scheme_preference = scheme
+                    db.session.commit()
+                    flash('Your color scheme has been updated.', 'success')
+                return redirect(url_for('users.update_profile'))
             if action == 'update_2fa':
                 session['two_factor_update_old_secret'] = current_user.two_factor_secret
                 session['two_factor_update_old_enabled'] = current_user.two_factor_enabled
@@ -227,10 +250,14 @@ def update_profile():
                 return redirect(url_for('users.update_profile') + '#two-factor-auth')
             if action == 'update_theme':
                 preference = request.form.get('theme_preference', '').strip().lower()
+                scheme = request.form.get('color_scheme', '').strip().lower()
+                allowed_schemes = ('blue', 'peach-milk', 'sky-sorbet', 'mint-cream', 'lavender-haze', 'butter-blush', 'terracotta-table', 'clay-oat', 'olive-grove', 'desert-dusk', 'walnut-study')
                 if preference not in ('system', 'light', 'dark'):
                     flash('Please select a valid theme.', 'danger')
                 else:
                     current_user.theme_preference = preference
+                    if scheme in allowed_schemes:
+                        current_user.color_scheme_preference = scheme
                     db.session.commit()
                     flash('Your theme preference has been updated.', 'success')
                 return redirect(url_for('users.update_profile'))
