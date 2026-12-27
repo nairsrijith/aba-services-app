@@ -2,7 +2,7 @@
 {% from "_person_avatar.html" import avatar_photo %}
 {% block body_class %} directory-list-shell{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=30) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=31) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
 <script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
 {% endblock %}
@@ -89,9 +89,9 @@
       <table class="directory-table user-directory-table">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Position</th>
-            <th>Role</th>
+            <th class="table-sticky-column sticky-user-name">Name</th>
+            <th class="table-sticky-column sticky-user-position">Position</th>
+            <th class="table-sticky-column sticky-user-role">Role</th>
             <th class="text-center">Locked</th>
             <th>Attempts Rem.</th>
             <th class="text-center">Enabled</th>
@@ -106,7 +106,7 @@
           {% else %}
           {% for user in users %}
           <tr>
-            <td>
+            <td class="table-sticky-column sticky-user-name">
               <div class="directory-person-cell">
                 <span class="directory-person-avatar">
                   {{ (user.firstname[:1] ~ (user.lastname[:1] if user.lastname else ''))|upper }}
@@ -116,8 +116,8 @@
                 <span class="directory-person-name">{{ user.firstname }} {{ user.lastname or '' }}</span>
               </div>
             </td>
-            <td data-label="Position">{{ user.position }}</td>
-            <td data-label="Role">{{ user.user_type | upper }}</td>
+            <td class="table-sticky-column sticky-user-position" data-label="Position">{{ user.position }}</td>
+            <td class="table-sticky-column sticky-user-role" data-label="Role">{{ user.user_type | upper }}</td>
             <td class="text-center" data-label="Locked">
               <input type="checkbox" class="user-status-checkbox" disabled {% if user.locked_until %}checked{% endif %} aria-label="Locked status for {{ user.firstname }} {{ user.lastname }}">
             </td>

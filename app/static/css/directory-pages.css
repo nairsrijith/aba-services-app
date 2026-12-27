@@ -1036,6 +1036,157 @@ html.dark-mode .directory-invoice-status-sent {
   min-width: 1180px;
 }
 
+@media (min-width: 761px) {
+  .directory-table .table-sticky-column {
+    position: sticky;
+    z-index: 1;
+    box-sizing: border-box;
+    background: var(--app-shell-surface);
+  }
+
+  .directory-table thead .table-sticky-column {
+    z-index: 4;
+    background: var(--app-shell-page);
+  }
+
+  .directory-table tbody tr:nth-child(even) .table-sticky-column {
+    background: color-mix(in srgb, var(--app-shell-page) 45%, var(--app-shell-surface));
+  }
+
+  .directory-table tbody tr:hover .table-sticky-column {
+    background: var(--app-shell-primary-soft);
+  }
+
+  .directory-table .table-sticky-column .directory-person-cell,
+  .directory-table .table-sticky-column .directory-person-details {
+    overflow: hidden;
+  }
+
+  .directory-table .table-sticky-column .directory-person-name {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .intervention-directory-table .sticky-session-select {
+    left: 0;
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+  }
+
+  .intervention-directory-table .sticky-session-client {
+    left: 48px;
+    width: 240px;
+    min-width: 240px;
+    max-width: 240px;
+  }
+
+  .intervention-directory-table .sticky-session-employee {
+    left: 288px;
+    width: 240px;
+    min-width: 240px;
+    max-width: 240px;
+  }
+
+  .mileage-directory-table .sticky-mileage-employee {
+    left: 0;
+    width: 240px;
+    min-width: 240px;
+    max-width: 240px;
+  }
+
+  .mileage-directory-table .sticky-mileage-client {
+    left: 240px;
+    width: 250px;
+    min-width: 250px;
+    max-width: 250px;
+  }
+
+  .paystub-directory-table .sticky-paystub-employee {
+    left: 0;
+    width: 260px;
+    min-width: 260px;
+    max-width: 260px;
+  }
+
+  .user-directory-table .sticky-user-name {
+    left: 0;
+    width: 230px;
+    min-width: 230px;
+    max-width: 230px;
+  }
+
+  .user-directory-table .sticky-user-position {
+    left: 230px;
+    width: 180px;
+    min-width: 180px;
+    max-width: 180px;
+  }
+
+  .user-directory-table .sticky-user-role {
+    left: 410px;
+    width: 120px;
+    min-width: 120px;
+    max-width: 120px;
+  }
+}
+
+@media (min-width: 761px) {
+  .invoice-directory-table .invoice-number-header,
+  .invoice-directory-table .invoice-number-cell {
+    position: sticky;
+    left: 0;
+    box-sizing: border-box;
+    width: 200px;
+    min-width: 200px;
+    max-width: 200px;
+  }
+
+  .invoice-directory-table .invoice-client-header,
+  .invoice-directory-table .invoice-client-desktop {
+    position: sticky;
+    left: 200px;
+    box-sizing: border-box;
+    width: 250px;
+    min-width: 250px;
+    max-width: 250px;
+  }
+
+  .invoice-directory-table .invoice-number-header,
+  .invoice-directory-table .invoice-client-header {
+    z-index: 4;
+  }
+
+  .invoice-directory-table .invoice-number-cell,
+  .invoice-directory-table .invoice-client-desktop {
+    z-index: 1;
+    background: var(--app-shell-surface);
+  }
+
+  .invoice-directory-table tbody tr:nth-child(even) .invoice-number-cell,
+  .invoice-directory-table tbody tr:nth-child(even) .invoice-client-desktop {
+    background: color-mix(in srgb, var(--app-shell-page) 45%, var(--app-shell-surface));
+  }
+
+  .invoice-directory-table tbody tr:hover .invoice-number-cell,
+  .invoice-directory-table tbody tr:hover .invoice-client-desktop {
+    background: var(--app-shell-primary-soft);
+  }
+
+  .invoice-directory-table .invoice-client-desktop .directory-person-cell,
+  .invoice-directory-table .invoice-client-desktop .directory-person-name {
+    overflow: hidden;
+  }
+
+  .invoice-directory-table .invoice-client-desktop .directory-person-name {
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+}
+
 .paystub-directory-table {
   min-width: 900px;
 }

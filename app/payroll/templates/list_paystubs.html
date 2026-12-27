@@ -3,7 +3,7 @@
 {% block body_class %} directory-list-shell{% endblock %}
 {% block page_banner %}{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=29) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=30) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
 <script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
 {% endblock %}
@@ -92,7 +92,7 @@
       <table class="directory-table paystub-directory-table">
         <thead>
           <tr>
-            <th>Employee</th>
+            <th class="table-sticky-column sticky-paystub-employee">Employee</th>
             <th class="text-end">Period</th>
             <th class="text-end">Generated</th>
             <th class="text-end">Hours</th>
@@ -103,7 +103,7 @@
         <tbody>
           {% for ps in paystubs %}
           <tr>
-            <td>
+            <td class="table-sticky-column sticky-paystub-employee">
               <div class="directory-person-cell">
                 <span class="directory-person-avatar">
                   {{ (ps.employee.firstname[:1] ~ (ps.employee.lastname[:1] if ps.employee.lastname else ''))|upper }}

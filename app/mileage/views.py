@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from app import db
 from app.mileage.forms import MileageRateForm, MileageForm
+from app.mileage.permissions import mileage_employee_query
 from app.models import Employee, Client, MileageRate, Mileage
 from flask_login import login_required, current_user
 from datetime import date, datetime
@@ -175,13 +176,12 @@ def add_mileage():
         return redirect(url_for('home'))
     
     form = MileageForm()
-    # Admins and supervisors can choose any employee (supervisors act on behalf of clients);
-    # therapists are limited to themselves
-    if current_user.user_type in ['admin', 'super', 'supervisor']:
-        form.employee.choices = [(str(e.id), f"{e.firstname} {e.lastname}") for e in Employee.query.filter_by(is_active=True).order_by(Employee.firstname, Employee.lastname).all()]
-    else:
-        # limit to current user
-        form.employee.choices = [(str(current_user.id), f"{current_user.firstname} {current_user.lastname}")]
+    employees = mileage_employee_query(current_user).order_by(
+        Employee.firstname, Employee.lastname
+    ).all()
+    form.employee.choices = [(str(e.id), f"{e.firstname} {e.lastname}") for e in employees]
+    eligible_employee_ids = {employee.id for employee in employees}
+    if current_user.user_type not in ['admin', 'super', 'supervisor'] and employees:
         form.employee.data = str(current_user.id)
 
     # Client choices: admins see all; supervisors see only their supervised clients; others see all clients
@@ -222,6 +222,10 @@ def add_mileage():
                         distance = float(distance_str)
                         employee_id = int(employee_id_str)
                         client_id = int(client_id_str)
+
+                        if employee_id not in eligible_employee_ids:
+                            errors.append(f"Row {i+1}: The selected employee is not available for your account")
+                            continue
                         
                         # Get the effective mileage rate for this date
                         rate = Mileage.get_effective_rate(mileage_date)

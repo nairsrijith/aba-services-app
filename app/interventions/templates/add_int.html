@@ -57,7 +57,7 @@
               <div class="intervention-session-fields">
                 <div class="intervention-session-field">
                   <label class="employee-form-label" for="session_date_0">Date</label>
-                  <input type="date" id="session_date_0" name="session_date_0" class="employee-form-control session-date" required>
+                  <input type="date" id="session_date_0" name="session_date_0" class="employee-form-control session-date" data-allow-future required>
                 </div>
                 <div class="intervention-session-field">
                   <label class="employee-form-label" for="session_start_time_0">Start Time</label>
@@ -186,7 +186,7 @@
             <div class="intervention-session-fields">
                 <div class="intervention-session-field">
                     <label class="employee-form-label" for="session_date_${rowCount}">Date</label>
-                    <input type="date" id="session_date_${rowCount}" name="session_date_${rowCount}" class="employee-form-control session-date" required>
+                    <input type="date" id="session_date_${rowCount}" name="session_date_${rowCount}" class="employee-form-control session-date" data-allow-future required>
                 </div>
                 <div class="intervention-session-field">
                     <label class="employee-form-label" for="session_start_time_${rowCount}">Start Time</label>
@@ -222,7 +222,6 @@
             dateFormat: 'Y-m-d',
             allowInput: true,
             disableMobile: true,
-            maxDate: 'today',
             locale: {
                 firstDayOfWeek: 1
             }

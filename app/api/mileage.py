@@ -1,6 +1,10 @@
 from flask import request, jsonify, g
 from . import api_bp, token_required
 from app import db
+from app.mileage.permissions import (
+    MILEAGE_THERAPIST_POSITIONS,
+    is_mileage_employee_eligible,
+)
 from app.models import Client, Employee, Mileage, MileageRate
 from datetime import date
 
@@ -47,13 +51,23 @@ def _can_access_mileage(mileage, user):
 
 
 def _can_assign_mileage(employee, client, user, current=None):
+    if not is_mileage_employee_eligible(employee):
+        return False
     if user.user_type in ['admin', 'super']:
         return True
     if user.user_type == 'supervisor':
         employee_is_assignable = employee.is_active or (
             current is not None and employee.id == current.employee_id
         )
-        return client.supervisor_id == user.id and employee_is_assignable
+        employee_is_in_scope = (
+            employee.position in MILEAGE_THERAPIST_POSITIONS
+            or employee.id == user.id
+        )
+        return (
+            client.supervisor_id == user.id
+            and employee_is_assignable
+            and employee_is_in_scope
+        )
     if user.user_type == 'therapist':
         return employee.id == user.id
     return False
@@ -109,8 +123,11 @@ def create_mileage():
         return jsonify({'error': 'invalid mileage_rate_id'}), 400
     employee = Employee.query.get(employee_id)
     client = Client.query.get(client_id)
-    if not employee or not client or not employee.is_active or not client.is_active:
-        return jsonify({'error': 'active client and employee are required'}), 400
+    if (
+        not employee or not client or not employee.is_active or not client.is_active
+        or not is_mileage_employee_eligible(employee)
+    ):
+        return jsonify({'error': 'active client and eligible employee are required'}), 400
     if not _can_assign_mileage(employee, client, g.current_user):
         return jsonify({'error': 'access denied'}), 403
 

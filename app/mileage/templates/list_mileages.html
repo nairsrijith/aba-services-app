@@ -3,7 +3,7 @@
 
 {% block body_class %} directory-list-shell{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=16) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=17) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
 <script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
 {% endblock %}
@@ -69,8 +69,8 @@
             <table class="directory-table mileage-directory-table">
                 <thead>
                     <tr>
-                        <th>Employee</th>
-                        <th>Client</th>
+                        <th class="table-sticky-column sticky-mileage-employee">Employee</th>
+                        <th class="table-sticky-column sticky-mileage-client">Client</th>
                         <th>Date</th>
                         <th class="text-end mileage-desktop-only">Distance (km)</th>
                         <th class="text-end mileage-desktop-only">Rate ($/km)</th>
@@ -82,7 +82,7 @@
                 <tbody>
                     {% for mileage in mileages %}
                     <tr>
-                        <td>
+                        <td class="table-sticky-column sticky-mileage-employee">
                             <div class="directory-person-cell">
                                 <span class="directory-person-avatar">
                                     {{ (mileage.employee.firstname[:1] ~ (mileage.employee.lastname[:1] if mileage.employee.lastname else ''))|upper }}
@@ -92,7 +92,7 @@
                                 <span class="directory-person-name">{{ mileage.employee.firstname }} {{ mileage.employee.lastname }}</span>
                             </div>
                         </td>
-                        <td data-label="Client">
+                        <td class="table-sticky-column sticky-mileage-client" data-label="Client">
                             <div class="directory-person-cell">
                                 <span class="directory-person-avatar">
                                     {{ (mileage.client.firstname[:1] ~ (mileage.client.lastname[:1] if mileage.client.lastname else ''))|upper }}

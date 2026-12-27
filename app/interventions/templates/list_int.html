@@ -2,7 +2,7 @@
 {% from "_person_avatar.html" import avatar_photo %}
 {% block body_class %} directory-list-shell{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=11) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=13) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
 <script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
 {% endblock %}
@@ -119,9 +119,9 @@
         <table class="directory-table intervention-directory-table">
           <thead>
             <tr>
-              <th class="intervention-select-heading"><input type="checkbox" id="select-all" aria-label="Select all eligible sessions"></th>
-              <th>Client</th>
-              <th>Employee</th>
+              <th class="intervention-select-heading table-sticky-column sticky-session-select"><input type="checkbox" id="select-all" aria-label="Select all eligible sessions"></th>
+              <th class="table-sticky-column sticky-session-client">Client</th>
+              <th class="table-sticky-column sticky-session-employee">Employee</th>
               <th>Session Type</th>
               <th>Date</th>
               <th>Start Time</th>
@@ -142,14 +142,14 @@
             {% else %}
               {% for intervention in interventions %}
                 <tr>
-                  <td class="intervention-select-cell">
+                  <td class="intervention-select-cell table-sticky-column sticky-session-select">
                     {% if intervention.id in deletable_session_ids %}
                       <input type="checkbox" name="selected_ids" value="{{ intervention.id }}" aria-label="Select session {{ intervention.id }}">
                     {% else %}
                       <input type="checkbox" disabled aria-label="Session {{ intervention.id }} cannot be deleted" title="{% if intervention.is_paid %}Paid sessions cannot be deleted{% elif intervention.invoiced %}Invoiced sessions cannot be deleted{% else %}Sessions in pay stubs cannot be deleted{% endif %}">
                     {% endif %}
                   </td>
-                  <td data-label="Client">
+                  <td class="table-sticky-column sticky-session-client" data-label="Client">
                     <div class="directory-person-cell">
                       <span class="directory-person-avatar">
                         {{ (intervention.client.firstname[:1] ~ (intervention.client.lastname[:1] if intervention.client.lastname else ''))|upper }}
@@ -161,7 +161,7 @@
                       </span>
                     </div>
                   </td>
-                  <td data-label="Employee">
+                  <td class="table-sticky-column sticky-session-employee" data-label="Employee">
                     <div class="directory-person-cell">
                       <span class="directory-person-avatar">
                         {{ (intervention.employee.firstname[:1] ~ (intervention.employee.lastname[:1] if intervention.employee.lastname else ''))|upper }}

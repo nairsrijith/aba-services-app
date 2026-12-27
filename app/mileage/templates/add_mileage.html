@@ -80,7 +80,11 @@
 <script>
     (function(){
         function initDatepickers(root){
-            flatpickr(root.querySelectorAll('.datepicker'), { dateFormat: 'Y-m-d', allowInput: true });
+            flatpickr(root.querySelectorAll('.datepicker'), {
+                dateFormat: 'Y-m-d',
+                allowInput: true,
+                maxDate: null
+            });
         }
 
         function addRow(){

@@ -2,7 +2,7 @@
 {% from "_person_avatar.html" import avatar_photo %}
 {% block body_class %} directory-list-shell{% endblock %}
 {% block styles %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=30) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/directory-pages.css', v=32) }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile-list-controls.css', v=2) }}">
 <script src="{{ url_for('static', filename='js/mobile-list-controls.js', v=1) }}" defer></script>
 {% endblock %}
@@ -89,11 +89,11 @@
         <table class="directory-table invoice-directory-table">
             <thead>
                 <tr>
-                    <th>Invoice Number</th>
+                    <th class="invoice-number-header">Invoice Number</th>
+                    <th class="invoice-client-header">Client</th>
                     <th class="text-end">Invoice Date</th>
                     <th class="text-end">Due Date</th>
                     <th>Status</th>
-                    <th>Client</th>
                     <th class="text-end">Amount (in CAD)</th>
                     <th class="text-end invoice-paid-amount-desktop">Paid Amount</th>
                     <th>Last Reminder</th>
@@ -126,16 +126,6 @@
                             </span>
                         </span>
                     </td>
-                    <td class="text-end" data-label="Invoice Date">{% if invoice.invoiced_date %}{{ invoice.invoiced_date.strftime('%Y-%m-%d') }}{% else %}—{% endif %}</td>
-                    <td class="text-end due-date-cell" data-label="Due Date" data-due-date="{% if invoice.payby_date %}{{ invoice.payby_date.strftime('%Y-%m-%d') }}{% endif %}" data-paid-date="{% if invoice.paid_date %}{{ invoice.paid_date.strftime('%Y-%m-%d') }}{% endif %}" data-status="{{ invoice.status }}">
-                        <span class="invoice-due-date-value">
-                            <span class="due-date-badge"></span>
-                            <span>{% if invoice.payby_date %}{{ invoice.payby_date.strftime('%Y-%m-%d') }}{% else %}—{% endif %}</span>
-                        </span>
-                    </td>
-                    <td class="invoice-status-desktop" data-label="Status">
-                        <span class="directory-status-badge {{ invoice_status_class }}" title="{{ st }}">{{ st }}</span>
-                    </td>
                     <td class="invoice-client-desktop" data-label="Client">
                         <div class="directory-person-cell">
                             <span class="directory-person-avatar">
@@ -145,6 +135,16 @@
                             </span>
                             <span class="directory-person-name">{{ invoice.client.firstname }} {{ invoice.client.lastname or '' }}</span>
                         </div>
+                    </td>
+                    <td class="text-end" data-label="Invoice Date">{% if invoice.invoiced_date %}{{ invoice.invoiced_date.strftime('%Y-%m-%d') }}{% else %}—{% endif %}</td>
+                    <td class="text-end due-date-cell" data-label="Due Date" data-due-date="{% if invoice.payby_date %}{{ invoice.payby_date.strftime('%Y-%m-%d') }}{% endif %}" data-paid-date="{% if invoice.paid_date %}{{ invoice.paid_date.strftime('%Y-%m-%d') }}{% endif %}" data-status="{{ invoice.status }}">
+                        <span class="invoice-due-date-value">
+                            <span class="due-date-badge"></span>
+                            <span>{% if invoice.payby_date %}{{ invoice.payby_date.strftime('%Y-%m-%d') }}{% else %}—{% endif %}</span>
+                        </span>
+                    </td>
+                    <td class="invoice-status-desktop" data-label="Status">
+                        <span class="directory-status-badge {{ invoice_status_class }}" title="{{ st }}">{{ st }}</span>
                     </td>
                     <td class="text-end invoice-amount-cell" data-label="Amount (in CAD)">
                         <span class="invoice-amount-mobile-content">
