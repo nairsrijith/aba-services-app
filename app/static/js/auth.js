@@ -111,6 +111,7 @@ async function submitTwoFactorForm(form, url, codeInput, errorOutput, fallbackMe
 
   error.hidden = false;
   code.value = "";
+  code.dispatchEvent(new Event("input", { bubbles: true }));
   code.focus();
 }
 

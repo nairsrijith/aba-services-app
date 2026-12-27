@@ -71,6 +71,8 @@ class Employee(db.Model, UserMixin):
     password_reset_requested_at = db.Column(db.DateTime, nullable=True, default=None)  # Timestamp when reset was requested
     two_factor_enabled = db.Column(db.Boolean, nullable=False, default=False)
     two_factor_secret = db.Column(db.String(64), nullable=True, default=None)
+    two_factor_authenticator_app = db.Column(db.String(80), nullable=True)
+    two_factor_device_name = db.Column(db.String(80), nullable=True)
     theme_preference = db.Column(db.String(10), nullable=False, default='system')
     color_scheme_preference = db.Column(db.String(30), nullable=False, default='blue')
     # Profile picture path stored as a relative path under the project (e.g. 'data/profile_pic/filename.png')
@@ -206,6 +208,8 @@ class Employee(db.Model, UserMixin):
     def disable_two_factor(self):
         self.two_factor_enabled = False
         self.two_factor_secret = None
+        self.two_factor_authenticator_app = None
+        self.two_factor_device_name = None
         
     @staticmethod
     def create_super_admin(email, password):

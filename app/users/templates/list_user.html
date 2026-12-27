@@ -24,9 +24,28 @@
     white-space: normal;
   }
 
+  .user-directory-page .user-two-factor-details {
+    display: grid;
+    min-width: 120px;
+    max-width: 220px;
+    gap: 3px;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+  }
+
+  .user-directory-page .user-two-factor-details strong {
+    color: var(--app-shell-muted);
+    font-weight: 600;
+  }
+
   @media (max-width: 760px) {
     .user-directory-page .user-activation-key {
       max-width: 65%;
+      text-align: right;
+    }
+
+    .user-directory-page .user-two-factor-details {
+      min-width: 0;
       text-align: right;
     }
   }
@@ -76,13 +95,14 @@
             <th class="text-center">Locked</th>
             <th>Attempts Rem.</th>
             <th class="text-center">Enabled</th>
+            <th>2FA Setup</th>
             <th>Activation Key</th>
             <th class="directory-actions-cell">Actions</th>
           </tr>
         </thead>
         <tbody>
           {% if not users %}
-          <tr><td colspan="8" class="directory-empty-state">No users found.</td></tr>
+          <tr><td colspan="9" class="directory-empty-state">No users found.</td></tr>
           {% else %}
           {% for user in users %}
           <tr>
@@ -104,6 +124,16 @@
             <td data-label="Attempts Rem.">{{ user.failed_attempt }}</td>
             <td class="text-center" data-label="Enabled">
               <input type="checkbox" class="user-status-checkbox" disabled {% if user.login_enabled %}checked{% endif %} aria-label="Login enabled for {{ user.firstname }} {{ user.lastname }}">
+            </td>
+            <td data-label="2FA Setup">
+              {% if user.two_factor_enabled %}
+                <span class="user-two-factor-details">
+                  <span><strong>App:</strong> {{ user.two_factor_authenticator_app or 'Not recorded' }}</span>
+                  <span><strong>Device:</strong> {{ user.two_factor_device_name or 'Not recorded' }}</span>
+                </span>
+              {% else %}
+                Not enabled
+              {% endif %}
             </td>
             <td data-label="Activation Key"><span class="user-activation-key">{{ user.activation_key or '' }}</span></td>
             <td class="directory-actions-cell">

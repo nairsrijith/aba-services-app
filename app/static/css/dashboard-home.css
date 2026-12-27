@@ -109,6 +109,22 @@
   letter-spacing: 0.12em;
 }
 
+.dashboard-security-detail {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dashboard-security-2fa-details {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.dashboard-security-2fa-details strong {
+  font-weight: 700;
+}
+
 .dashboard-security-status {
   font-size: 13px;
   font-weight: 700;
@@ -500,7 +516,7 @@ html.dark-mode .dashboard-home .dashboard-card {
   justify-content: center;
   flex: 0 0 auto;
   border-radius: 9px;
-  background: rgba(101, 113, 255, 0.12);
+  background: var(--app-shell-primary-soft, rgba(101, 113, 255, 0.12));
   color: var(--dashboard-primary);
 }
 
@@ -1306,7 +1322,7 @@ html.dark-mode .month-year-filter select {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(101, 113, 255, 0.12);
+  background: var(--app-shell-primary-soft, rgba(101, 113, 255, 0.12));
   color: var(--dashboard-primary);
   font-size: 12px;
   font-weight: 700;
@@ -1731,15 +1747,22 @@ html.dark-mode .month-year-filter select {
   }
 
   .dashboard-profile-heading {
-    align-items: flex-start;
+    align-items: center;
+    grid-column: 2;
+    min-height: 72px;
+  }
+
+  .dashboard-profile-details {
+    display: contents;
   }
 
   .dashboard-profile-info-grid {
-    grid-template-columns: 1fr;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .dashboard-profile-address {
-    grid-column: auto;
+    grid-column: 1 / -1;
   }
 
   .financial-card {

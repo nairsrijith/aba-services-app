@@ -2,6 +2,7 @@
 {% block body_class %} employee-record-form-page{% endblock %}
 {% block styles %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/employee-form.css', v=15) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/otp-input.css', v=3) }}">
 {% endblock %}
 {% block page_banner %}{% endblock %}
 {% block content %}
@@ -124,6 +125,27 @@
     padding: 20px;
   }
 
+  .profile-page .profile-2fa-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 12px;
+    margin: 0 0 16px;
+  }
+
+  .profile-page .profile-2fa-details dt {
+    margin-bottom: 4px;
+    color: var(--app-shell-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .profile-page .profile-2fa-details dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+
   .profile-page .profile-2fa-form {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -145,7 +167,7 @@
 
   .profile-2fa-dialog {
     width: min(560px, calc(100vw - 32px));
-    max-height: calc(100vh - 32px);
+    max-height: calc(100vh - 48px);
     margin: auto;
     padding: 0;
     overflow-y: auto;
@@ -173,68 +195,132 @@
     display: grid;
     place-items: center;
     border-radius: 15px;
-    background: var(--primary-soft);
-    color: var(--primary);
+    background: var(--app-shell-primary-soft);
+    color: var(--app-shell-primary);
   }
 
   .profile-2fa-dialog h2 {
     margin: 0 0 9px;
     font-size: 23px;
+    letter-spacing: -0.5px;
   }
 
-  .profile-2fa-dialog .otp-description {
-    margin: 0 auto 24px;
-    color: var(--app-shell-muted);
-  }
-
-  .profile-2fa-dialog .setup-qr {
-    width: 190px;
-    height: 190px;
-    margin: 0 auto 16px;
-    display: grid;
-    place-items: center;
-  }
-
-  .profile-2fa-dialog .setup-qr img {
-    width: 190px;
-    height: 190px;
-  }
-
-  .profile-2fa-dialog .setup-secret-label,
-  .profile-2fa-dialog .setup-secret {
-    margin: 0;
-  }
-
-  .profile-2fa-dialog .setup-secret {
-    margin: 6px 0 20px;
-    font-family: monospace;
-    overflow-wrap: anywhere;
-  }
-
-  .profile-2fa-modal-form {
-    display: grid;
-    gap: 10px;
-  }
-
-  .profile-2fa-modal-form .otp-field {
+  .profile-2fa-dialog .setup-steps {
+    margin-top: 24px;
     text-align: left;
   }
 
-  .profile-2fa-modal-form .otp-input {
+  .profile-2fa-dialog .setup-steps h3 {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .profile-2fa-dialog .setup-steps > p {
+    margin: 9px 0 0;
+    color: var(--app-shell-muted);
+    font-size: 12px;
+  }
+
+  .profile-2fa-dialog .setup-qr {
+    display: grid;
+    min-height: 160px;
+    place-items: center;
+    margin: 16px auto;
+  }
+
+  .profile-2fa-dialog .setup-qr img {
+    width: 180px;
+    height: 180px;
+    border: 1px solid var(--app-shell-border);
+    border-radius: 8px;
+    background: #fff;
+    object-fit: contain;
+  }
+
+  .profile-2fa-dialog .setup-qr-missing {
+    color: #b45309;
+  }
+
+  .profile-2fa-dialog .setup-secret-label {
+    text-align: center;
+  }
+
+  .profile-2fa-dialog .setup-secret {
+    overflow-wrap: anywhere;
+    margin: 8px 0 0;
+    padding: 10px;
+    border-radius: 7px;
+    background: var(--app-shell-page);
+    color: var(--app-shell-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .profile-2fa-modal-form {
+    margin-top: 26px;
+    text-align: left;
+  }
+
+  .profile-2fa-modal-form .otp-field {
+    display: block;
+    margin: 0 0 9px;
+    color: var(--app-shell-text);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  .profile-2fa-metadata-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .profile-2fa-metadata-field {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+  }
+
+  .profile-2fa-modal-form .profile-2fa-metadata-field .otp-field {
+    margin: 0;
+    font-size: 11px;
+  }
+
+  .profile-2fa-modal-form .profile-2fa-metadata-field .otp-input {
+    box-sizing: border-box;
     width: 100%;
-    min-height: 44px;
+    min-width: 0;
+    height: 36px;
+    min-height: 0;
+    padding: 6px 8px;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-align: left;
   }
 
   .profile-2fa-modal-actions {
     display: flex;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 10px;
     margin-top: 8px;
+    padding-top: 16px;
   }
 
   @media (max-width: 600px) {
     .profile-page .profile-picture-content {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .profile-2fa-dialog {
+      max-height: calc(100vh - 32px);
+    }
+
+    .profile-2fa-dialog .otp-dialog-content {
+      padding: 30px 24px;
     }
 
     .profile-page .profile-2fa-form {
@@ -438,7 +524,16 @@
       </header>
       <div class="profile-2fa-content">
         {% if not updating_two_factor and two_factor_enabled %}
-          <p class="mb-3">Two-factor authentication is currently enabled.</p>
+          <dl class="profile-2fa-details">
+            <div>
+              <dt>Authenticator app</dt>
+              <dd>{{ current_user.two_factor_authenticator_app or 'Not recorded' }}</dd>
+            </div>
+            <div>
+              <dt>Device name</dt>
+              <dd>{{ current_user.two_factor_device_name or 'Not recorded' }}</dd>
+            </div>
+          </dl>
           <form method="POST" class="profile-form-actions">
             {{ form.hidden_tag() }}
             <input type="hidden" name="action" value="update_2fa">
@@ -460,7 +555,8 @@
 
 {% block scripts %}
   {% if updating_two_factor %}
-    <dialog class="otp-dialog profile-2fa-dialog" id="update2faModal" aria-labelledby="update2faTitle" aria-describedby="update2faDescription">
+    <script src="{{ url_for('static', filename='js/otp-input.js', v=1) }}" defer></script>
+    <dialog class="otp-dialog profile-2fa-dialog" id="update2faModal" aria-labelledby="update2faTitle">
       <div class="otp-dialog-content">
         <div class="otp-icon" aria-hidden="true">
           <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -469,18 +565,38 @@
           </svg>
         </div>
         <h2 id="update2faTitle">Update two-factor authentication</h2>
-        <p class="otp-description" id="update2faDescription">Scan the QR code with your authenticator app on the new device.</p>
-        {% if two_factor_qr_image %}
+        <div class="setup-steps">
+          <h3>Step 1: Scan the QR code</h3>
           <div class="setup-qr">
-            <img src="{{ two_factor_qr_image }}" alt="Two-factor authentication QR code">
+            {% if two_factor_qr_image %}
+              <img src="{{ two_factor_qr_image }}" alt="Two-factor authentication QR code">
+            {% else %}
+              <p class="setup-qr-missing">QR code could not be generated.</p>
+            {% endif %}
           </div>
-        {% endif %}
-        <p class="setup-secret-label">Can't scan? Enter this code manually:</p>
-        <p class="setup-secret">{{ two_factor_secret }}</p>
+          <p class="setup-secret-label">Can't scan? Enter this code manually:</p>
+          <p class="setup-secret">{{ two_factor_secret }}</p>
+        </div>
         <form method="POST" class="otp-form profile-2fa-modal-form">
           {{ form.hidden_tag() }}
-          <label class="otp-field" for="update2faCode">Authenticator code</label>
-          <input class="otp-input" id="update2faCode" name="two_factor_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+          <div class="profile-2fa-metadata-fields">
+            <div class="profile-2fa-metadata-field">
+              <label class="otp-field" for="update2faApp">Authenticator app</label>
+              <input class="otp-input otp-metadata-input" id="update2faApp" name="two_factor_authenticator_app" type="text" maxlength="80" autocomplete="off" placeholder="App name" required>
+            </div>
+            <div class="profile-2fa-metadata-field">
+              <label class="otp-field" for="update2faDevice">Device name</label>
+              <input class="otp-input otp-metadata-input" id="update2faDevice" name="two_factor_device_name" type="text" maxlength="80" autocomplete="off" placeholder="Device name" required>
+            </div>
+          </div>
+          <label class="otp-field" for="update2faCode">Step 2: Enter the 6-digit code</label>
+          <div class="otp-entry" data-otp-entry>
+            <div class="otp-boxes" aria-hidden="true">
+              <span class="otp-box"></span><span class="otp-box"></span><span class="otp-box"></span>
+              <span class="otp-box"></span><span class="otp-box"></span><span class="otp-box"></span>
+            </div>
+            <input class="otp-input" id="update2faCode" name="two_factor_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+          </div>
           <div class="profile-2fa-modal-actions">
             <button type="submit" name="action" value="cancel_2fa_update" formnovalidate class="employee-form-button employee-form-button-outline">Cancel</button>
             <button type="submit" name="action" value="enable_2fa" class="employee-form-button employee-form-button-primary">Confirm</button>

@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In - {{ org_name }}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v=5) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css', v=9) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/otp-input.css', v=3) }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/color-schemes.css', v=1) }}">
   <script>
     (function () {
@@ -305,7 +306,13 @@
       <form class="otp-form" id="verify2faForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <label class="otp-field" for="verify2faCode">Authenticator code</label>
-        <input class="otp-input" id="verify2faCode" name="two_factor_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+        <div class="otp-entry" data-otp-entry>
+          <div class="otp-boxes" aria-hidden="true">
+            <span class="otp-box"></span><span class="otp-box"></span><span class="otp-box"></span>
+            <span class="otp-box"></span><span class="otp-box"></span><span class="otp-box"></span>
+          </div>
+          <input class="otp-input" id="verify2faCode" name="two_factor_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        </div>
         <p class="otp-hint">The code refreshes every 30 seconds.</p>
         <p class="otp-error" id="verify2faError" role="alert" hidden></p>
         <button class="login-submit otp-submit" type="submit">Verify and sign in</button>
@@ -323,10 +330,8 @@
         </svg>
       </div>
       <h2 id="setup2faLabel">Set up two-factor authentication</h2>
-      <p class="otp-description" id="setup2faDescription">For security, set up two-factor authentication to continue.</p>
       <div class="setup-steps">
         <h3>Step 1: Scan the QR code</h3>
-        <p>Use Google Authenticator, Authy, Microsoft Authenticator, or another TOTP app.</p>
         <div class="setup-qr">
           {% if two_factor_qr_image %}
             <img src="{{ two_factor_qr_image }}" alt="Two-factor authentication QR code">
@@ -339,8 +344,24 @@
       </div>
       <form class="otp-form" id="setup2faForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="setup-metadata-fields">
+          <div class="setup-metadata-field">
+            <label class="otp-field" for="setup2faApp">Authenticator app</label>
+            <input class="otp-input otp-metadata-input" id="setup2faApp" name="two_factor_authenticator_app" type="text" maxlength="80" autocomplete="off" placeholder="App name" required>
+          </div>
+          <div class="setup-metadata-field">
+            <label class="otp-field" for="setup2faDevice">Device name</label>
+            <input class="otp-input otp-metadata-input" id="setup2faDevice" name="two_factor_device_name" type="text" maxlength="80" autocomplete="off" placeholder="Device name" required>
+          </div>
+        </div>
         <label class="otp-field" for="setup2faCode">Step 2: Enter the 6-digit code</label>
-        <input class="otp-input" id="setup2faCode" name="two_factor_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+        <div class="otp-entry" data-otp-entry>
+          <div class="otp-boxes" aria-hidden="true">
+            <span class="otp-box"></span><span class="otp-box"></span><span class="otp-box"></span>
+            <span class="otp-box"></span><span class="otp-box"></span><span class="otp-box"></span>
+          </div>
+          <input class="otp-input" id="setup2faCode" name="two_factor_code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        </div>
         <p class="otp-error" id="setup2faError" role="alert" hidden></p>
         <button class="login-submit otp-submit" type="submit">Complete setup and sign in</button>
       </form>
@@ -348,6 +369,7 @@
     </div>
   </div>
 
-  <script src="{{ url_for('static', filename='js/auth.js', v=4) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/otp-input.js', v=1) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/auth.js', v=6) }}" defer></script>
 </body>
 </html>

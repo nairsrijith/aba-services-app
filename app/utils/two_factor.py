@@ -9,6 +9,22 @@ import qrcode
 from io import BytesIO
 
 
+def normalize_two_factor_setup_details(authenticator_app, device_name):
+    authenticator_app = str(authenticator_app or '').strip()
+    device_name = str(device_name or '').strip()
+
+    if not authenticator_app:
+        raise ValueError('Enter the authenticator app name.')
+    if len(authenticator_app) > 80:
+        raise ValueError('Authenticator app name must be 80 characters or fewer.')
+    if not device_name:
+        raise ValueError('Enter a name for the device.')
+    if len(device_name) > 80:
+        raise ValueError('Device name must be 80 characters or fewer.')
+
+    return authenticator_app, device_name
+
+
 def generate_totp_secret(length=20):
     """Generate a Base32 secret for TOTP apps."""
     random_bytes = secrets.token_bytes(length)

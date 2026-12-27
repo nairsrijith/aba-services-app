@@ -1,4 +1,17 @@
 {% from "_person_avatar.html" import avatar_photo %}
+{% macro color_scheme_options() -%}
+<button type="button" role="menuitem" data-color-scheme-option="blue"><span class="color-swatch swatch-blue"></span><span>Blue</span></button>
+<button type="button" role="menuitem" data-color-scheme-option="peach-milk"><span class="color-swatch swatch-peach"></span><span>Peach Milk</span></button>
+<button type="button" role="menuitem" data-color-scheme-option="sky-sorbet"><span class="color-swatch swatch-sky"></span><span>Sky Sorbet</span></button>
+<button type="button" role="menuitem" data-color-scheme-option="mint-cream"><span class="color-swatch swatch-mint"></span><span>Mint Cream</span></button>
+<button type="button" role="menuitem" data-color-scheme-option="lavender-haze"><span class="color-swatch swatch-lavender"></span><span>Lavender Haze</span></button>
+<button type="button" role="menuitem" data-color-scheme-option="butter-blush"><span class="color-swatch swatch-butter"></span><span>Butter and Blush</span></button>
+<button type="button" role="menuitem" data-color-scheme-option="terracotta-table"><span class="color-swatch swatch-terracotta"></span><span>Terracotta Table</span></button>
+<button type="button" role="menuitem" data-color-scheme-option="clay-oat"><span class="color-swatch swatch-clay"></span><span>Clay and Oat</span></button>
+<button type="button" role="menuitem" data-color-scheme-option="olive-grove"><span class="color-swatch swatch-olive"></span><span>Olive Grove</span></button>
+<button type="button" role="menuitem" data-color-scheme-option="desert-dusk"><span class="color-swatch swatch-desert"></span><span>Desert Dusk</span></button>
+<button type="button" role="menuitem" data-color-scheme-option="walnut-study"><span class="color-swatch swatch-walnut"></span><span>Walnut Study</span></button>
+{%- endmacro %}
 <header class="app-navbar">
   <div class="app-navbar-left">
     <button class="app-mobile-menu-btn" id="appMobileMenuBtn" type="button" aria-label="Open navigation menu" aria-controls="appSidebar" aria-expanded="false">
@@ -18,17 +31,7 @@
         <svg class="app-color-scheme-icon" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 32.5-156t88-127Q256-817 330-848.5T488-880q80 0 151 27.5t124.5 76q53.5 48.5 85 115T880-518q0 115-70 176.5T640-280h-74q-9 0-12.5 5t-3.5 11q0 12 15 34.5t15 51.5q0 50-27.5 74T480-80Zm0-400Zm-177 23q17-17 17-43t-17-43q-17-17-43-17t-43 17q-17 17-17 43t17 43q17 17 43 17t43-17Zm120-160q17-17 17-43t-17-43q-17-17-43-17t-43 17q-17 17-17 43t17 43q17 17 43 17t43-17Zm200 0q17-17 17-43t-17-43q-17-17-43-17t-43 17q-17 17-17 43t17 43q17 17 43 17t43-17Zm120 160q17-17 17-43t-17-43q-17-17-43-17t-43 17q-17 17-17 43t17 43q17 17 43 17t43-17ZM480-160q9 0 14.5-5t5.5-13q0-14-15-33t-15-57q0-42 29-67t71-25h70q66 0 113-38.5T800-518q0-121-92.5-201.5T488-800q-136 0-232 93t-96 227q0 133 93.5 226.5T480-160Z"/></svg>
       </button>
       <div class="app-color-scheme-dropdown" id="colorSchemeDropdown" role="menu" aria-label="Color schemes">
-        <button type="button" role="menuitem" data-color-scheme-option="blue"><span class="color-swatch swatch-blue"></span><span>Blue</span></button>
-        <button type="button" role="menuitem" data-color-scheme-option="peach-milk"><span class="color-swatch swatch-peach"></span><span>Peach Milk</span></button>
-        <button type="button" role="menuitem" data-color-scheme-option="sky-sorbet"><span class="color-swatch swatch-sky"></span><span>Sky Sorbet</span></button>
-        <button type="button" role="menuitem" data-color-scheme-option="mint-cream"><span class="color-swatch swatch-mint"></span><span>Mint Cream</span></button>
-        <button type="button" role="menuitem" data-color-scheme-option="lavender-haze"><span class="color-swatch swatch-lavender"></span><span>Lavender Haze</span></button>
-        <button type="button" role="menuitem" data-color-scheme-option="butter-blush"><span class="color-swatch swatch-butter"></span><span>Butter and Blush</span></button>
-        <button type="button" role="menuitem" data-color-scheme-option="terracotta-table"><span class="color-swatch swatch-terracotta"></span><span>Terracotta Table</span></button>
-        <button type="button" role="menuitem" data-color-scheme-option="clay-oat"><span class="color-swatch swatch-clay"></span><span>Clay and Oat</span></button>
-        <button type="button" role="menuitem" data-color-scheme-option="olive-grove"><span class="color-swatch swatch-olive"></span><span>Olive Grove</span></button>
-        <button type="button" role="menuitem" data-color-scheme-option="desert-dusk"><span class="color-swatch swatch-desert"></span><span>Desert Dusk</span></button>
-        <button type="button" role="menuitem" data-color-scheme-option="walnut-study"><span class="color-swatch swatch-walnut"></span><span>Walnut Study</span></button>
+        {{ color_scheme_options() }}
       </div>
     </div>
     <button class="app-icon-btn" id="themeToggle" type="button" title="Theme: System" aria-label="Cycle theme">
@@ -62,6 +65,20 @@
             </div>
           </div>
           <div class="app-profile-divider"></div>
+          <div class="app-profile-appearance" role="group" aria-label="Appearance settings">
+            <div class="app-profile-appearance-heading">Theme</div>
+            <div class="app-profile-theme-options" role="group" aria-label="Theme preference">
+              <button type="button" class="app-profile-theme-option" role="menuitemradio" data-theme-preference="system" aria-checked="true">System</button>
+              <button type="button" class="app-profile-theme-option" role="menuitemradio" data-theme-preference="light" aria-checked="false">Light</button>
+              <button type="button" class="app-profile-theme-option" role="menuitemradio" data-theme-preference="dark" aria-checked="false">Dark</button>
+            </div>
+            <div class="app-profile-divider"></div>
+            <div class="app-profile-appearance-heading">Color scheme</div>
+            <div class="app-profile-color-options" role="group" aria-label="Color scheme">
+              {{ color_scheme_options() }}
+            </div>
+          </div>
+          <div class="app-profile-divider app-profile-appearance-divider"></div>
           <a class="app-profile-menu-item" href="{{ url_for('users.update_profile') }}" role="menuitem">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg>
             Profile

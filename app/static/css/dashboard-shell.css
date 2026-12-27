@@ -357,7 +357,8 @@ body.sidebar-collapsed .app-navbar {
   display: grid;
 }
 
-.app-color-scheme-dropdown button {
+.app-color-scheme-dropdown button,
+.app-profile-color-options button {
   display: grid;
   grid-template-columns: 18px 1fr;
   align-items: center;
@@ -377,7 +378,10 @@ body.sidebar-collapsed .app-navbar {
 
 .app-color-scheme-dropdown button:hover,
 .app-color-scheme-dropdown button:focus-visible,
-.app-color-scheme-dropdown button.is-selected {
+.app-color-scheme-dropdown button.is-selected,
+.app-profile-color-options button:hover,
+.app-profile-color-options button:focus-visible,
+.app-profile-color-options button.is-selected {
   background: var(--app-shell-primary-soft);
   color: var(--app-shell-primary);
 }
@@ -611,6 +615,66 @@ html[data-theme-preference="dark"] .app-theme-moon {
   transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
 }
 
+.app-profile-appearance {
+  display: none;
+}
+
+.app-profile-appearance-heading {
+  margin: 8px 8px 6px;
+  color: var(--app-shell-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.app-profile-theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.app-profile-theme-option {
+  min-height: 32px;
+  padding: 6px 4px;
+  border: 1px solid var(--app-shell-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--app-shell-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.app-profile-theme-option:hover,
+.app-profile-theme-option:focus-visible,
+.app-profile-theme-option.is-selected {
+  border-color: var(--app-shell-primary);
+  background: var(--app-shell-primary-soft);
+  color: var(--app-shell-primary);
+}
+
+.app-profile-color-options {
+  max-height: 340px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-shell-primary) transparent;
+}
+
+.app-profile-color-options::-webkit-scrollbar {
+  width: 6px;
+}
+
+.app-profile-color-options::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.app-profile-color-options::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: var(--app-shell-primary);
+}
+
 .app-profile-menu.open .app-profile-dropdown {
   opacity: 1;
   visibility: visible;
@@ -650,6 +714,11 @@ html[data-theme-preference="dark"] .app-theme-moon {
   height: 1px;
   margin: 6px 0;
   background: var(--app-shell-border);
+}
+
+.app-profile-dropdown > .app-profile-divider,
+.app-profile-dropdown > .app-profile-appearance-divider {
+  display: none;
 }
 
 .app-profile-menu-item {
@@ -764,6 +833,37 @@ html[data-theme-preference="dark"] .app-theme-moon {
     display: inline-flex;
   }
 
+  .app-navbar-right > .app-color-scheme-menu,
+  .app-navbar-right > #themeToggle {
+    display: none;
+  }
+
+  .app-profile-appearance {
+    display: block;
+  }
+
+  .app-profile-dropdown > .app-profile-divider,
+  .app-profile-dropdown > .app-profile-appearance-divider {
+    display: block;
+  }
+
+  .app-profile-color-options {
+    max-height: 170px;
+  }
+
+  .app-profile-color-options button {
+    box-sizing: border-box;
+    height: 34px;
+  }
+
+  .app-profile-dropdown {
+    width: min(320px, calc(100vw - 24px));
+    max-height: calc(100vh - var(--app-shell-navbar-height) - 16px);
+    max-height: calc(100dvh - var(--app-shell-navbar-height) - 16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
   .app-sidebar-toggle {
     display: none;
   }
@@ -780,8 +880,21 @@ html[data-theme-preference="dark"] .app-theme-moon {
     gap: 6px;
   }
 
+  .app-navbar-left {
+    flex: 1 1 auto;
+  }
+
+  .app-navbar-right {
+    flex: 0 0 auto;
+  }
+
+  .app-mobile-menu-btn {
+    flex: 0 0 auto;
+  }
+
   .app-navbar-org {
-    max-width: 42vw;
+    flex: 1 1 auto;
+    max-width: none;
     font-size: 14px;
   }
 
