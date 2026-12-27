@@ -1,0 +1,65 @@
+.otp-entry {
+  position: relative;
+  width: min(100%, 330px);
+  margin-inline: auto;
+}
+
+.otp-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  pointer-events: none;
+}
+
+.otp-box {
+  display: grid;
+  min-width: 0;
+  height: 48px;
+  place-items: center;
+  border: 1px solid var(--app-shell-border, var(--border-color, #e2e8f0));
+  border-radius: 6px;
+  background: var(--app-shell-surface, var(--bg-body, #fff));
+  color: var(--app-shell-text, var(--text-main, #111827));
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.otp-box.is-active {
+  border-color: var(--app-shell-primary, var(--primary, #4f46e5));
+  box-shadow: 0 0 0 3px var(--app-shell-primary-soft, var(--primary-soft, rgba(79, 70, 229, 0.15)));
+}
+
+.otp-metadata-input {
+  border: 1px solid var(--app-shell-border, var(--border-color, #e2e8f0));
+  border-radius: 6px;
+  outline: none;
+  background: var(--app-shell-surface, var(--bg-body, #fff));
+  color: var(--app-shell-text, var(--text-main, #111827));
+  font-weight: 400;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.otp-metadata-input:focus {
+  border-color: var(--app-shell-primary, var(--primary, #4f46e5));
+  box-shadow: 0 0 0 3px var(--app-shell-primary-soft, var(--primary-soft, rgba(79, 70, 229, 0.15)));
+}
+
+.otp-entry .otp-input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+.otp-entry .otp-input:focus {
+  border-color: transparent;
+  box-shadow: none;
+}

@@ -2,7 +2,7 @@
 {% from "_person_avatar.html" import avatar_photo %}
 
 {% block styles %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-home.css', v=45) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-home.css', v=50) }}">
 {% endblock %}
 
 {% block page_banner %}{% endblock %}
@@ -126,8 +126,12 @@
           <div class="dashboard-security-item">
             <div>
               <span class="dashboard-profile-info-label">Two-factor authentication</span>
-              <span class="dashboard-security-status {% if current_user.two_factor_enabled %}is-enabled{% else %}is-disabled{% endif %}">
-                {{ 'Enabled' if current_user.two_factor_enabled else 'Disabled' }}
+              <span class="dashboard-security-2fa-details">
+                {% if current_user.two_factor_enabled %}
+                  <strong>{{ current_user.two_factor_authenticator_app or 'Not recorded' }}</strong> on <strong>{{ current_user.two_factor_device_name or 'Not recorded' }}</strong>
+                {% else %}
+                  Not enabled
+                {% endif %}
               </span>
             </div>
             <a class="dashboard-security-link" href="{{ url_for('users.update_profile') }}#two-factor-auth">Update 2FA</a>

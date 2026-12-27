@@ -6,7 +6,12 @@ from sqlalchemy import func, case, and_
 from flask import render_template, redirect, url_for, flash, request, session, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
 from app.forms import LoginForm, RegistrationForm, PasswordResetRequestForm, PasswordResetForm
-from app.utils.two_factor import verify_totp_code, build_otpauth_uri, generate_qr_code_base64
+from app.utils.two_factor import (
+    verify_totp_code,
+    build_otpauth_uri,
+    generate_qr_code_base64,
+    normalize_two_factor_setup_details,
+)
 from datetime import date, timedelta, datetime, time
 from sqlalchemy import and_, extract
 import json
@@ -884,12 +889,22 @@ def api_setup_2fa():
     if not employee:
         return jsonify({'status': 'error', 'message': 'User not found'}), 400
 
+    try:
+        authenticator_app, device_name = normalize_two_factor_setup_details(
+            request.form.get('two_factor_authenticator_app'),
+            request.form.get('two_factor_device_name'),
+        )
+    except ValueError as error:
+        return jsonify({'status': 'error', 'message': str(error)}), 400
+
     code = request.form.get('two_factor_code', '').strip()
     if not code or not verify_totp_code(employee.two_factor_secret, code):
         return jsonify({'status': 'error', 'message': 'Invalid code'}), 400
 
     # Code is valid - enable 2FA and complete login
     employee.enable_two_factor()
+    employee.two_factor_authenticator_app = authenticator_app
+    employee.two_factor_device_name = device_name
     db.session.commit()
     session.pop('temp_user_id', None)
     session.pop('temp_user_next', None)

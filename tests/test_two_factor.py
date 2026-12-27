@@ -3,7 +3,13 @@ import os
 
 os.environ['SECRET_KEY'] = 'unit-test-secret-key'
 
-from app.utils.two_factor import generate_totp_secret, generate_totp_code, verify_totp_code, build_otpauth_uri
+from app.utils.two_factor import (
+    build_otpauth_uri,
+    generate_totp_code,
+    generate_totp_secret,
+    normalize_two_factor_setup_details,
+    verify_totp_code,
+)
 
 
 class TwoFactorTests(unittest.TestCase):
@@ -23,6 +29,18 @@ class TwoFactorTests(unittest.TestCase):
         self.assertIn('otpauth://totp/', uri)
         self.assertIn('user%40example.com', uri)
         self.assertIn('ABA%20Services', uri)
+
+    def test_normalize_two_factor_setup_details_trims_and_validates_values(self):
+        self.assertEqual(
+            normalize_two_factor_setup_details(' Google Authenticator ', ' Personal phone '),
+            ('Google Authenticator', 'Personal phone'),
+        )
+        with self.assertRaisesRegex(ValueError, 'authenticator app name'):
+            normalize_two_factor_setup_details(' ', 'Personal phone')
+        with self.assertRaisesRegex(ValueError, '80 characters or fewer'):
+            normalize_two_factor_setup_details('A' * 81, 'Personal phone')
+        with self.assertRaisesRegex(ValueError, 'device'):
+            normalize_two_factor_setup_details('Authenticator', '')
 
 
 if __name__ == '__main__':

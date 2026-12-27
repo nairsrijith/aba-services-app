@@ -4,7 +4,13 @@ from flask_login import login_required, current_user, logout_user
 from app.models import Employee
 from app.users.forms import UpdatePasswordForm, UpdateProfileInformationForm
 from datetime import datetime
-from app.utils.two_factor import build_otpauth_uri, verify_totp_code, generate_qr_code_base64, generate_totp_secret
+from app.utils.two_factor import (
+    build_otpauth_uri,
+    verify_totp_code,
+    generate_qr_code_base64,
+    generate_totp_secret,
+    normalize_two_factor_setup_details,
+)
 from dateutil.relativedelta import relativedelta
 import os, string, secrets, re
 from app.utils.email_utils import queue_email
@@ -204,8 +210,7 @@ def send_activation_email(id):
 def reset_2fa(id):
     if current_user.is_authenticated and current_user.user_type in ['admin', 'super']:
         employee = Employee.query.get_or_404(id)
-        employee.two_factor_enabled = False
-        employee.two_factor_secret = None
+        employee.disable_two_factor()
         db.session.commit()
         flash(f"Two-factor authentication has been reset for {employee.firstname} {employee.lastname}. They can set it up again on their next login.", "success")
         return redirect(url_for('users.list_users'))
@@ -307,6 +312,15 @@ def update_profile():
                     flash('No file selected to upload.', 'warning')
 
             elif action == 'enable_2fa':
+                try:
+                    authenticator_app, device_name = normalize_two_factor_setup_details(
+                        request.form.get('two_factor_authenticator_app'),
+                        request.form.get('two_factor_device_name'),
+                    )
+                except ValueError as error:
+                    flash(str(error), 'danger')
+                    return redirect(url_for('users.update_profile', update_2fa='1') + '#two-factor-auth')
+
                 code = request.form.get('two_factor_code', '').strip()
                 if not code:
                     flash('Please enter the 6-digit code from your authenticator app.', 'danger')
@@ -314,6 +328,8 @@ def update_profile():
                     secret = current_user.ensure_two_factor_secret()
                     if verify_totp_code(secret, code):
                         current_user.enable_two_factor()
+                        current_user.two_factor_authenticator_app = authenticator_app
+                        current_user.two_factor_device_name = device_name
                         db.session.commit()
                         flash('Two-factor authentication updated successfully. Please sign in again.', 'success')
                         logout_user()

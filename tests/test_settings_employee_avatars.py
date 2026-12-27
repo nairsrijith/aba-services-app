@@ -93,6 +93,19 @@ class SettingsEmployeeAvatarTests(unittest.TestCase):
             )
             self.assertIn(b'Test Therapist', response.data)
 
+    def test_admin_users_list_shows_2fa_app_and_device(self):
+        self.employee.two_factor_enabled = True
+        self.employee.two_factor_authenticator_app = 'Microsoft Authenticator'
+        self.employee.two_factor_device_name = 'Work phone'
+        db.session.commit()
+
+        response = self.browser.get('/users/list')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'Microsoft Authenticator', response.data)
+        self.assertIn(b'Work phone', response.data)
+        self.assertIn(b'2FA Setup', response.data)
+
 
 if __name__ == '__main__':
     unittest.main()
