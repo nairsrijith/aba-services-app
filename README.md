@@ -145,6 +145,7 @@ ORG_ADDRESS="123 Main St"
 ORG_PHONE="555-123-4567"
 ORG_EMAIL="info@yourorg.com"
 PAYMENT_EMAIL="payments@yourorg.com"
+SECRET_KEY=<your_secret_key>
 
 POSTGRES_USER="aba_user"
 POSTGRES_PASSWORD="supersecurepassword"
@@ -158,9 +159,10 @@ TESTING_EMAIL="your-test-address@example.com"
 ## Default Access
 
 The application includes a default super-user setup for initial access.
-
+```
 - Username: admin@example.com
 - Password: Admin1!
+```
 
 Change the password immediately after first login and create any additional admin users you need.
 
