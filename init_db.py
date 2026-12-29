@@ -13,9 +13,12 @@ def initialize_database():
     logger.info("Creating Flask app and entering app context")
     app = create_app()
 
-    # Print configured DB URI so you can verify which DB file/server is being used
+    # Confirm database configuration without exposing credentials in logs.
     try:
-        logger.info("App SQLALCHEMY_DATABASE_URI: %s", app.config.get("SQLALCHEMY_DATABASE_URI"))
+        logger.info(
+            "SQLALCHEMY_DATABASE_URI configured: %s",
+            bool(app.config.get("SQLALCHEMY_DATABASE_URI")),
+        )
     except Exception as e:
         logger.warning("Could not read SQLALCHEMY_DATABASE_URI: %s", e)
 

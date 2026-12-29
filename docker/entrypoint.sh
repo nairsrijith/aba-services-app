@@ -13,20 +13,26 @@ echo "Postgres is available."
 # ensure FLASK_APP points to factory
 export FLASK_APP=${FLASK_APP:-app:create_app}
 
-echo "Attempting to run database migrations first..."
-# Try to run migrations first (for production where tables exist)
-if flask db upgrade; then
+echo "Checking database schema..."
+if python -c '
+from app import create_app, db
+from sqlalchemy import inspect
+
+app = create_app()
+with app.app_context():
+    raise SystemExit(0 if not inspect(db.engine).get_table_names() else 1)
+'; then
+    echo "Fresh database detected. Initializing the current schema..."
+    python init_db.py
+    flask db stamp head
+    echo "Database initialization completed."
+else
+    echo "Existing database detected. Applying migrations..."
+    flask db upgrade
     echo "Database migrations completed successfully."
     echo "Starting database initialization..."
     python init_db.py
     echo "Database initialization completed."
-else
-    echo "Migrations failed, likely because tables don't exist. Creating tables and data..."
-    # If migrations fail, create tables and data, then run migrations again
-    python init_db.py
-    echo "Running database migrations after table creation..."
-    flask db upgrade
-    echo "Database migrations completed."
 fi
 
 # Set up cron job for invoice reminders based on settings

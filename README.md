@@ -97,6 +97,8 @@ This application supports the day-to-day operations of an ABA business with work
 
 ## Deployment Options
 
+For the detailed server startup, upgrade, and post-deployment checklist, see the [Post-Deployment Setup Guide](POST_DEPLOYMENT_SETUP.md).
+
 ### Docker Compose
 
 The project includes a Docker Compose setup for running the application and its database together.

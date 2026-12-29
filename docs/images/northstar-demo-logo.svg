@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="180" viewBox="0 0 640 180" role="img" aria-labelledby="title description">
+  <title id="title">Northstar ABA Services demo logo</title>
+  <desc id="description">A teal compass star beside the Northstar ABA Services demo wordmark.</desc>
+  <rect width="640" height="180" rx="8" fill="#fff"/>
+  <rect x="14" y="24" width="132" height="132" rx="34" fill="#e7f4f1"/>
+  <circle cx="80" cy="90" r="44" fill="#167d78"/>
+  <path d="M80 49 89 78 119 90 89 101 80 131 70 101 41 90 70 78Z" fill="#fff"/>
+  <circle cx="80" cy="90" r="8" fill="#f3bd55"/>
+  <text x="174" y="88" fill="#183849" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" letter-spacing="1">NORTHSTAR ABA</text>
+  <text x="176" y="126" fill="#537078" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="600" letter-spacing="3">BEHAVIOR SERVICES - DEMO</text>
+</svg>
