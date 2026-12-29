@@ -189,12 +189,22 @@ For the walkthrough, the Admin account entered a 1.5-hour Therapy session for Ta
 
 ### 10. Generate invoices and paystubs
 
-- **Invoices:** Admins and Super Admins open **Invoices**, select a client and date range, review eligible uninvoiced sessions and mileage, choose the items to include, and save the invoice. The saved invoice starts as a Draft; review it and use the invoice actions to send or track payment. Employees do not have invoice-management access.
+- **Invoices:** Admins and Super Admins open **Invoices**, select a client and date range, review eligible uninvoiced sessions and mileage, choose the items to include, and save the invoice. The saved invoice starts as a Draft. From its actions, choose **Mark as Sent** to generate and email it; after a payment is received, choose **Record Payment** and enter the amount and payment details. Employees do not have invoice-management access.
 - **Paystubs:** Admins and Super Admins open **Pay Stubs** and create a paystub by selecting an employee and pay period. Review the preview and any missing-rate warnings before saving. Paystubs include eligible sessions and unpaid mileage. Employees and Analysts can view their own paystubs, but cannot create or view other employees' paystubs.
 
-In the walkthrough, the Admin selected the two sessions and mileage entry and saved invoice `INV2026120001` as a Draft for CAD $221.25. Its PDF download works; the browser opens the operating system's Save dialog so the user can choose where to save the file. That dialog varies by browser and operating system and is not included in the app screenshots. The invoice list shows its Draft status; the preview labels the unpaid payment state as Pending. The invoice remains a Draft: no email was sent and no payment was recorded. The two example paystubs are CAD $53.75 for Taylor Demo (client-specific rate plus mileage) and CAD $40.00 for Alex Demo. These amounts are based only on the fictional demo rates; the paystubs were not emailed.
+In the walkthrough, the Admin selected two sessions and a mileage entry and created invoice `INV2026120001` for CAD $221.25. **Mark as Sent** changed it from Draft to Sent and the app reported the email was sent in testing mode to `test@example.com`. That reserved example address is not a real inbox, so this demonstrates the app's send/status flow, not receipt by a mailbox. The PDF download works; the browser opens the operating system's Save dialog, which varies by browser and OS and is not included in the app screenshots.
+
+The Admin then recorded a full fictional payment of CAD $221.25 dated 2026-12-28, using transaction reference `DEMO-ETRANSFER-001` and the comment “Fictional demo payment; no real funds transferred.” The invoice now shows Paid with a zero balance. This is a demo record only; no real funds were received. The two example paystubs are CAD $53.75 for Taylor Demo (client-specific rate plus mileage) and CAD $40.00 for Alex Demo. These amounts are based only on the fictional demo rates; the paystubs were not emailed.
 
 ![Selected invoice lines and calculated total](docs/images/post-deployment-invoice-preview.png)
+
+![Invoice marked as sent under email testing mode](docs/images/post-deployment-invoice-sent.png)
+
+![Record Payment form with fictional demo payment details](docs/images/post-deployment-invoice-payment-form.png)
+
+![Invoice list showing the paid amount](docs/images/post-deployment-invoice-paid.png)
+
+![Paid invoice detail and payment history](docs/images/post-deployment-invoice-paid-detail.png)
 
 ![Paystub preview with session and mileage totals](docs/images/post-deployment-paystub-preview.png)
 
